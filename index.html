@@ -70,7 +70,6 @@ button.action{background:linear-gradient(135deg,#ffd65a,#f4bd27);color:#18344a;b
 <button id="btnPAPER" onclick="show('PAPER')">📄 PAST PAPERS</button>
 <button id="btnCAL" onclick="show('CAL')">🧮 CALCULATOR</button>
 <button id="btnPROJ" onclick="show('PROJ')">📂 MY PROJECTS</button>
-<button id="btnHIRE" onclick="show('HIRE')" style="background:#059669">💼 HIRE ME / BOOK A SURVEY</button>
 <button id="installBtn" onclick="installApp()" style="background:#059669">📲 INSTALL APP</button>
 <div class="hint" id="installHint" style="display:none">Tap Share → Add to Home Screen to install as app.</div>
 <div class="hint"><b>AI:</b><br>• Type, paste, or scan<br>• Scan: Photo (OCR) + PDF (text)</div>
@@ -84,7 +83,6 @@ button.action{background:linear-gradient(135deg,#ffd65a,#f4bd27);color:#18344a;b
 <div class="menuCard" onclick="show('HI')"><h3>📏 HEIGHT OF COLLIMATION</h3><p>Levelling + Check + Misclosure BELOW</p><button class="action">Open →</button></div>
 <div class="menuCard" onclick="show('RF')"><h3>📐 RISE &amp; FALL</h3><p>Levelling Check BELOW</p><button class="action">Open →</button></div>
 <div class="menuCard" onclick="show('EX')"><h3>📚 EXAMPLES</h3><p>Worked examples</p><button class="action">Open →</button></div>
-<div class="menuCard" onclick="show('HIRE')" style="border-color:#059669;background:#f0fdf4"><h3>💼 HIRE ME / BOOK A SURVEY — NEW</h3><p>Beginner Services — Levelling, Rise & Fall, HI, Traverse, Assignments — From R50</p><button class="action">Book Now →</button></div>
 <div class="menuCard" onclick="show('PROJ')" style="border-color:#7c3aed;background:#f5f3ff"><h3>📂 MY PROJECTS — NEW</h3><p>Save &amp; Continue all calculations</p><button class="action">Open →</button></div>
 <div class="menuCard" onclick="show('CAL')" style="border-color:#059669;background:#f0fdf4"><h3>🧮 CALCULATOR — NEW</h3><p>Traverse, Coordinates, Area, Volume, Tacheometry, Setting Out</p><button class="action">Open →</button></div>
 <div class="menuCard" onclick="show('PAPER')"><h3>📄 PAST PAPERS</h3><p>Add your DUT papers</p><button class="action">Open →</button></div>
@@ -269,40 +267,6 @@ Or tap + to add a document / photo, or 📷 to take a photo of your book.</div><
 <div class="card"><b>How it works:</b><br>1. Do any calculation — Field Book, HI, Traverse, etc.<br>2. Come here → type a name → <b>Save Current Work</b><br>3. Later → tap <b>▶ Continue</b> — it puts ALL your numbers back exactly as you left them.<br>4. Tap <b>✏️ Rename</b>, <b>📋 Duplicate</b>, or <b>🗑 Delete</b>.<br><i>Tip: Save before you close the page. Your work is saved on this device only — if you change phone/browser, export with the Copy button.</i></div>
 </div>
 
-
-<!-- HIRE ME -->
-<div id="panelHIRE" style="display:none">
-<div class="card"><h2 style="margin:0">💼 HIRE ME — Book a Survey <button class="sec" onclick="show('MENU')">← Main Menu</button></h2><p class="small">Beginner services for students: I help you understand + check your surveying calculations — levelling, Rise & Fall, HI, RLs, Traverse, Coordinates, Assignments. I explain, I don't just give answers.</p></div>
-
-<div class="card"><h3 style="margin:0">📞 Your Details — Edit Once, It Saves</h3><p class="small">Type your WhatsApp number once. It saves on this device. Clients tap the green button and it opens WhatsApp to you.</p>
-<b>Your Name:</b> <input id="hireName" class="top" style="width:55%" placeholder="e.g. Nhlakanipho Hlalukana" oninput="saveHireSettings()"><br>
-<b>WhatsApp Number (with country code, no + or spaces):</b> <input id="hireWhats" class="top" style="width:55%" placeholder="e.g. 27712345678" oninput="saveHireSettings()"><br>
-<b>Area you cover:</b> <input id="hireArea" class="top" style="width:55%" placeholder="e.g. Online on WhatsApp - Gauteng" oninput="saveHireSettings()"><br>
-<b>Available:</b> <select id="hireAvail" class="top" onchange="saveHireSettings()"><option>Weekdays + Weekends - Flexible</option><option>Weekends Only</option><option>Weekdays Only</option><option>By Appointment</option></select>
-<br><span id="hireSaveStatus" class="small" style="color:green"></span>
-</div>
-
-<div class="card"><h3 style="margin:0">💰 Services &amp; Prices — Tap Price to Edit</h3><p class="small">These are starting prices. Edit them to match what you want to charge. Clients see the updated prices instantly.</p>
-<div id="hireServices"></div>
-<button class="sec" onclick="addHireService()">+ Add Service</button> <button class="sec" onclick="resetHireServices()">Reset to Default Prices</button>
-</div>
-
-<div class="card" style="background:#f0fdf4;border:2px solid #059669"><h3 style="margin:0">✅ Book Now</h3>
-<p class="small">Choose a service, type your assignment / question, tap WhatsApp. It sends me a ready message with your question.</p>
-<b>Service:</b> <select id="hireServiceSelect" class="top" style="width:70%"></select><br>
-<b>Your Name (client):</b> <input id="clientName" class="top" style="width:70%" placeholder="e.g. Thabo"><br>
-<b>Assignment / Topic / Due Date:</b> <input id="clientSite" class="top" style="width:70%" placeholder="e.g. DUT Test 2 - Levelling, due Friday"><br>
-<b>What do you need?</b><br><textarea id="clientMsg" class="top" placeholder="e.g. My HI table fails misclosure 90mm. Help me find the error."></textarea><br>
-<button class="action" id="hireWhatsBtn" onclick="bookViaWhatsApp()" style="background:#25D366;font-size:18px;padding:14px 20px">💬 Book on WhatsApp →</button>
-<button class="sec" onclick="copyHireLink()">📋 Copy My Booking Link</button>
-<div id="hireBookStatus" class="small"></div>
-<p class="small"><b>How it works:</b> 1. You send your question / book on WhatsApp → 2. I confirm price + time → 3. I check it + explain the 5-point fix → 4. You get corrected working you can learn from.</p>
-</div>
-
-<div class="card"><h3 style="margin:0">⭐ Why Book Me?</h3>
-<ul class="small"><li>✅ DUT Civil Engineering student + SAICE member — I am learning the same work you are</li><li>✅ Beginner-friendly: I explain WHY the error happened, not just the answer — What / Why / Station / Verify / Correct</li><li>✅ Full working shown — formulas, steps, checks — so you can present it for marks</li><li>✅ Fast + affordable student prices — from R50</li><li>✅ Flexible hours — weekdays + weekends, by WhatsApp</li><li>✅ Honest: If I don't know it, I will tell you — I won't guess your assignment</li></ul><p class="small"><b>For students, by a student.</b> Perfect if you are stuck on Levelling, Rise & Fall, HI, RLs, Traverse, Coordinates, or a surveying assignment.</p>
-<p class="small"><i>Tip: After your first job, ask the client for one line: "Good work, levels correct." — I will add Testimonials here in V2.</i></p></div>
-</div>
 
 </div>
 </div>
@@ -614,7 +578,7 @@ function askAIFromScan(){
 
 // ---------- APP LOGIC (FB / HI / RF / PAPERS) ----------
 let fbData=[{stn:'A', cl:'', cr:''},{stn:'B', cl:'', cr:''},{stn:'C', cl:'', cr:''},{stn:'D - Close', cl:'', cr:''}];
-function show(mode){ ['MENU','AI','FB','HI','RF','EX','PAPER','CAL','PROJ','HIRE'].forEach(function(m){ var btn=document.getElementById('btn'+m); if(btn) btn.className = m===mode?'active':(m==='AI'?'aiBtn':''); var panel=document.getElementById('panel'+m); if(panel) panel.style.display = m===mode?'block':'none'; }); if(mode==='FB') renderFB(); if(mode==='HI') renderLev('HI'); if(mode==='RF') renderLev('RF'); if(mode==='PAPER') renderPapers(); if(mode==='CAL'){ renderTrav(); renderArea(); calcTrav(); } if(mode==='PROJ') renderProjects(); if(mode==='HIRE'){ loadHireSettings(); renderHireServices(); } }
+function show(mode){ ['MENU','AI','FB','HI','RF','EX','PAPER','CAL','PROJ'].forEach(function(m){ var btn=document.getElementById('btn'+m); if(btn) btn.className = m===mode?'active':(m==='AI'?'aiBtn':''); var panel=document.getElementById('panel'+m); if(panel) panel.style.display = m===mode?'block':'none'; }); if(mode==='FB') renderFB(); if(mode==='HI') renderLev('HI'); if(mode==='RF') renderLev('RF'); if(mode==='PAPER') renderPapers(); if(mode==='CAL'){ renderTrav(); renderArea(); calcTrav(); } if(mode==='PROJ') renderProjects(); }
 
 // ---------- PAST PAPERS PDF UPLOAD ----------
 var paperPdfText="";
@@ -722,7 +686,7 @@ function loadProject(idx){
     if(d.tach){ document.getElementById('tachK').value=d.tach.k; document.getElementById('tachC').value=d.tach.c; document.getElementById('tachTop').value=d.tach.top; document.getElementById('tachMid').value=d.tach.mid; document.getElementById('tachBot').value=d.tach.bot; document.getElementById('tachAng').value=d.tach.ang; document.getElementById('tachHI').value=d.tach.hi; }
     if(d.setout){ document.getElementById('setY1').value=d.setout.y1; document.getElementById('setX1').value=d.setout.x1; document.getElementById('setY2').value=d.setout.y2; document.getElementById('setX2').value=d.setout.x2; document.getElementById('setY0').value=d.setout.y0; document.getElementById('setX0').value=d.setout.x0; }
     if(d.papers && typeof savePapers==='function') savePapers(d.papers);
-    renderFB(); calcFB(); try{ loadHireSettings(); }catch(e){} renderLev('HI'); calcLev('HI'); renderLev('RF'); calcLev('RF'); renderTrav(); calcTrav(); renderArea(); calcArea(); calcCoord(); calcVol(); calcTach(); calcSetOut(); if(typeof renderPapers==='function') renderPapers();
+    renderFB(); calcFB(); renderLev('HI'); calcLev('HI'); renderLev('RF'); calcLev('RF'); renderTrav(); calcTrav(); renderArea(); calcArea(); calcCoord(); calcVol(); calcTach(); calcSetOut(); if(typeof renderPapers==='function') renderPapers();
     if(d.chat && document.getElementById('chat')) document.getElementById('chat').innerHTML=d.chat;
   }catch(e){ alert('Could not load project fully: '+e.message); }
   // Go to the page with the work so user SEES it - not stay on Projects
@@ -758,63 +722,6 @@ function installApp(){
   if(deferredPrompt){ deferredPrompt.prompt(); deferredPrompt.userChoice.then(function(){ deferredPrompt=null; }); }
   else { var h=document.getElementById('installHint'); if(h) h.style.display='block'; /* no popup - hint shown inline */ }
 }
-
-
-// ---------- HIRE ME ----------
-function getHireSettings(){ try{ return JSON.parse(localStorage.getItem('hire_settings')||'{}'); }catch(e){ return {}; } }
-function saveHireSettings(){
-  var s={name:document.getElementById('hireName').value, whats:document.getElementById('hireWhats').value.replace(/[^0-9]/g,''), area:document.getElementById('hireArea').value, avail:document.getElementById('hireAvail').value};
-  localStorage.setItem('hire_settings', JSON.stringify(s));
-  var el=document.getElementById('hireSaveStatus'); if(el) el.innerText='✅ Saved. Clients will WhatsApp '+ (s.whats||'your number') +'.';
-  renderHireServices();
-}
-function loadHireSettings(){
-  var s=getHireSettings();
-  if(document.getElementById('hireName')) document.getElementById('hireName').value=s.name||'';
-  if(document.getElementById('hireWhats')) document.getElementById('hireWhats').value=s.whats||'';
-  if(document.getElementById('hireArea')) document.getElementById('hireArea').value=s.area||'Online on WhatsApp - Gauteng';
-  if(document.getElementById('hireAvail')) document.getElementById('hireAvail').value=s.avail||'Weekdays + Weekends - Flexible';
-  renderHireServices();
-}
-function getHireServices(){
-  try{ var l=JSON.parse(localStorage.getItem('hire_services_v2')||'null'); if(l && l.length) return l; }catch(e){}
-  return [
-    {name:'1. Levelling Book Calculation Assistance', desc:'Beginner-friendly: I check your levelling book, find where the error is, explain WHY in 5 points (What / Why / Station / Verify / Correct), and give corrected calculations.', price:'50'},
-    {name:'2. Rise and Fall Calculations', desc:'I do / check your Rise & Fall table step-by-step: Rise, Fall, RLs, ΣRise - ΣFall check, misclosure. You get full working, not just answers.', price:'50'},
-    {name:'3. Height of Collimation Calculations', desc:'I do / check your HI table: HI = RL + BS, RL = HI - FS, arithmetic check, misclosure + allowable. Full steps shown.', price:'50'},
-    {name:'4. Reduced Level Verification', desc:'I verify your RLs: Are they correct? Where is the blunder? I re-calculate from your BS / FS / IS and show corrected RLs.', price:'50'},
-    {name:'5. Traverse Calculation Practice', desc:'Practice with me: Bearing + Distance → Lat / Dep → Misclosure → Precision → Bowditch correction. I mark it like a lecturer.', price:'80'},
-    {name:'6. Coordinate Calculation Assistance', desc:'Distance + Bearing + Back Bearing from coords, or coords from bearing + distance. Full formulas + steps.', price:'50'},
-    {name:'7. Surveying Assignment Assistance', desc:'Stuck on your DUT assignment? Send your question / past paper. I explain the method, check your working, and show you how to present it for marks. I do NOT just give answers - I teach you.', price:'80'}
-  ];
-}
-function setHireServices(list){ localStorage.setItem('hire_services_v2', JSON.stringify(list)); }
-function renderHireServices(){
-  var list=getHireServices(); var el=document.getElementById('hireServices'); if(!el) return;
-  el.innerHTML='';
-  list.forEach(function(s,i){
-    var div=document.createElement('div'); div.className='paper';
-    div.innerHTML='<b>'+s.name+'</b> — <span style="color:#059669;font-weight:bold">From R <input type="number" value="'+s.price+'" onchange="updateHirePrice('+i+',this.value)" style="width:90px;padding:6px;font-size:15px"></span><br><span class="small">'+s.desc+'</span><br><button class="sec" onclick="bookService('+i+')">Book This →</button> <button class="sec" onclick="deleteHireService('+i+')">Delete</button>';
-    el.appendChild(div);
-  });
-  var sel=document.getElementById('hireServiceSelect'); if(sel){ sel.innerHTML=''; list.forEach(function(s){ var o=document.createElement('option'); o.value=s.name+' - From R'+s.price; o.text=s.name+' - From R'+s.price; sel.appendChild(o); }); }
-}
-function updateHirePrice(i, v){ var list=getHireServices(); list[i].price=v; setHireServices(list); renderHireServices(); }
-function deleteHireService(i){ var list=getHireServices(); list.splice(i,1); setHireServices(list); renderHireServices(); }
-function addHireService(){ var name=prompt('Service name:'); if(!name) return; var desc=prompt('Description:')||''; var price=prompt('Starting price in R (e.g. 500):')||'500'; var list=getHireServices(); list.push({name:name, desc:desc, price:price}); setHireServices(list); renderHireServices(); }
-function resetHireServices(){ localStorage.removeItem('hire_services_v2'); renderHireServices(); }
-function bookService(i){ var list=getHireServices(); var sel=document.getElementById('hireServiceSelect'); if(sel) sel.value=list[i].name+' - From R'+list[i].price; document.getElementById('clientMsg').value='Hi, I need help with: '+list[i].name+'. My question is: '; show('HIRE'); document.getElementById('clientMsg').focus(); }
-function bookViaWhatsApp(){
-  var s=getHireSettings(); var whats=(s.whats||'').replace(/[^0-9]/g,'');
-  if(!whats){ alert('Owner: Please add your WhatsApp number in the box above first (e.g. 27712345678). Then clients can book you.'); document.getElementById('hireWhats').focus(); return; }
-  var service=document.getElementById('hireServiceSelect').value||'Survey';
-  var cname=document.getElementById('clientName').value||''; var site=document.getElementById('clientSite').value||''; var msg=document.getElementById('clientMsg').value||'';
-  var text='Hi '+(s.name||'')+'! I need help with a surveying calculation.\n\nService: '+service+'\nMy name: '+cname+'\nAssignment / Topic / Due: '+site+'\nMy question: '+msg+'\n\nSent from SMART SURVEY ASSISTANT.';
-  var url='https://wa.me/'+whats+'?text='+encodeURIComponent(text);
-  document.getElementById('hireBookStatus').innerHTML='Opening WhatsApp to '+(s.name||whats)+'... If it does not open, copy this link: <a href="'+url+'" target="_blank">'+url+'</a>';
-  window.open(url, '_blank');
-}
-function copyHireLink(){ var url=window.location.href.split('#')[0]; var ta=document.createElement('textarea'); ta.value='Book a survey with me: '+url+' - Go to HIRE ME / BOOK A SURVEY'; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); alert('✅ Booking link copied. Paste it in WhatsApp / Status / Facebook.'); }catch(e){ alert(url); } ta.remove(); }
 
 function renderFB(){ var tb=document.getElementById('fbBody'); tb.innerHTML=''; fbData.forEach(function(r,i){ var tr=document.createElement('tr'); tr.innerHTML='<td><input value="'+r.stn+'" onchange="fbData['+i+'].stn=this.value"></td><td><input class="clInp" value="'+r.cl+'" onchange="fbData['+i+'].cl=this.value;calcFB()"></td><td><input class="crInp" value="'+r.cr+'" onchange="fbData['+i+'].cr=this.value;calcFB()"></td><td><span class="meanCell"></span></td><td><span class="adjCell"></span></td><td><span class="adjDirCell"></span></td><td><span class="checkCell"></span></td><td><button onclick="fbData.splice('+i+',1);renderFB();calcFB()">✕</button></td>'; tb.appendChild(tr); }); }
 function addFBRow(){ fbData.push({stn:'New', cl:'', cr:''}); renderFB(); }
@@ -1192,7 +1099,7 @@ function makeSurveyTablesScrollable(){
 }
 
 makeSurveyTablesScrollable();
-renderFB(); calcFB(); try{ loadHireSettings(); }catch(e){} renderLev('HI'); renderLev('RF'); renderPapers();
+renderFB(); calcFB(); renderLev('HI'); renderLev('RF'); renderPapers();
 </script>
 
 <script>
