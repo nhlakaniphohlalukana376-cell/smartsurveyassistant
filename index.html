@@ -362,6 +362,11 @@ function calculateHITable(data, startRL){
   if(!data.length||toNum(data[0].bs)===null) return {error:'Enter the first BS on the starting benchmark. No calculations were made.'};
   for(var i=0;i<data.length;i++){
     var row=data[i], bs=toNum(row.bs), is=toNum(row.is), fs=toNum(row.fs);
+    var previousRow=i>0?data[i-1]:null;
+    var stationName=String(row.stn||'').trim().replace(/\s+/g,' ').toLowerCase();
+    var previousStationName=previousRow?String(previousRow.stn||'').trim().replace(/\s+/g,' ').toLowerCase():'';
+    var sameStation=previousRow&&stationName!==''&&stationName===previousStationName;
+    var duplicateChangePointBS=!!(sameStation&&toNum(previousRow.fs)!==null&&toNum(previousRow.bs)===null);
     var hasReading=String(row.bs||'').trim()!==''||String(row.is||'').trim()!==''||String(row.fs||'').trim()!=='';
     if(!hasReading) continue;
     if((String(row.bs||'').trim()!==''&&bs===null)||(String(row.is||'').trim()!==''&&is===null)||(String(row.fs||'').trim()!==''&&fs===null)){
@@ -381,7 +386,8 @@ function calculateHITable(data, startRL){
       if(bs!==null) return {error:'A new BS requires an FS at the same change point. No calculations were made.'};
       events.push({type:'IS',value:is,station:row.stn,rowIndex:i});
     }else if(bs!==null){
-      return {error:'A new BS requires an FS at the same change point. No calculations were made.'};
+      if(!duplicateChangePointBS) return {error:'A BS without an FS must be on the next consecutive row with the same change-point station name. No calculations were made.'};
+      events.push({type:'BS',value:bs,station:row.stn,rowIndex:i});
     }
   }
   return calculateHIReadings(startRL,events);
