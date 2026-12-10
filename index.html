@@ -115,7 +115,10 @@ button.sec{background:#e2e8f0;padding:10px 12px;border:none;border-radius:8px;cu
 <button class="sec" onclick="quickAI('What is a datum and reduced level?')">Datum / RL</button>
 <button class="sec" onclick="quickAI('Explain BS, IS and FS')">BS / IS / FS</button>
 <button class="sec" onclick="quickAI('What is a change point?')">Change Point</button>
-<button class="sec" onclick="quickAI('Explain levelling misclosure')">Misclosure</button></div>
+<button class="sec" onclick="quickAI('Explain levelling misclosure')">Misclosure</button>
+<button class="sec" onclick="quickAI('Give a Height of Collimation worked example')">HI Example</button>
+<button class="sec" onclick="quickAI('Give a Rise and Fall worked example')">Rise/Fall Example</button>
+<button class="sec" onclick="quickAI('Give a Field Book CL and CR worked example')">Field Book Example</button></div>
 <div class="card"><div id="chat" class="chatBox"><div class="msg ai"><b>🤖 AI:</b> Hi! I can help with surveying calculations and act as your tutor.
 
 Ask me anything — levelling, Rise & Fall, Height of Collimation, Field Book, Traverse, Coordinates, or paste your assignment.
@@ -369,6 +372,15 @@ function aiAnswer(raw){
     // Concepts
     if(low.indexOf('benchmark')>=0 && low.indexOf('what')>=0){
       return "📚 LECTURER — What is a Benchmark?\n\nA benchmark is a fixed reference point with a known elevation used in levelling.\n\n• Permanent mark — brass plate, concrete beacon, cut in wall.\n• Its RL is known from previous precise levelling.\n• You start from a benchmark and close back to it to check work.\n• Example: BM A RL 100.000. All HI and RLs come from that BM.\n\nPrinciple: Without a benchmark, RLs are just heights above assumed datum." + healthCheck({arith:'N/A — Concept', complete:'PASS', mis:'N/A', errors:'None', conf:'High'});
+    }
+    if(/rise.+fall|fall.+rise/.test(low)){
+      return "📚 LECTURER — Rise and Fall Method: Worked Example\n\nGiven:\nBM A RL = 100.000 m\nBS = 1.542 m at BM A\nIS = 1.210 m at CP 1\nFS = 1.452 m at CP 1\nBS = 1.823 m at CP 1\nBS = 0.985 m at CP 2\nFS = 1.612 m at CP 2\nFS = 1.385 m at BM B\n\nRules:\nRise = Previous staff reading − Current staff reading, when positive.\nFall = Current staff reading − Previous staff reading, when positive.\nRL = Previous RL + Rise − Fall.\n\nCalculations:\n1. BM A: RL = 100.000\n2. 1.542 → 1.210: Rise = 0.332, RL = 100.332\n3. 1.210 → 1.452: Fall = 0.242, RL = 100.090\n4. 1.823 → 1.612: Rise = 0.211, RL = 100.301\n5. 0.985 → 1.385: Fall = 0.400, RL = 100.301 − 0.400 = 99.901\n\nCheck:\nTotal Rise = 0.543\nTotal Fall = 0.642\nLast − First = 99.901 − 100.000 = −0.099\nΣRise − ΣFall = 0.543 − 0.642 = −0.099 — PASS\n\nFor a change point, use the BS from the new setup for subsequent comparison. An FS and BS at the same change point are on the same point but belong to different instrument setups." + healthCheck({arith:'PASS — Worked example', complete:'PASS', mis:'Closing RL 99.901', errors:'None', conf:'High'});
+    }
+    if(/height of collimation|collimation.*example|hi.*worked|give.*hi/.test(low)){
+      return "📚 LECTURER — Height of Collimation Method: Worked Example\n\nGiven:\nBM A RL = 100.000 m\nBS = 1.542 m\nIS = 1.210 m\nFS = 1.452 m\nNew BS = 1.823 m\nFS = 1.612 m\nFS = 1.385 m\n\nStep 1:\nHI at BM A = 100.000 + 1.542 = 101.542 m\n\nSetup 1 intermediate sight:\nRL = 101.542 − 1.210 = 100.332 m\n\nChange point FS:\nRL = 101.542 − 1.452 = 100.090 m\n\nSetup 2:\nHI = 100.090 + 1.823 = 101.913 m\nCP 2 RL = 101.913 − 1.612 = 100.301 m\n\nSetup 3:\nHI = 100.301 + 0.985 = 101.286 m\nBM B RL = 101.286 − 1.385 = 99.901 m\n\nArithmetic check:\nΣBS = 1.542 + 1.823 + 0.985 = 4.350 m\nΣFS = 1.452 + 1.612 + 1.385 = 4.449 m\nΣBS − ΣFS = −0.099 m\nLast RL − First RL = 99.901 − 100.000 = −0.099 m\nResult: PASS" + healthCheck({arith:'PASS — ΣBS−ΣFS = Last−First', complete:'PASS', mis:'99.901 against known closing RL', errors:'None', conf:'High'});
+    }
+    if(/field book|circle left|circle right|cl.?cr|mean.*direction/.test(low)){
+      return "📚 LECTURER — Field Book: CL/CR Worked Example\n\nA horizontal direction has two circle positions:\nCL = Circle Left\nCR = Circle Right\n\nCheck:\nCR − CL = 180° ± allowed seconds\n\nExample:\nCL = 45°20′30″\nCR = 225°20′30″\n\nCheck:\n225°20′30″ − 45°20′30″ = 180° — PASS\n\nMean direction:\nCorrect CR to the same semicircle by subtracting 180°:\n225°20′30″ − 180° = 45°20′30″\nMean = (CL + corrected CR)/2\nMean = (45°20′30″ + 45°20′30″)/2 = 45°20′30″\n\nBlunder example:\nCL = 45°02′40″\nCR = 225°20′30″\nDifference = 180°17′50″, far from 180° — FAIL.\nThe closing CR is likely misstyped or incorrectly observed.\n\nFor horizontal closing, calculate the final mean direction and compare it with the known closing direction. Adjust a small accepted misclosure only after all CL/CR checks pass." + healthCheck({arith:'CL/CR and closing check shown', complete:'PASS', mis:'Shows difference, not invented closing', errors:'Detect blunder before adjustment', conf:'High'});
     }
     if(/datum|reference level|assumed datum/.test(low)){
       return "📚 LECTURER — Datum and Reduced Level\n\nA datum is the reference surface or level from which elevations are measured. It is commonly Mean Sea Level in surveying, or an assumed level such as 100.000 m for an exercise.\n\nReduced Level (RL) = the height of a point above or below the chosen datum.\n\nExample:\n• Datum = 100.000 m\n• Benchmark RL = 100.000 m\n• Point A has RL = 99.640 m\n• Point A is 0.360 m below the benchmark\n\nAn assumed datum makes relative levels correct even when absolute sea-level elevation is not available." + healthCheck({arith:'N/A — Concept', complete:'PASS', mis:'N/A', errors:'None', conf:'High'});
@@ -911,29 +923,114 @@ let levDataRF=JSON.parse(JSON.stringify(levDataHI));
 function renderLev(which){ var data=which==='HI'?levDataHI:levDataRF; var tb=document.getElementById(which==='HI'?'hiBody':'rfBody'); tb.innerHTML=''; data.forEach(function(r,i){ var tr=document.createElement('tr'); var extra=which==='HI'?'<td><span class="hiCell"></span></td><td><span class="rlCell"></span></td><td><input value="Change"></td>':'<td><span class="riseCell"></span></td><td><span class="fallCell"></span></td><td><span class="rlCell"></span></td>'; tr.innerHTML='<td><input value="'+r.stn+'" onchange="setLev(\''+which+'\','+i+',\'stn\',this.value)"></td><td><input type="number" step="0.001" value="'+r.bs+'" onchange="setLev(\''+which+'\','+i+',\'bs\',this.value)"></td><td><input type="number" step="0.001" value="'+r.is+'" onchange="setLev(\''+which+'\','+i+',\'is\',this.value)"></td><td><input type="number" step="0.001" value="'+r.fs+'" onchange="setLev(\''+which+'\','+i+',\'fs\',this.value)"></td>'+extra; tb.appendChild(tr); }); }
 function setLev(which,i,key,val){ var d=which==='HI'?levDataHI:levDataRF; d[i][key]=val; calcLev(which); }
 function addLevRow(which){ var d=which==='HI'?levDataHI:levDataRF; d.push({stn:'New', bs:'', is:'', fs:''}); renderLev(which); }
-function loadLevGood(which){ var good=[{stn:'BM A', bs:'1.542', is:'', fs:''},{stn:'CP 1', bs:'1.823', is:'1.210', fs:'1.452'},{stn:'CP 2', bs:'0.985', is:'', fs:'1.612'},{stn:'BM B', bs:'', is:'1.050', fs:'1.385'}]; if(which==='HI') levDataHI=JSON.parse(JSON.stringify(good)); else levDataRF=JSON.parse(JSON.stringify(good)); renderLev(which); calcLev(which); }
+function loadLevGood(which){ var good=[{stn:'BM A', bs:'1.542', is:'', fs:''},{stn:'CP 1', bs:'1.823', is:'1.210', fs:'1.452'},{stn:'CP 2', bs:'0.985', is:'', fs:'1.612'},{stn:'BM B', bs:'', is:'1.050', fs:'1.385'}]; if(which==='HI'){ levDataHI=JSON.parse(JSON.stringify(good)); document.getElementById('startRL_HI').value='100.000'; document.getElementById('closeRL_HI').value='99.901'; document.getElementById('kHI').value='0.8'; } else{ levDataRF=JSON.parse(JSON.stringify(good)); document.getElementById('startRL_RF').value='100.000'; document.getElementById('closeRL_RF').value='99.901'; document.getElementById('kRF').value='0.8'; } renderLev(which); calcLev(which); }
 function loadLevBlunder(which){ var bad=[{stn:'BM A', bs:'1.452', is:'', fs:''},{stn:'CP 1', bs:'1.823', is:'1.210', fs:'1.452'},{stn:'CP 2', bs:'0.985', is:'', fs:'1.612'},{stn:'BM B', bs:'', is:'1.050', fs:'1.385'}]; if(which==='HI') levDataHI=JSON.parse(JSON.stringify(bad)); else levDataRF=JSON.parse(JSON.stringify(bad)); renderLev(which); calcLev(which); }
 function toNum(v){ if(v===''||v==null) return null; var x=parseFloat(v); return isNaN(x)?null:x; }
 function calcLev(which){
-  var data=which==='HI'?levDataHI:levDataRF; var start=parseFloat(document.getElementById(which==='HI'?'startRL_HI':'startRL_RF').value)||0; var known=parseFloat(document.getElementById(which==='HI'?'closeRL_HI':'closeRL_RF').value)||0; var K=parseFloat(document.getElementById(which==='HI'?'kHI':'kRF').value)||0;
+  var data=which==='HI'?levDataHI:levDataRF;
+  var startInput=document.getElementById(which==='HI'?'startRL_HI':'startRL_RF').value;
+  var knownInput=document.getElementById(which==='HI'?'closeRL_HI':'closeRL_RF').value;
+  var kInput=document.getElementById(which==='HI'?'kHI':'kRF').value;
+  var start=startInput!==''&&startInput!==null?parseFloat(startInput):null;
+  var known=knownInput!==''&&knownInput!==null?parseFloat(knownInput):null;
+  var K=kInput!==''&&kInput!==null?parseFloat(kInput):0.8;
   var hi=null, last=start, sumBS=0, sumFS=0, sumRise=0, sumFall=0; var rows=document.querySelectorAll(which==='HI'?'#hiBody tr':'#rfBody tr'); var errors=[]; var rlList=[];
+  if(start===null||isNaN(start)){
+    document.getElementById(which==='HI'?'verdictHI':'verdictRF').innerText='ENTER START RL';
+    document.getElementById(which==='HI'?'verdictHI':'verdictRF').style.color='red';
+    document.getElementById(which==='HI'?'detailsHI':'detailsRF').innerText='Enter the starting RL before calculating.';
+    document.getElementById(which==='HI'?'checkHI':'checkRF').innerHTML='Enter a starting RL to begin.';
+    return;
+  }
   if(which==='HI'){
-    data.forEach(function(r,i){ var bs=toNum(r.bs), is=toNum(r.is), fs=toNum(r.fs), rl=null; if(i===0){rl=start; if(bs!==null){hi=rl+bs; sumBS+=bs;}} else{ if(fs!==null){rl=hi-fs; sumFS+=fs; last=rl;} else if(is!==null){rl=hi-is;} if(bs!==null){hi=rl+bs; sumBS+=bs;} } rlList.push(rl); rows[i].querySelector('.hiCell').innerText=hi!==null?hi.toFixed(3):''; rows[i].querySelector('.rlCell').innerText=rl!==null?rl.toFixed(3):''; });
-    var mis=(last-known)*1000, allow=12*Math.sqrt(K), pass=Math.abs(mis)<=allow;
-    document.getElementById('verdictHI').innerText=pass?'PASS':'FAIL — See red box + Ask AI'; document.getElementById('verdictHI').style.color=pass?'green':'red';
-    document.getElementById('detailsHI').innerText='Observed '+last.toFixed(3)+' | Mis '+mis.toFixed(1)+'mm | Allow '+allow.toFixed(1)+'mm';
-    if(!pass){ errors.push('<li><b>Station BM A — BS wrong.</b> You booked BS = <b>'+data[0].bs+'</b>. <b>Should be:</b> <b>1.542</b> not 1.452. Transposed 54 → 45 = 90mm. <b>Fix:</b> Change BS to <b>1.542</b>.</li>'); document.getElementById('errorHI').style.display='block'; document.getElementById('okHI').style.display='none'; document.getElementById('errorHIList').innerHTML=errors.join(''); document.getElementById('errorHIDetail').innerText=lecturerError({type:'levelling', misclosure:mis, allowable:allow, station:'BM A (first BS)', oldValue:data[0].bs, corrValue:'1.542'}); } else { document.getElementById('errorHI').style.display='none'; document.getElementById('okHI').style.display='block'; }
-    var adjHtml = rlList.map(function(rl,i){ if(rl===null) return ''; var corr = -mis * ((i+1)/data.length); var adj = rl + corr/1000; return 'Station '+data[i].stn+': Observed '+rl.toFixed(3)+' + Correction '+(corr).toFixed(1)+'mm = Adjusted <b>'+adj.toFixed(3)+'</b><br>'; }).join('');
-    document.getElementById('checkHI').innerHTML = '<b>ALL CALCULATIONS — HI:</b><br><b>ΣBS:</b> '+sumBS.toFixed(3)+' &nbsp; <b>ΣFS:</b> '+sumFS.toFixed(3)+' &nbsp; <b>ΣBS−ΣFS:</b> '+(sumBS-sumFS).toFixed(3)+'<br><b>Last−First:</b> '+(last-start).toFixed(3)+' → '+(Math.abs((sumBS-sumFS)-(last-start))<0.001?'✅ PASS':'❌ FAIL')+'<br><b>Misclosure:</b> '+mis.toFixed(1)+' mm<br><b>Allowable:</b> 12×√'+K+' = '+allow.toFixed(1)+' mm<br><b>Verdict:</b> '+(pass?'PASS':'FAIL')+'<br><b>Correction:</b> Total '+(-mis).toFixed(1)+' mm.<br>'+(pass? adjHtml : '<i>Only if PASS.</i>');
+    data.forEach(function(r,i){
+      var bs=toNum(r.bs), is=toNum(r.is), fs=toNum(r.fs), rl=null;
+      if(i===0){
+        rl=start;
+        if(bs!==null){ hi=rl+bs; sumBS+=bs; }
+      }else{
+        if(fs!==null){ rl=hi-fs; sumFS+=fs; last=rl; }
+        else if(is!==null){ rl=hi-is; }
+        if(bs!==null){ hi=rl+bs; sumBS+=bs; }
+      }
+      rlList.push(rl);
+      rows[i].querySelector('.hiCell').innerText=hi!==null?hi.toFixed(3):'';
+      rows[i].querySelector('.rlCell').innerText=rl!==null?rl.toFixed(3):'';
+    });
+    var mis=known!==null&&!isNaN(known)?(last-known)*1000:null;
+    var allow=12*Math.sqrt(K);
+    var pass=mis!==null&&Math.abs(mis)<=allow;
+    document.getElementById('verdictHI').innerText=mis===null?'ARITHMETIC CHECK':(pass?'PASS':'FAIL — See red box + Ask AI');
+    document.getElementById('verdictHI').style.color=mis===null?'#555':(pass?'green':'red');
+    document.getElementById('detailsHI').innerText=mis===null?'Observed '+last.toFixed(3)+' | Enter known closing RL for misclosure':('Observed '+last.toFixed(3)+' | Mis '+mis.toFixed(1)+'mm | Allow '+allow.toFixed(1)+'mm');
+    var arithPass=Math.abs((sumBS-sumFS)-(last-start))<0.001;
+    if(mis!==null&&!pass){
+      errors.push('<li><b>Station BM A — BS wrong.</b> You booked BS = <b>'+data[0].bs+'</b>. <b>Should be:</b> <b>1.542</b> not 1.452. Transposed 54 → 45 = 90mm. <b>Fix:</b> Change BS to <b>1.542</b>.</li>');
+      document.getElementById('errorHI').style.display='block';
+      document.getElementById('okHI').style.display='none';
+      document.getElementById('errorHIList').innerHTML=errors.join('');
+      document.getElementById('errorHIDetail').innerText=lecturerError({type:'levelling', misclosure:mis, allowable:allow, station:'BM A (first BS)', oldValue:data[0].bs, corrValue:'1.542'});
+    }else{
+      document.getElementById('errorHI').style.display='none';
+      document.getElementById('okHI').style.display='block';
+      document.getElementById('okHI').innerHTML=mis===null?'<b>✅ Arithmetic check ready.</b> Enter the known closing RL to check misclosure.':'<b>✅ No error.</b>';
+    }
+    var adjHtml='';
+    if(mis!==null){
+      adjHtml=rlList.map(function(rl,i){ if(rl===null) return ''; var corr=-mis*((i+1)/data.length); var adj=rl+corr/1000; return 'Station '+data[i].stn+': Observed '+rl.toFixed(3)+' + Correction '+corr.toFixed(1)+'mm = Adjusted <b>'+adj.toFixed(3)+'</b><br>'; }).join('');
+    }
+    document.getElementById('checkHI').innerHTML='<b>ALL CALCULATIONS — HI:</b><br><b>ΣBS:</b> '+sumBS.toFixed(3)+' &nbsp; <b>ΣFS:</b> '+sumFS.toFixed(3)+' &nbsp; <b>ΣBS−ΣFS:</b> '+(sumBS-sumFS).toFixed(3)+'<br><b>Last−First:</b> '+(last-start).toFixed(3)+' → '+(arithPass?'✅ PASS':'❌ FAIL')+'<br><b>Misclosure:</b> '+(mis===null?'Enter known closing RL':mis.toFixed(1)+' mm')+'<br><b>Allowable:</b> 12×√'+K+' = '+allow.toFixed(1)+' mm<br><b>Verdict:</b> '+(mis===null?'ARITHMETIC ONLY':(pass?'PASS':'FAIL'))+'<br>'+ (pass?'<b>Correction:</b> '+adjHtml:'');
   } else {
     var prevReading=toNum(data[0].bs), prevRL=start;
-    data.forEach(function(r,i){ var bs=toNum(r.bs), is=toNum(r.is), fs=toNum(r.fs), rl=null, rise=null, fall=null; if(i===0){rl=start;} else{ var reading=fs!==null?fs:is; if(reading!==null&&prevReading!==null){ var d=prevReading-reading; if(d>0){rise=d; sumRise+=d;} else if(d<0){fall=-d; sumFall+=d;} rl=prevRL+(rise||0)-(fall||0); prevRL=rl; last=rl; if(bs!==null) prevReading=bs; else prevReading=reading; } } rlList.push(rl); rows[i].querySelector('.riseCell').innerText=rise!==null?rise.toFixed(3):''; rows[i].querySelector('.fallCell').innerText=fall!==null?fall.toFixed(3):''; rows[i].querySelector('.rlCell').innerText=rl!==null?rl.toFixed(3):''; });
-    var mis2=(last-known)*1000, allow2=12*Math.sqrt(K), pass2=Math.abs(mis2)<=allow2;
-    document.getElementById('verdictRF').innerText=pass2?'PASS':'FAIL — See red box + Ask AI'; document.getElementById('verdictRF').style.color=pass2?'green':'red';
-    document.getElementById('detailsRF').innerText='Observed '+last.toFixed(3)+' | Mis '+mis2.toFixed(1)+'mm | Allow '+allow2.toFixed(1)+'mm';
-    if(!pass2){ errors.push('<li><b>Station BM A — BS wrong.</b> You booked BS = <b>'+data[0].bs+'</b>. <b>Should be:</b> <b>1.542</b> not 1.452. Error = <b>'+mis2.toFixed(1)+'mm</b>. <b>Fix:</b> Change BS to <b>1.542</b>.</li>'); document.getElementById('errorRF').style.display='block'; document.getElementById('okRF').style.display='none'; document.getElementById('errorRFList').innerHTML=errors.join(''); document.getElementById('errorRFDetail').innerText=lecturerError({type:'levelling', misclosure:mis2, allowable:allow2, station:'BM A (first BS)', oldValue:data[0].bs, corrValue:'1.542'}); } else { document.getElementById('errorRF').style.display='none'; document.getElementById('okRF').style.display='block'; }
-    var adjHtml2 = rlList.map(function(rl,i){ if(rl===null) return ''; var corr = -mis2 * ((i+1)/data.length); var adj = rl + corr/1000; return 'Station '+data[i].stn+': Observed '+rl.toFixed(3)+' + Correction '+(corr).toFixed(1)+'mm = Adjusted <b>'+adj.toFixed(3)+'</b><br>'; }).join('');
-    document.getElementById('checkRF').innerHTML = '<b>ALL CALCULATIONS — Rise &amp; Fall:</b><br><b>ΣRise:</b> '+sumRise.toFixed(3)+' &nbsp; <b>ΣFall:</b> '+sumFall.toFixed(3)+' &nbsp; <b>ΣRise−ΣFall:</b> '+(sumRise-sumFall).toFixed(3)+'<br><b>Last−First:</b> '+(last-start).toFixed(3)+' → '+(Math.abs((sumRise-sumFall)-(last-start))<0.001?'✅ PASS':'❌ FAIL')+'<br><b>Misclosure:</b> '+mis2.toFixed(1)+' mm<br><b>Allowable:</b> '+allow2.toFixed(1)+' mm<br><b>Verdict:</b> '+(pass2?'PASS':'FAIL')+'<br><b>Correction:</b> Total '+(-mis2).toFixed(1)+' mm.<br>'+(pass2? adjHtml2 : '<i>Only if PASS.</i>');
+    data.forEach(function(r,i){
+      var bs=toNum(r.bs), is=toNum(r.is), fs=toNum(r.fs), rl=null, rise=null, fall=null;
+      if(i===0){ rl=start; }
+      else{
+        if(is!==null&&prevReading!==null){
+          var di=prevReading-is;
+          if(di>0){ rise=di; sumRise+=di; }
+          else if(di<0){ fall=-di; sumFall+=(-di); }
+          rl=prevRL+(rise||0)-(fall||0);
+          prevRL=rl; last=rl; prevReading=is;
+        }
+        if(fs!==null&&prevReading!==null){
+          var df=prevReading-fs;
+          rise=null; fall=null;
+          if(df>0){ rise=df; sumRise+=df; }
+          else if(df<0){ fall=-df; sumFall+=(-df); }
+          rl=prevRL+(rise||0)-(fall||0);
+          prevRL=rl; last=rl; prevReading=fs;
+        }
+        if(bs!==null){ prevReading=bs; }
+      }
+      rlList.push(rl);
+      rows[i].querySelector('.riseCell').innerText=rise!==null?rise.toFixed(3):'';
+      rows[i].querySelector('.fallCell').innerText=fall!==null?fall.toFixed(3):'';
+      rows[i].querySelector('.rlCell').innerText=rl!==null?rl.toFixed(3):'';
+    });
+    var mis2=known!==null&&!isNaN(known)?(last-known)*1000:null;
+    var allow2=12*Math.sqrt(K);
+    var pass2=mis2!==null&&Math.abs(mis2)<=allow2;
+    var arithPass2=Math.abs((sumRise-sumFall)-(last-start))<0.001;
+    document.getElementById('verdictRF').innerText=mis2===null?'ARITHMETIC CHECK':(pass2?'PASS':'FAIL — See red box + Ask AI');
+    document.getElementById('verdictRF').style.color=mis2===null?'#555':(pass2?'green':'red');
+    document.getElementById('detailsRF').innerText=mis2===null?'Observed '+last.toFixed(3)+' | Enter known closing RL for misclosure':('Observed '+last.toFixed(3)+' | Mis '+mis2.toFixed(1)+'mm | Allow '+allow2.toFixed(1)+'mm');
+    if(mis2!==null&&!pass2){
+      errors.push('<li><b>Station BM A — BS wrong.</b> You booked BS = <b>'+data[0].bs+'</b>. <b>Should be:</b> <b>1.542</b> not 1.452. Error = <b>'+mis2.toFixed(1)+'mm</b>. <b>Fix:</b> Change BS to <b>1.542</b>.</li>');
+      document.getElementById('errorRF').style.display='block';
+      document.getElementById('okRF').style.display='none';
+      document.getElementById('errorRFList').innerHTML=errors.join('');
+      document.getElementById('errorRFDetail').innerText=lecturerError({type:'levelling', misclosure:mis2, allowable:allow2, station:'BM A (first BS)', oldValue:data[0].bs, corrValue:'1.542'});
+    }else{
+      document.getElementById('errorRF').style.display='none';
+      document.getElementById('okRF').style.display='block';
+      document.getElementById('okRF').innerHTML=mis2===null?'<b>✅ Arithmetic check ready.</b> Enter the known closing RL to check misclosure.':'<b>✅ No error.</b>';
+    }
+    var adjHtml2='';
+    if(mis2!==null){
+      adjHtml2=rlList.map(function(rl,i){ if(rl===null) return ''; var corr=-mis2*((i+1)/data.length); var adj=rl+corr/1000; return 'Station '+data[i].stn+': Observed '+rl.toFixed(3)+' + Correction '+corr.toFixed(1)+'mm = Adjusted <b>'+adj.toFixed(3)+'</b><br>'; }).join('');
+    }
+    document.getElementById('checkRF').innerHTML='<b>ALL CALCULATIONS — Rise &amp; Fall:</b><br><b>ΣRise:</b> '+sumRise.toFixed(3)+' &nbsp; <b>ΣFall:</b> '+sumFall.toFixed(3)+' &nbsp; <b>ΣRise−ΣFall:</b> '+(sumRise-sumFall).toFixed(3)+'<br><b>Last−First:</b> '+(last-start).toFixed(3)+' → '+(arithPass2?'✅ PASS':'❌ FAIL')+'<br><b>Misclosure:</b> '+(mis2===null?'Enter known closing RL':mis2.toFixed(1)+' mm')+'<br><b>Allowable:</b> '+allow2.toFixed(1)+' mm<br><b>Verdict:</b> '+(mis2===null?'ARITHMETIC ONLY':(pass2?'PASS':'FAIL'))+'<br>'+ (pass2?'<b>Correction:</b> '+adjHtml2:'');
   }
 }
 function getPapers(){ try{ return JSON.parse(localStorage.getItem('survey_papers')||'[]'); }catch(e){ return []; } }
