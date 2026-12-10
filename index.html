@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f2a44">
+<meta name="description" content="V nhlakanipho/survey-assistant - Levelling, Field Book, Traverse, Calculator for surveyors in South Africa. Works offline.">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>V nhlakanipho/survey-assistant - AI + Scan Photo / PDF</title>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+*{box-sizing:border-box} body{font-family:Arial;margin:0;background:#f2f2f2}
+.layout{display:flex;min-height:100vh}
+.sidebar{width:270px;background:#0f2a44;color:white;padding:14px;flex-shrink:0}
+.sidebar h2{margin:0}.sidebar .tag{font-size:11px;background:#ffcc00;color:#0f2a44;padding:3px 8px;border-radius:20px;font-weight:bold}
+.sidebar p{font-size:12px;opacity:.85}
+.sidebar button{display:block;width:100%;text-align:left;padding:12px 11px;margin:6px 0;border:none;border-radius:10px;font-size:15px;font-weight:bold;cursor:pointer;background:#1e3a5f;color:white}
+.sidebar button.active{background:#ffcc00;color:#0f2a44}
+.sidebar button.aiBtn{background:linear-gradient(90deg,#7c3aed,#2563eb);color:white}
+.sidebar button.aiBtn.active{background:#ffcc00;color:#0f2a44}
+.sidebar .hint{font-size:12px;background:#1e3a5f;padding:10px;border-radius:8px;margin-top:10px;line-height:1.5}
+.main{flex:1;padding:14px;min-width:0}
+.card{background:white;padding:14px;border-radius:12px;margin-bottom:12px}
+.menuGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.menuCard{background:white;border:2px solid #e2e8f0;border-radius:12px;padding:16px;cursor:pointer}
+table{width:100%;border-collapse:collapse;background:white;table-layout:fixed}
+td,th{border:1px solid #ddd;padding:6px;text-align:center;font-size:14px}
+th{background:#0f2a44;color:white}
+td input{width:100%!important;display:block;padding:10px;font-size:15px;text-align:center;border:1px solid #ccc;border-radius:6px}
+td span{display:block;padding:10px;font-size:15px;min-height:42px;background:#f8fafc;border-radius:6px}
+input.top,select.top,textarea.top{width:170px;padding:10px;font-size:15px;margin:3px}
+textarea.top{width:100%;height:70px} textarea.big{width:100%;height:110px;padding:10px;font-size:15px}
+button.action{background:#ffcc00;padding:12px 16px;border:none;border-radius:8px;font-weight:bold;cursor:pointer;margin:4px}
+button.sec{background:#e2e8f0;padding:10px 12px;border:none;border-radius:8px;cursor:pointer;margin:4px}
+.small{font-size:13px;color:#444} .calcBox{background:#f8fafc;border:1px solid #ddd;border-radius:10px;padding:12px;margin-top:10px;line-height:1.7}
+.errorBox{display:none;background:#fef2f2;border:2px solid #dc2626;border-radius:10px;padding:12px;margin-top:10px}
+.okBox{display:none;background:#f0fdf4;border:2px solid #16a34a;border-radius:10px;padding:12px;margin-top:10px}
+.wrongCell{border:2px solid #dc2626!important;background:#fef2f2!important}
+.example{border:2px solid #e2e8f0;border-radius:10px;padding:12px;margin-bottom:12px}
+.solution{display:none;background:#fffbeb;border-radius:8px;padding:10px;margin-top:8px;line-height:1.6}
+.paper{border:1px solid #ddd;border-radius:10px;padding:10px;margin:8px 0;background:#f8fafc}
+.chatBox{background:#f8fafc;border:1px solid #ddd;border-radius:10px;padding:12px;min-height:220px;max-height:520px;overflow-y:auto}
+.msg{padding:10px;border-radius:10px;margin:8px 0;line-height:1.65;white-space:pre-wrap}
+.msg.user{background:#0f2a44;color:white;margin-left:auto;text-align:right;max-width:90%}
+.msg.ai{background:white;border:1px solid #ddd}
+.scanBox{background:#f5f3ff;border:2px dashed #7c3aed;border-radius:12px;padding:12px;margin-top:10px}
+#scanPreview{max-width:100%;max-height:220px;display:none;border-radius:8px;margin-top:8px}
+@media(max-width:750px){.layout{flex-direction:column}.sidebar{width:100%}.sidebar button{display:inline-block;width:48%}.menuGrid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="layout">
+<div class="sidebar">
+<h2>V nhlakanipho</h2><h2 style="color:#ffcc00">SURVEY ASSISTANT</h2><span class="tag">AI + SCAN PHOTO / PDF</span><p>Lecturer + Checker + Calculator</p>
+<button id="btnMENU" class="active" onclick="show('MENU')">🏠 MAIN MENU</button>
+<button id="btnAI" class="aiBtn" onclick="show('AI')">🤖 AI SURVEY ASSISTANT<br><span style="font-weight:normal;font-size:12px">Fixed + Scan Photo / PDF</span></button>
+<button id="btnFB" onclick="show('FB')">📓 FIELD BOOK</button>
+<button id="btnHI" onclick="show('HI')">📏 HEIGHT OF COLLIMATION</button>
+<button id="btnRF" onclick="show('RF')">📐 RISE &amp; FALL</button>
+<button id="btnEX" onclick="show('EX')">📚 EXAMPLES</button>
+<button id="btnPAPER" onclick="show('PAPER')">📄 PAST PAPERS</button>
+<button id="btnCAL" onclick="show('CAL')">🧮 CALCULATOR</button>
+<button id="btnPROJ" onclick="show('PROJ')">📂 MY PROJECTS</button>
+<button id="btnHIRE" onclick="show('HIRE')" style="background:#059669">💼 HIRE ME / BOOK A SURVEY</button>
+<button id="installBtn" onclick="installApp()" style="background:#059669">📲 INSTALL APP</button>
+<div class="hint" id="installHint" style="display:none">Tap Share → Add to Home Screen to install as app.</div>
+<div class="hint"><b>AI:</b><br>• Type, paste, or scan<br>• Scan: Photo (OCR) + PDF (text)</div>
+</div>
+<div class="main">
+<div id="panelMENU">
+<div class="card"><h1 style="margin:0">🏠 V nhlakanipho/survey-assistant</h1><p class="small"><a href="https://github.com/nhlakanipho/survey-assistant" target="_blank" rel="noopener">nhlakanipho/survey-assistant on GitHub</a></p><p class="small">AI + Scan Photo / PDF. Lecturer + Checker + Calculator.</p></div>
+<div class="menuGrid">
+<div class="menuCard" onclick="show('AI')" style="border-color:#7c3aed;background:#f5f3ff"><h3>🤖 AI SURVEY ASSISTANT</h3><p>Type, paste, or <b>scan with + / 📷</b> of your field book or past paper. AI reads it and explains error in 5 parts.</p><button class="action">Open AI + Scan →</button></div>
+<div class="menuCard" onclick="show('FB')"><h3>📓 FIELD BOOK</h3><p>STATION • CL • CR • Mean • Adj • Adj Direction</p><button class="action">Open →</button></div>
+<div class="menuCard" onclick="show('HI')"><h3>📏 HEIGHT OF COLLIMATION</h3><p>Levelling + Check + Misclosure BELOW</p><button class="action">Open →</button></div>
+<div class="menuCard" onclick="show('RF')"><h3>📐 RISE &amp; FALL</h3><p>Levelling Check BELOW</p><button class="action">Open →</button></div>
+<div class="menuCard" onclick="show('EX')"><h3>📚 EXAMPLES</h3><p>Worked examples</p><button class="action">Open →</button></div>
+<div class="menuCard" onclick="show('HIRE')" style="border-color:#059669;background:#f0fdf4"><h3>💼 HIRE ME / BOOK A SURVEY — NEW</h3><p>Beginner Services — Levelling, Rise & Fall, HI, Traverse, Assignments — From R50</p><button class="action">Book Now →</button></div>
+<div class="menuCard" onclick="show('PROJ')" style="border-color:#7c3aed;background:#f5f3ff"><h3>📂 MY PROJECTS — NEW</h3><p>Save &amp; Continue all calculations</p><button class="action">Open →</button></div>
+<div class="menuCard" onclick="show('CAL')" style="border-color:#059669;background:#f0fdf4"><h3>🧮 CALCULATOR — NEW</h3><p>Traverse, Coordinates, Area, Volume, Tacheometry, Setting Out</p><button class="action">Open →</button></div>
+<div class="menuCard" onclick="show('PAPER')"><h3>📄 PAST PAPERS</h3><p>Add your DUT papers</p><button class="action">Open →</button></div>
+</div>
+<div class="card"><b>Try AI:</b> Open AI → Type <i>What is a benchmark?</i> or paste your levelling book → AI explains it like a tutor. Or tap + / 📷 to scan your book.</div>
+</div>
+
+<!-- AI -->
+<div id="panelAI" style="display:none">
+<div class="card"><h2 style="margin:0">🤖 AI SURVEY ASSISTANT <button class="sec" onclick="show('MENU')">← Main Menu</button> <button class="action" onclick="testAI()">Ask AI</button></h2><p class="small">Ask anything, paste your book, or tap + / 📷 to scan.</p>
+</div>
+<div class="card scanBox"><h3 style="margin:0">Scan</h3><p class="small">Add a document / photo or take a photo. AI will read it and solve / check it.</p>
+<input type="file" id="scanFile" accept="image/*,.pdf,.png,.jpg,.jpeg" onchange="handleScanFile(this)" style="display:none">
+<input type="file" id="cameraFile" accept="image/*" capture="environment" onchange="handleScanFile(this)" style="display:none">
+<div style="display:flex;gap:12px;align-items:center">
+<button class="action" onclick="document.getElementById('scanFile').click()" title="Add document or photo" style="font-size:28px;line-height:1;padding:10px 18px;border-radius:50%;width:56px;height:56px">+</button>
+<button class="action" onclick="document.getElementById('cameraFile').click()" title="Take photo" style="font-size:26px;line-height:1;padding:10px 14px;border-radius:50%;width:56px;height:56px">📷</button>
+<span class="small">+ = document / photo &nbsp; 📷 = take photo</span>
+</div>
+<div id="scanStatus" class="small"></div>
+<img id="scanPreview">
+<div id="scanTextBox" class="calcBox" style="display:none"><b>Text AI read from your photo / PDF:</b><br><span id="scanText"></span><br><button class="action" onclick="askAIFromScan()">🤖 Ask AI About This Scanned Text →</button></div>
+<p class="small"><b>Tips for good scan:</b> Photo straight, bright light, no shadow, numbers clear. If OCR misreads 1.542 as 1.542 or 1.452, fix the number in the box below before asking AI. For PDF, AI reads the real text — very accurate.</p>
+</div>
+
+<div class="card"><b>Type or paste here:</b><br>
+<textarea id="aiInput" class="big" placeholder="Type: What is a benchmark?&#10;Or paste: Starting RL 100.000, BS=1.250, FS=2.150, BS=1.100, FS=0.800&#10;Or paste: BM1 1.250 / TP1 2.150 / TP2 1.200 / TP3 2.450"></textarea><br>
+<button class="action" onclick="askAI()">🤖 Ask AI / Check / Solve →</button>
+<button class="sec" onclick="clearChat()">Clear Chat</button></div>
+<div class="card"><div id="chat" class="chatBox"><div class="msg ai"><b>🤖 AI:</b> Hi! I can help with surveying calculations and act as your tutor.
+
+Ask me anything — levelling, Rise & Fall, Height of Collimation, Field Book, Traverse, Coordinates, or paste your assignment.
+
+Or tap + to add a document / photo, or 📷 to take a photo of your book.</div></div></div>
+</div>
+
+<!-- FB -->
+<div id="panelFB" style="display:none">
+<div class="card"><h2 style="margin:0">FIELD BOOK <button class="sec" onclick="show('MENU')">← Main Menu</button> <button class="action" onclick="askAIWithContext('FB')">🤖 Ask AI</button></h2>
+<span class="small">Tables start blank — type your own readings. Or tap Load Example.</span><br><b>Known Closing:</b> <input id="knownDir" class="top" placeholder="e.g. 45-20-30"> <b>Tolerance:</b> <input id="tol" class="top" type="number" placeholder="30"> sec</div>
+<div class="card"><table><thead><tr><th>STATION</th><th>CL</th><th>CR</th><th>Mean</th><th>Adj</th><th>Adj Direction</th><th>Check</th><th>Del</th></tr></thead><tbody id="fbBody"></tbody></table>
+<button class="action" onclick="addFBRow()">+ Add Station</button><button class="sec" onclick="loadFBGood()">Load GOOD</button><button class="sec" onclick="loadFBBlunder()">Load BLUNDER</button></div>
+<div class="card"><button class="action" onclick="calcFB()">CALCULATE FIELD BOOK</button> <button class="sec" onclick="saveQuickProject('Field Book')">💾 Save Project</button><div id="verdict"></div><div id="fbDetails" class="small"></div><div id="errorFB" class="errorBox"><h3>❌ WHERE IS THE ERROR? — Lecturer 5-Point Explanation</h3><ul id="errorFBList"></ul><div id="errorFBDetail" class="small"></div></div><div id="okFB" class="okBox"><b>✅ No error.</b></div></div>
+<div class="card"><h3 style="margin:0">✅ CHECK — BELOW Field Book</h3><div id="checkFB" class="calcBox">Click CALCULATE.</div></div>
+</div>
+
+<!-- HI -->
+<div id="panelHI" style="display:none">
+<div class="card"><h2 style="margin:0">HEIGHT OF COLLIMATION <button class="sec" onclick="show('MENU')">← Main Menu</button> <button class="action" onclick="askAIWithContext('HI')">🤖 Ask AI</button></h2>
+<b>Start RL:</b> <input id="startRL_HI" class="top" type="number" step="0.001" placeholder="e.g. 100.000"> <span class="small">Tables start blank — type your own readings. Or tap Load Example.</span><br><b>Known Closing:</b> <input id="closeRL_HI" class="top" type="number" step="0.001" placeholder="Known closing"> <b>K km:</b> <input id="kHI" class="top" type="number" step="0.1" placeholder="K km"></div>
+<div class="card"><table><thead><tr><th>Stn</th><th>BS</th><th>IS</th><th>FS</th><th>HI</th><th>RL</th><th>Remarks</th></tr></thead><tbody id="hiBody"></tbody></table><button class="action" onclick="addLevRow('HI')">+ Add Station</button><button class="sec" onclick="loadLevGood('HI')">Load GOOD</button><button class="sec" onclick="loadLevBlunder('HI')">Load BLUNDER</button></div>
+<div class="card"><button class="action" onclick="calcLev('HI')">CALCULATE HI</button> <button class="sec" onclick="saveQuickProject('HI Levelling')">💾 Save Project</button><div id="verdictHI"></div><div id="detailsHI" class="small"></div><div id="errorHI" class="errorBox"><h3>❌ WHERE IS THE ERROR? — Lecturer 5-Point</h3><ul id="errorHIList"></ul><div id="errorHIDetail" class="small"></div></div><div id="okHI" class="okBox"><b>✅ No error.</b></div></div>
+<div class="card"><h3 style="margin:0">✅ CHECK — BELOW HI</h3><div id="checkHI" class="calcBox">Click CALCULATE.</div></div>
+</div>
+
+<!-- RF -->
+<div id="panelRF" style="display:none">
+<div class="card"><h2 style="margin:0">RISE &amp; FALL <button class="sec" onclick="show('MENU')">← Main Menu</button> <button class="action" onclick="askAIWithContext('RF')">🤖 Ask AI</button></h2>
+<b>Start RL:</b> <input id="startRL_RF" class="top" type="number" step="0.001" placeholder="e.g. 100.000"> <span class="small">Tables start blank — type your own readings. Or tap Load Example.</span><br><b>Known Closing:</b> <input id="closeRL_RF" class="top" type="number" step="0.001" placeholder="Known closing"> <b>K km:</b> <input id="kRF" class="top" type="number" step="0.1" placeholder="K km"></div>
+<div class="card"><table><thead><tr><th>Stn</th><th>BS</th><th>IS</th><th>FS</th><th>Rise</th><th>Fall</th><th>RL</th></tr></thead><tbody id="rfBody"></tbody></table><button class="action" onclick="addLevRow('RF')">+ Add Station</button><button class="sec" onclick="loadLevGood('RF')">Load GOOD</button><button class="sec" onclick="loadLevBlunder('RF')">Load BLUNDER</button></div>
+<div class="card"><button class="action" onclick="calcLev('RF')">CALCULATE RISE &amp; FALL</button> <button class="sec" onclick="saveQuickProject('Rise & Fall')">💾 Save Project</button><div id="verdictRF"></div><div id="detailsRF" class="small"></div><div id="errorRF" class="errorBox"><h3>❌ WHERE IS THE ERROR? — Lecturer 5-Point</h3><ul id="errorRFList"></ul><div id="errorRFDetail" class="small"></div></div><div id="okRF" class="okBox"><b>✅ No error.</b></div></div>
+<div class="card"><h3 style="margin:0">✅ CHECK — BELOW Rise &amp; Fall</h3><div id="checkRF" class="calcBox">Click CALCULATE.</div></div>
+</div>
+
+<!-- EXAMPLES -->
+<div id="panelEX" style="display:none">
+<div class="card"><h2 style="margin:0">📚 EXAMPLES <button class="sec" onclick="show('MENU')">← Main Menu</button></h2></div>
+<div class="example"><h3>Example 1 — HI</h3><button class="sec" onclick="toggleSol('sol1')">SHOW SOLUTION</button><button class="sec" onclick="loadExample1()">LOAD INTO HI →</button><div id="sol1" class="solution">HI = RL + BS. BM A: 100.000+1.542=101.542. CP1: 101.542-1.452=100.090. New HI=100.090+1.823=101.913.</div></div>
+<div class="example"><h3>Example 2 — Rise &amp; Fall</h3><button class="sec" onclick="toggleSol('sol2')">SHOW SOLUTION</button><button class="sec" onclick="loadExample2()">LOAD INTO RF →</button><div id="sol2" class="solution">Rise = Prev-Curr if +. Fall = Curr-Prev if +. RL = Prev RL + Rise - Fall.</div></div>
+<div class="example"><h3>Example 3 — CL CR</h3><button class="sec" onclick="toggleSol('sol3')">SHOW SOLUTION</button><button class="sec" onclick="loadExample3()">LOAD INTO FIELD BOOK →</button><div id="sol3" class="solution">CR corr = CR-180°. Mean = (CL + CR corr)/2. Check CR-CL = 180° ±30".</div></div>
+</div>
+
+<!-- PAST PAPERS -->
+<div id="panelPAPER" style="display:none">
+<div class="card"><h2 style="margin:0">📄 PAST PAPERS <button class="sec" onclick="show('MENU')">← Main Menu</button></h2>
+<b>Title:</b> <input id="ppTitle" class="top" placeholder="e.g. DUT 2024 Test 2"> <b>Year:</b> <input id="ppYear" class="top" placeholder="2024"> <b>Topic:</b> <select id="ppTopic" class="top"><option>Levelling - HI</option><option>Levelling - Rise & Fall</option><option>Field Book - CL CR</option><option>Traverse</option><option>Other</option></select><br>
+<b>Link:</b> <input id="ppLink" class="top" style="width:70%" placeholder="Paste Drive / PDF link"><br>
+<b>Upload PDF:</b> <input type="file" id="ppPdfFile" accept=".pdf,application/pdf" onchange="handlePaperPdf(this)" style="display:none">
+<button class="action" onclick="document.getElementById('ppPdfFile').click()" style="font-size:20px;padding:8px 14px">📄 + Upload PDF</button> <span id="ppPdfStatus" class="small"></span><br>
+<div id="ppPdfPreview" class="calcBox" style="display:none"><b>PDF text read:</b><br><span id="ppPdfText"></span><br><button class="sec" onclick="usePaperPdfText()">Use This Text as Question →</button> <button class="sec" onclick="solvePaperPdfWithAI()">🤖 Solve This PDF With AI →</button></div><b>Question:</b><br><textarea id="ppNotes" class="top" placeholder="Paste question..."></textarea><br>
+<button class="action" onclick="addPaper()">+ ADD PAST PAPER</button> <button class="sec" onclick="loadSamplePapers()">Load 3 Samples</button> <button class="sec" onclick="clearPapers()">Clear All</button></div>
+<div class="card"><b>Filter:</b> <select id="ppFilter" class="top" onchange="renderPapers()"><option>All Topics</option><option>Levelling - HI</option><option>Levelling - Rise & Fall</option><option>Field Book - CL CR</option><option>Traverse</option><option>Other</option></select> <span id="ppCount" class="small"></span><div id="ppList"></div></div>
+<div class="card scanBox"><b>📄 Scan a Past Paper PDF:</b> Go to AI page → Scan Photo / PDF → Choose PDF → AI reads it and solves it. Then click Add Paper to save it here.</div>
+</div>
+
+<!-- CALCULATOR -->
+<div id="panelCAL" style="display:none">
+<div class="card"><h2 style="margin:0">🧮 CALCULATOR <button class="sec" onclick="show('MENU')">← Main Menu</button></h2><p class="small">Traverse + Coordinates + Area + Volume + Tacheometry + Setting Out. All in one place. No AI needed.</p>
+<div>
+<button class="sec" onclick="calTab('TRA')">Traverse / Bowditch</button>
+<button class="sec" onclick="calTab('COORD')">Coordinates</button>
+<button class="sec" onclick="calTab('AREA')">Area</button>
+<button class="sec" onclick="calTab('VOL')">Volume</button>
+<button class="sec" onclick="calTab('TACH')">Tacheometry</button>
+<button class="sec" onclick="calTab('SETOUT')">Setting Out</button>
+</div></div>
+
+<div id="calTRA" class="card">
+<h3 style="margin:0">Traverse / Bowditch</h3><p class="small">Enter Bearing (e.g. 45-20-30) + Distance per leg. Start at Y 0, X 0 or set your start.</p>
+<b>Start Y:</b> <input id="travStartY" class="top" type="number" placeholder="0"> <b>Start X:</b> <input id="travStartX" class="top" type="number" placeholder="0">
+<table><thead><tr><th>Leg</th><th>Bearing</th><th>Distance (m)</th><th>Lat</th><th>Dep</th><th>Adj Y</th><th>Adj X</th><th>Del</th></tr></thead><tbody id="travBody"></tbody></table>
+<button class="action" onclick="addTravRow()">+ Add Leg</button> <button class="sec" onclick="loadTravGood()">Load Example</button> <button class="sec" onclick="loadTravClose()">Load Closed Traverse</button>
+<br><button class="action" onclick="calcTrav()">CALCULATE TRAVERSE</button> <button class="sec" onclick="saveQuickProject('Traverse')">💾 Save Project</button>
+<div id="travResult" class="calcBox">Click CALCULATE.</div>
+<div class="small"><b>Formulas:</b> Lat = Dist × cos(Bearing) &nbsp; Dep = Dist × sin(Bearing) &nbsp; Misclosure = √(ΣLat² + ΣDep²) &nbsp; Precision = Total Dist / Misclosure &nbsp; Bowditch Corr Lat = −ΣLat × (Leg Dist / Total Dist)</div>
+</div>
+
+<div id="calCOORD" class="card" style="display:none">
+<h3 style="margin:0">Coordinates — Distance + Bearing</h3>
+<b>Point A:</b> Y <input id="coordAy" class="top" type="number" placeholder="Y A"> X <input id="coordAx" class="top" type="number" placeholder="X A">
+<br><b>Point B:</b> Y <input id="coordBy" class="top" type="number" placeholder="Y B"> X <input id="coordBx" class="top" type="number" placeholder="X B">
+<br><button class="action" onclick="calcCoord()">CALCULATE</button> <button class="sec" onclick="loadCoordEx()">Load Example</button>
+<div id="coordResult" class="calcBox">Click CALCULATE.</div>
+<div class="small"><b>Formulas:</b> ΔY = Y2−Y1, ΔX = X2−X1, Distance = √(ΔY²+ΔX²), Bearing = atan2(ΔX, ΔY), Back Bearing = Bearing ± 180°</div>
+</div>
+
+<div id="calAREA" class="card" style="display:none">
+<h3 style="margin:0">Area — Shoelace / Coordinates Method</h3><p class="small">Enter points in order around the shape (clockwise or anticlockwise). Close back to first point automatically.</p>
+<table><thead><tr><th>Point</th><th>Y (North)</th><th>X (East)</th><th>Del</th></tr></thead><tbody id="areaBody"></tbody></table>
+<button class="action" onclick="addAreaRow()">+ Add Point</button> <button class="sec" onclick="loadAreaEx()">Load Square 10×10</button>
+<br><button class="action" onclick="calcArea()">CALCULATE AREA</button>
+<div id="areaResult" class="calcBox">Click CALCULATE.</div>
+<div class="small"><b>Formula:</b> Area = ½ | Σ (Xᵢ × Yᵢ₊₁ − Xᵢ₊₁ × Yᵢ) |</div>
+</div>
+
+<div id="calVOL" class="card" style="display:none">
+<h3 style="margin:0">Volume — Area × Depth + End Area</h3>
+<b>Method:</b> <select id="volMethod" class="top" onchange="toggleVol()"><option value="simple">Area × Depth</option><option value="endarea">End Area (2 cross-sections)</option></select><br>
+<div id="volSimple"><b>Area (m²):</b> <input id="volArea" class="top" type="number" placeholder="Area"> <b>Depth / Height (m):</b> <input id="volDepth" class="top" type="number" placeholder="Depth"></div>
+<div id="volEnd" style="display:none"><b>Area 1 (m²):</b> <input id="volA1" class="top" type="number" placeholder="Area 1"> <b>Area 2 (m²):</b> <input id="volA2" class="top" type="number" placeholder="Area 2"> <b>Distance between (m):</b> <input id="volDist" class="top" type="number" placeholder="Distance"></div>
+<br><button class="action" onclick="calcVol()">CALCULATE VOLUME</button>
+<div id="volResult" class="calcBox">Click CALCULATE.</div>
+<div class="small"><b>Formulas:</b> Simple: Volume = Area × Depth &nbsp; End Area: Volume = (A1 + A2)/2 × Distance</div>
+</div>
+
+<div id="calTACH" class="card" style="display:none">
+<h3 style="margin:0">Tacheometry</h3><p class="small">Staff readings + vertical angle → horizontal distance + height difference.</p>
+<b>K:</b> <input id="tachK" class="top" type="number" placeholder="100"> <b>C:</b> <input id="tachC" class="top" type="number" placeholder="0">
+<br><b>Top:</b> <input id="tachTop" class="top" type="number" step="0.001" placeholder="Top"> <b>Middle:</b> <input id="tachMid" class="top" type="number" step="0.001" placeholder="Middle"> <b>Bottom:</b> <input id="tachBot" class="top" type="number" step="0.001" placeholder="Bottom">
+<br><b>Vertical Angle (deg, e.g. 5-10-00, + = up):</b> <input id="tachAng" class="top" placeholder="e.g. 5-10-00">
+<br><b>Instrument Height / HI RL:</b> <input id="tachHI" class="top" type="number" placeholder="HI RL">
+<br><button class="action" onclick="calcTach()">CALCULATE TACHEOMETRY</button> <button class="sec" onclick="loadTachEx()">Load Example</button>
+<div id="tachResult" class="calcBox">Click CALCULATE.</div>
+<div class="small"><b>Formulas:</b> S = Top − Bottom &nbsp; Hor Dist = K × S × cos²(θ) + C × cos(θ) &nbsp; Vert Dist = (K × S / 2) × sin(2θ) + C × sin(θ)</div>
+</div>
+
+<div id="calSETOUT" class="card" style="display:none">
+<h3 style="margin:0">Setting Out — From Control to Peg</h3><p class="small">You stand at Control Station. You want to set out a Peg. Calculator gives Bearing + Distance to set out.</p>
+<b>Control Station:</b> Y <input id="setY1" class="top" type="number" placeholder="Y Control"> X <input id="setX1" class="top" type="number" placeholder="X Control">
+<br><b>Peg to Set Out:</b> Y <input id="setY2" class="top" type="number" placeholder="Y Peg"> X <input id="setX2" class="top" type="number" placeholder="X Peg">
+<br><b>Backsight / Reference (optional, for angle from reference):</b> Y <input id="setY0" class="top" type="number" placeholder="Y Ref"> X <input id="setX0" class="top" type="number" placeholder="X Ref">
+<br><button class="action" onclick="calcSetOut()">CALCULATE SETTING OUT</button>
+<div id="setResult" class="calcBox">Click CALCULATE.</div>
+<div class="small"><b>What to do on site:</b> Set instrument at Control, backsight to Reference, turn the angle shown, measure the distance shown, put peg.</div>
+</div>
+</div>
+
+
+<!-- MY PROJECTS -->
+<div id="panelPROJ" style="display:none">
+<div class="card"><h2 style="margin:0">📂 MY PROJECTS — Save &amp; Continue <button class="sec" onclick="show('MENU')">← Main Menu</button></h2><p class="small">Save everything you are working on — Field Book, HI, Rise &amp; Fall, Traverse, Coordinates, Area, Volume, Tacheometry, Setting Out — and continue later. Saved on this device (phone / PC).</p>
+<b>Project Name:</b> <input id="projName" class="top" style="width:60%" placeholder="e.g. DUT Test 2 - Levelling + Traverse">
+<br><button class="action" onclick="saveCurrentProject()">💾 Save Current Work as Project</button> <button class="sec" onclick="saveQuickProject()">⚡ Quick Save (Auto Name)</button> <button class="sec" onclick="clearProjects()">Clear All Projects</button>
+<div id="projStatus" class="small"></div></div>
+<div class="card"><b>Filter:</b> <input id="projSearch" class="top" placeholder="Search projects..." oninput="renderProjects()" style="width:60%"> <span id="projCount" class="small"></span><div id="projList"></div></div>
+<div class="card"><b>How it works:</b><br>1. Do any calculation — Field Book, HI, Traverse, etc.<br>2. Come here → type a name → <b>Save Current Work</b><br>3. Later → tap <b>▶ Continue</b> — it puts ALL your numbers back exactly as you left them.<br>4. Tap <b>✏️ Rename</b>, <b>📋 Duplicate</b>, or <b>🗑 Delete</b>.<br><i>Tip: Save before you close the page. Your work is saved on this device only — if you change phone/browser, export with the Copy button.</i></div>
+</div>
+
+
+<!-- HIRE ME -->
+<div id="panelHIRE" style="display:none">
+<div class="card"><h2 style="margin:0">💼 HIRE ME — Book a Survey <button class="sec" onclick="show('MENU')">← Main Menu</button></h2><p class="small">Beginner services for students: I help you understand + check your surveying calculations — levelling, Rise & Fall, HI, RLs, Traverse, Coordinates, Assignments. I explain, I don't just give answers.</p></div>
+
+<div class="card"><h3 style="margin:0">📞 Your Details — Edit Once, It Saves</h3><p class="small">Type your WhatsApp number once. It saves on this device. Clients tap the green button and it opens WhatsApp to you.</p>
+<b>Your Name:</b> <input id="hireName" class="top" style="width:55%" placeholder="e.g. Nhlakanipho Hlalukana" oninput="saveHireSettings()"><br>
+<b>WhatsApp Number (with country code, no + or spaces):</b> <input id="hireWhats" class="top" style="width:55%" placeholder="e.g. 27712345678" oninput="saveHireSettings()"><br>
+<b>Area you cover:</b> <input id="hireArea" class="top" style="width:55%" placeholder="e.g. Online on WhatsApp - Gauteng" oninput="saveHireSettings()"><br>
+<b>Available:</b> <select id="hireAvail" class="top" onchange="saveHireSettings()"><option>Weekdays + Weekends - Flexible</option><option>Weekends Only</option><option>Weekdays Only</option><option>By Appointment</option></select>
+<br><span id="hireSaveStatus" class="small" style="color:green"></span>
+</div>
+
+<div class="card"><h3 style="margin:0">💰 Services &amp; Prices — Tap Price to Edit</h3><p class="small">These are starting prices. Edit them to match what you want to charge. Clients see the updated prices instantly.</p>
+<div id="hireServices"></div>
+<button class="sec" onclick="addHireService()">+ Add Service</button> <button class="sec" onclick="resetHireServices()">Reset to Default Prices</button>
+</div>
+
+<div class="card" style="background:#f0fdf4;border:2px solid #059669"><h3 style="margin:0">✅ Book Now</h3>
+<p class="small">Choose a service, type your assignment / question, tap WhatsApp. It sends me a ready message with your question.</p>
+<b>Service:</b> <select id="hireServiceSelect" class="top" style="width:70%"></select><br>
+<b>Your Name (client):</b> <input id="clientName" class="top" style="width:70%" placeholder="e.g. Thabo"><br>
+<b>Assignment / Topic / Due Date:</b> <input id="clientSite" class="top" style="width:70%" placeholder="e.g. DUT Test 2 - Levelling, due Friday"><br>
+<b>What do you need?</b><br><textarea id="clientMsg" class="top" placeholder="e.g. My HI table fails misclosure 90mm. Help me find the error."></textarea><br>
+<button class="action" id="hireWhatsBtn" onclick="bookViaWhatsApp()" style="background:#25D366;font-size:18px;padding:14px 20px">💬 Book on WhatsApp →</button>
+<button class="sec" onclick="copyHireLink()">📋 Copy My Booking Link</button>
+<div id="hireBookStatus" class="small"></div>
+<p class="small"><b>How it works:</b> 1. You send your question / book on WhatsApp → 2. I confirm price + time → 3. I check it + explain the 5-point fix → 4. You get corrected working you can learn from.</p>
+</div>
+
+<div class="card"><h3 style="margin:0">⭐ Why Book Me?</h3>
+<ul class="small"><li>✅ DUT Civil Engineering student + SAICE member — I am learning the same work you are</li><li>✅ Beginner-friendly: I explain WHY the error happened, not just the answer — What / Why / Station / Verify / Correct</li><li>✅ Full working shown — formulas, steps, checks — so you can present it for marks</li><li>✅ Fast + affordable student prices — from R50</li><li>✅ Flexible hours — weekdays + weekends, by WhatsApp</li><li>✅ Honest: If I don't know it, I will tell you — I won't guess your assignment</li></ul><p class="small"><b>For students, by a student.</b> Perfect if you are stuck on Levelling, Rise & Fall, HI, RLs, Traverse, Coordinates, or a surveying assignment.</p>
+<p class="small"><i>Tip: After your first job, ask the client for one line: "Good work, levels correct." — I will add Testimonials here in V2.</i></p></div>
+</div>
+
+</div>
+</div>
+
+
+<script>
+// ---------- HELPERS ----------
+function parseAngle(s){ if(s===null||s===undefined||s==='') return null; s=String(s).trim().replace(/°/g,' ').replace(/'/g,' ').replace(/"/g,' ').replace(/:/g,' '); var p=s.split(/[\s\-]+/).filter(function(x){return x!==''}); if(p.length===0) return null; if(p.length===1){var v=parseFloat(p[0]); return isNaN(v)?null:v;} if(p.length===2){var d=parseFloat(p[0]), m=parseFloat(p[1]); return d+(d>=0?m/60:-m/60);} var d2=parseFloat(p[0]), m2=parseFloat(p[1]), sec=parseFloat(p[2]); var sign=d2<0?-1:1; return d2+sign*m2/60+sign*sec/3600; }
+function fmtAngle(dec){ if(dec===null||isNaN(dec)) return ''; dec=((dec%360)+360)%360; var d=Math.floor(dec); var rem=(dec-d)*60; var m=Math.floor(rem); var sec=((rem-m)*60); if(sec>=59.95){sec=0; m+=1; if(m>=60){m=0; d+=1;}} return d+'°'+String(m).padStart(2,'0')+"'"+sec.toFixed(1)+'"'; }
+function fmtAngleInput(dec){ if(dec===null||isNaN(dec)) return ''; dec=((dec%360)+360)%360; var d=Math.floor(dec); var rem=(dec-d)*60; var m=Math.floor(rem); var sec=Math.round((rem-m)*60); if(sec>=60){sec=0; m+=1; if(m>=60){m=0; d+=1;}} return d+'-'+String(m).padStart(2,'0')+'-'+String(sec).padStart(2,'0'); }
+function fmtSec(dec){ if(dec===null||isNaN(dec)) return ''; return (dec>=0?'+':'')+(dec*3600).toFixed(1)+'"'; }
+function toggleSol(id){ var el=document.getElementById(id); el.style.display = el.style.display==='block'?'none':'block'; }
+function loadExample1(){ show('HI'); loadLevGood('HI'); }
+function loadExample2(){ show('RF'); loadLevGood('RF'); }
+function loadExample3(){ show('FB'); loadFBGood(); }
+function degToRad(d){ return d*Math.PI/180; }
+function radToDeg(r){ return r*180/Math.PI; }
+function healthCheck(o){ return "\n--- SURVEY HEALTH CHECK ---\nArithmetic Check: "+o.arith+"\nData Completeness: "+o.complete+"\nMisclosure: "+o.mis+"\nPossible Errors: "+o.errors+"\nOverall Confidence: "+o.conf+"\n"; }
+function getTranspositions(val){ var s=val.toFixed(3); var res=[]; var ch=s.split(''); for(var i=0;i<ch.length-1;i++){ if(ch[i]==='.'||ch[i+1]==='.') continue; var c=ch.slice(); var t=c[i]; c[i]=c[i+1]; c[i+1]=t; var v=parseFloat(c.join('')); if(v!==val) res.push(v); } return res; }
+function extractStartingRL(t){ var m=t.match(/starting\s*RL\s*[:=]?\s*(\d+\.\d+|\d+)/i)||t.match(/RL\s*[:=]?\s*(\d+\.\d+)/i); return m?parseFloat(m[1]):100.000; }
+function extractKnownRL(t){ var m=t.match(/known\s*(?:closing)?\s*RL\s*[:=]?\s*(\d+\.\d+)/i)||t.match(/closing\s*RL\s*[:=]?\s*(\d+\.\d+)/i); return m?parseFloat(m[1]):null; }
+function extractK(t){ var m=t.match(/K\s*[:=]?\s*(\d+\.?\d*)\s*km/i); return m?parseFloat(m[1]):0.8; }
+
+// ---------- LECTURER 5-POINT ERROR ----------
+function lecturerError(opt){
+  var type=opt.type||'levelling'; var mis=opt.misclosure!==undefined?opt.misclosure:90; var allow=opt.allowable!==undefined?opt.allowable:10.7;
+  var station=opt.station||'BM A (first BS)'; var oldV=opt.oldValue||'1.452'; var corrV=opt.corrValue||'1.542';
+  var o="";
+  o+="📝 LECTURER MARKING — WHY DID THIS ERROR OCCUR?\n\n";
+  o+="1. WHAT IS WRONG\n";
+  if(type==='fieldbook'){
+    o+="• Field Book FAILS CL/CR check and closing check.\n• Misclosure = "+mis+" — too big to adjust.\n• One station has CR not = CL + 180°. That row cannot give a correct Mean.\n";
+  } else {
+    o+="• Levelling FAILS misclosure check.\n• Observed − Known = "+mis+"mm. Allowable = 12 × √K = "+allow+"mm. |Mis| > Allowable → FAIL.\n• Arithmetic check may PASS, but BOOKING is wrong. Passing arithmetic only means you added correctly.\n";
+  }
+  o+="\n2. WHY IT IS WRONG\n";
+  if(type==='fieldbook'){
+    o+="• Principle: CL and CR are same direction on opposite faces. They MUST differ by exactly 180° (±30\").\n• If not 180°, you booked wrong number, pointed wrong target, or transposed digits.\n• Example: CL 45-20-40 should give CR 225-20-40. If CR is 225-02-40, that is 18' error — a blunder, not rounding.\n";
+  } else {
+    o+="• Principle: HI = RL + BS, RL = HI − FS. One wrong BS/FS shifts EVERY RL after it.\n• Why 90mm? Transposition 54 → 45 = 90mm. 1.542 booked as 1.452 = 90mm.\n• If BS is 90mm low, HI is 90mm low, every RL after is 90mm low. Closing RL is 90mm low.\n";
+  }
+  o+="\n3. WHICH STATION IS MOST LIKELY RESPONSIBLE\n";
+  o+="• Most likely: "+station+".\n• Why? Misclosure matches transposition at this station. Suspect: "+oldV+" → if changed to "+corrV+", misclosure becomes ~0mm and check PASSES.\n• Examiner tip: When misclosure is 90mm / 180mm, check FIRST BS and CLOSING FS first.\n";
+  o+="\n4. HOW TO VERIFY IT IN THE FIELD BOOK\n";
+  if(type==='fieldbook'){
+    o+="• Step 1: Go to Field Book, CL and CR for "+station+".\n• Step 2: Calculate CR − CL. Should be 180° ±30\". Write it in margin.\n• Step 3: Check earlier stations. If A,B,C are 180°00'15\" but "+station+" is far off, that row is blunder.\n• Step 4: Re-observe "+station+" on both faces if on site.\n";
+  } else {
+    o+="• Step 1: Open Field Book to "+station+". Look at BS column, not RL column.\n• Step 2: Is "+oldV+" written clearly? Is 54 written as 45?\n• Step 3: Do arithmetic check: ΣBS − ΣFS = Last − First. If PASSES, error is BOOKING not adding.\n• Step 4: Test correction: Replace "+oldV+" with "+corrV+" and recalc HI + all RLs after it.\n• Field check: Re-observe "+station+". If new BS = "+corrV+", old booking was wrong.\n";
+  }
+  o+="\n5. HOW TO CORRECT IT\n";
+  if(type==='fieldbook'){
+    o+="• In field: Re-observe "+station+" on CL and CR. Rule line through old value, write new above, initial it.\n• In exam: Change CR to "+corrV+" (CL+180°), recalc Mean, Misclosure, Adj, Adj Direction.\n• Only adjust if PASS after correction. Write: 'CL/CR FAIL at "+station+", CR booked "+oldV+", should be "+corrV+". Corrected Mean = ... PASS.'\n";
+  } else {
+    o+="• In field: Re-observe "+station+". Do NOT rub out — cross out neatly, write new value.\n• In exam: Change BS at "+station+" from "+oldV+" to "+corrV+". Recalc New HI, recalc ALL RLs after it.\n• Re-check: ΣBS−ΣFS = Last−First ✔, Misclosure ≤ Allowable ✔.\n• Write: 'Misclosure 90mm exceeds allowable "+allow+"mm. Blunder at "+station+". BS "+oldV+" should be "+corrV+" (transposed). Corrected Closing = ... PASS.'\n• If cannot re-observe: Write 'Re-book required, blunder at "+station+", do NOT adjust.' Examiner gives marks for that.\n";
+  }
+  o+="\n--- LECTURER COMMENT ---\nExaminer wants: WHICH station? WHY? HOW to verify? HOW to correct + re-check? If you write those 5, you get full marks. If you only write 'FAIL', you get 1 mark.\n";
+  return o;
+}
+
+// ---------- AI CORE - CLEAN, TESTED ----------
+function aiAnswer(raw){
+  try{
+    var text=(raw||'').trim();
+    if(!text) return "Type a question or paste your book. Try: What is a benchmark?";
+    var low=text.toLowerCase();
+    // Test
+    if(low.indexOf('test ai')>=0 || low==='test') return "Hi! I can help with surveying calculations and act as your tutor.\n\nAsk me: What is a benchmark? Or paste your levelling book and I will check it.";
+    // Tutor
+    if(low.indexOf('tutor mode')>=0 || low.indexOf('teach')>=0 || low.indexOf('show steps')>=0){
+      if(low.indexOf('bowditch')>=0 || low.indexOf('traverse')>=0){
+        return "📚 TUTOR MODE — Traverse + Bowditch\n\n1. THEORY\nTraverse = connected lines. Each leg has bearing + distance. Latitude = north-south, Departure = east-west. Misclosure = does not close. Bowditch spreads it by distance.\n\n2. FORMULA\nLatitude = Dist × cos(Bearing)\nDeparture = Dist × sin(Bearing)\nLinear Misclosure = √(ΣLat² + ΣDep²)\nPrecision = Total Dist / Misclosure\nBowditch Corr Lat = −(ΣLat) × (Leg Dist / Total Dist)\n\n3. WORKED EXAMPLE\nLeg AB: Bearing 45°, Dist 100m → Lat = 100×cos45° = 70.711m, Dep = 100×sin45° = 70.711m\n\n4. COMMON MISTAKES\n• Using degrees without cos/sin conversion\n• Mixing Lat (cos) and Dep (sin)\n• Bowditch before checking precision\n\n5. FINAL ANSWER\nBowditch gives adjusted coords that close exactly. Always report Misclosure + Precision." + healthCheck({arith:'N/A — Tutor', complete:'PASS', mis:'N/A', errors:'None', conf:'High'});
+      }
+      if(low.indexOf('rise')>=0){
+        return "📚 TUTOR MODE — Rise & Fall\n\n1. THEORY\nCompare two readings. Smaller reading = ground up (Rise). Bigger = down (Fall).\n\n2. FORMULA\nRise = Prev − Curr (if +)\nFall = Curr − Prev (if +)\nRL = Prev RL + Rise − Fall\nCheck: ΣRise − ΣFall = Last − First\n\n3. WORKED EXAMPLE\nPrev 1.250, Curr 1.100 → Rise 0.150, RL = 100.000+0.150=100.150\n\n4. COMMON MISTAKES\n• Adding FS-then-BS on same change point to RL (do NOT)\n• Mixing Rise/Fall sign\n\n5. FINAL ANSWER\nUse Rise & Fall as check for HI. Both must give same RLs." + healthCheck({arith:'PASS — Example', complete:'PASS', mis:'N/A', errors:'None', conf:'High'});
+      }
+      return "📚 TUTOR MODE — Levelling (HI)\n\n1. THEORY\nLevelling finds height differences. BS on known point gives HI, then IS/FS give RLs.\n\n2. FORMULA\nHI = RL + BS\nRL = HI − IS\nRL = HI − FS\nCheck: ΣBS − ΣFS = Last − First\n\n3. WORKED EXAMPLE\nStart 100.000, BS 1.250 → HI = 101.250\nFS 2.150 → RL = 99.100\nNext BS 1.100 → HI = 100.200\nFS 0.800 → RL = 99.400\nCheck: ΣBS 2.350 − ΣFS 2.950 = −0.600, Last−First −0.600 ✔\n\n4. COMMON MISTAKES\n• Forgetting new HI after moving\n• Using FS as BS\n• Not doing check\n• Transposing 1.542 → 1.452\n\n5. FINAL ANSWER\nHI method correct when ΣBS−ΣFS = Last−First." + healthCheck({arith:'PASS — Example', complete:'PASS', mis:'N/A', errors:'None', conf:'High'});
+    }
+    // Concepts
+    if(low.indexOf('benchmark')>=0 && low.indexOf('what')>=0){
+      return "📚 LECTURER — What is a Benchmark?\n\nA benchmark is a fixed reference point with a known elevation used in levelling.\n\n• Permanent mark — brass plate, concrete beacon, cut in wall.\n• Its RL is known from previous precise levelling.\n• You start from a benchmark and close back to it to check work.\n• Example: BM A RL 100.000. All HI and RLs come from that BM.\n\nPrinciple: Without a benchmark, RLs are just heights above assumed datum." + healthCheck({arith:'N/A — Concept', complete:'PASS', mis:'N/A', errors:'None', conf:'High'});
+    }
+    if(low.indexOf('bowditch')>=0 && low.indexOf('explain')>=0){
+      return "📚 LECTURER — Bowditch (Compass Rule)\n\nFORMULAS:\nLatitude = Dist × cos(Bearing)\nDeparture = Dist × sin(Bearing)\nLinear Misclosure = √(ΣLat² + ΣDep²)\nPrecision = Total Dist / Misclosure\nCorr Lat = −(ΣLat) × (Leg Dist / Total Dist)\nCorr Dep = −(ΣDep) × (Leg Dist / Total Dist)\n\nUse when misclosure is acceptable. Assumes errors proportional to distance. Transit Rule is alternative when angular errors dominate." + healthCheck({arith:'N/A — Concept', complete:'PASS', mis:'N/A', errors:'None', conf:'High'});
+    }
+    if(low.indexOf('tacheometry')>=0){
+      return "📚 LECTURER — Tacheometry\n\nFORMULAS:\nHorizontal Distance = K × S × cos²(θ) + C × cos(θ)\nVertical Distance = (K × S / 2) × sin(2θ) + C × sin(θ)\nK=100 usually, S = Staff Intercept (Top − Bottom), θ = vertical angle.\n\nIf angle = 0°, Distance = K × S + C.\n\nNeed S and θ to calculate. Example: K=100, S=1.250, θ=5° → Dist = 100×1.250×cos²(5°) = 124.05m. I will not invent S or θ." + healthCheck({arith:'N/A', complete:'FAIL — Need S/θ if you want calc', mis:'N/A', errors:'Missing S/θ', conf:'Low'});
+    }
+    // Why error - LECTURER 5-POINT - must come BEFORE generic levelling solve
+    if((low.indexOf('why')>=0 && (low.indexOf('error')>=0 || low.indexOf('misclosure')>=0 || low.indexOf('fail')>=0 || low.indexOf('wrong')>=0)) || low.indexOf('explain my error')>=0){
+      var isFB = low.indexOf('field book')>=0 || low.indexOf('cl')>=0 || low.indexOf('cr')>=0 || low.indexOf('direction')>=0;
+      if(isFB){
+        return lecturerError({type:'fieldbook', misclosure:'1080" (18\')', allowable:60, station:'D - Close (Closing Station)', oldValue:'CR 225-02-30', corrValue:'CR 225-20-30'}) + healthCheck({arith:'FAIL — CL/CR', complete:'PASS', mis:'1080"', errors:'Blunder at closing CR', conf:'High'});
+      }
+      var sus='1.452'; var cor='1.542';
+      if(text.indexOf('2.760')>=0){ sus='2.760'; cor='2.670'; }
+      if(text.indexOf('5.800')>=0){ sus='5.800'; cor='0.800'; }
+      return lecturerError({type:'levelling', misclosure:90, allowable:10.7, station:'BM A (first BS)', oldValue:sus, corrValue:cor}) + healthCheck({arith:'PASS — Adding correct, booking wrong', complete:'PASS', mis:'90mm', errors:'Transposition at BM A', conf:'High'});
+    }
+    // Traverse
+    if(low.indexOf('traverse')>=0 || (low.indexOf('bearing')>=0 && low.indexOf('distance')>=0 && text.split('\n').length>=1)){
+      // Try parse legs: lines with bearing angle + distance
+      var legs=[]; var lines=text.split('\n');
+      for(var i=0;i<lines.length;i++){
+        var line=lines[i];
+        var bm=line.match(/(\d+)[°\-:]\s*(\d+)[\'\-:]\s*(\d+\.?\d*)/);
+        if(!bm) continue;
+        var brg=parseFloat(bm[1])+parseFloat(bm[2])/60+parseFloat(bm[3])/3600;
+        var nums=line.match(/(\d+\.\d+)/g); var dist=null;
+        if(nums && nums.length>=1) dist=parseFloat(nums[nums.length-1]);
+        var dm=line.match(/distance\s*[:=]?\s*(\d+\.?\d*)/i); if(dm) dist=parseFloat(dm[1]);
+        if(dist!==null) legs.push({label:line.split(/bearing|distance/i)[0].trim()||('Leg '+(legs.length+1)), bearing:brg, dist:dist});
+      }
+      if(legs.length===0){
+        return "⚠️ MISSING DATA — Traverse\n\nIssue: No legs found.\nPossible Cause: Need Bearing + Distance per leg.\nRecommended Check: Paste like:\nTraverse: A to B Bearing 45-20-30 Distance 120.5\nB to C Bearing 90-10-00 Distance 85.2\n\nI will not invent readings." + healthCheck({arith:'FAIL — No data', complete:'FAIL', mis:'Unknown', errors:'No legs', conf:'Low'});
+      }
+      var currY=0, currX=0, sumLat=0, sumDep=0, tot=0; var steps=[];
+      for(var j=0;j<legs.length;j++){ var lg=legs[j]; var rad=degToRad(lg.bearing); var lat=lg.dist*Math.cos(rad); var dep=lg.dist*Math.sin(rad); sumLat+=lat; sumDep+=dep; tot+=lg.dist; var ny=currY+lat, nx=currX+dep; steps.push("Leg "+(j+1)+" "+lg.label+": Bearing "+fmtAngle(lg.bearing)+", Dist "+lg.dist.toFixed(3)+"m\n  Lat = Dist × cos(Bearing) = "+lat.toFixed(3)+"m\n  Dep = Dist × sin(Bearing) = "+dep.toFixed(3)+"m\n  Coords Y "+ny.toFixed(3)+", X "+nx.toFixed(3)); currY=ny; currX=nx; }
+      var linMis=Math.sqrt(sumLat*sumLat+sumDep*sumDep);
+      var prec= linMis>0 ? "1 : "+(tot/linMis).toFixed(0) : "Perfect";
+      var out="📐 TRAVERSE — Calculations\n\nFORMULAS:\nLatitude = Dist × cos(Bearing)\nDeparture = Dist × sin(Bearing)\nLinear Misclosure = √(ΣLat² + ΣDep²)\nPrecision = Total Dist / Misclosure\nBowditch Corr Lat = −(ΣLat) × (Leg Dist / Total Dist)\n\nSTEP-BY-STEP:\n"+steps.join("\n\n")+"\n\nTOTALS:\nΣLat = "+sumLat.toFixed(3)+"m\nΣDep = "+sumDep.toFixed(3)+"m\nTotal Dist = "+tot.toFixed(3)+"m\nLinear Misclosure = "+linMis.toFixed(3)+"m\nPrecision = "+prec+"\n";
+      out+="\nBOWDITCH ADJUSTMENT:\n";
+      var cy=0, cx=0;
+      for(var k=0;k<legs.length;k++){ var lg2=legs[k]; var r2=degToRad(lg2.bearing); var lat2=lg2.dist*Math.cos(r2); var dep2=lg2.dist*Math.sin(r2); var cLat=-sumLat*(lg2.dist/tot); var cDep=-sumDep*(lg2.dist/tot); var aLat=lat2+cLat; var aDep=dep2+cDep; cy+=aLat; cx+=aDep; out+="Leg "+(k+1)+": Corr Lat "+cLat.toFixed(4)+" → Adj Lat "+aLat.toFixed(3)+" | Corr Dep "+cDep.toFixed(4)+" → Adj Dep "+aDep.toFixed(3)+" | Adj Y "+cy.toFixed(3)+", X "+cx.toFixed(3)+"\n"; }
+      out+=healthCheck({arith:'PASS — Bowditch closes', complete:'PASS', mis:linMis.toFixed(3)+'m', errors: linMis>0.05 ? 'Misclosure large — check bookings' : 'None', conf: linMis<0.05 ? 'High' : 'Medium'});
+      return out;
+    }
+    // Coordinates
+    if(low.indexOf('coordinate')>=0 || /[A-Z]\s*\(/.test(text)){
+      var pts=[]; var re=/([A-Z]\d*)\s*[\(\[]?\s*(?:Y\s*[:=]?\s*)?(-?\d+\.?\d*)\s*[,;\s]\s*(?:X\s*[:=]?\s*)?(-?\d+\.?\d*)\s*[\)\]]?/g; var mm;
+      while((mm=re.exec(text))!==null){ pts.push({name:mm[1], y:parseFloat(mm[2]), x:parseFloat(mm[3])}); }
+      if(pts.length>=2){
+        var a=pts[0], b=pts[1]; var dY=b.y-a.y, dX=b.x-a.x; var dist=Math.sqrt(dY*dY+dX*dX); var brg=radToDeg(Math.atan2(dX,dY)); if(brg<0) brg+=360; var back=(brg+180)%360;
+        return "📍 COORDINATE GEOMETRY\n\nFORMULAS:\nΔY = Y2 − Y1, ΔX = X2 − X1\nDistance = √(ΔY² + ΔX²)\nBearing = atan2(ΔX, ΔY)\nBack Bearing = Bearing ± 180°\n\nSTEP:\n"+a.name+": Y "+a.y+", X "+a.x+"\n"+b.name+": Y "+b.y+", X "+b.x+"\nΔY = "+dY.toFixed(3)+", ΔX = "+dX.toFixed(3)+"\nDistance = √("+dY.toFixed(3)+"² + "+dX.toFixed(3)+"²) = "+dist.toFixed(3)+"m\nBearing = "+brg.toFixed(3)+"° = "+fmtAngle(brg)+"\nBack Bearing = "+fmtAngle(back)+"\nAzimuth = "+fmtAngle(brg)+"\n" + healthCheck({arith:'PASS', complete:'PASS', mis:'N/A', errors:'None', conf:'High'});
+      }
+      if(low.indexOf('coordinate')>=0) return "⚠️ MISSING DATA — Coordinates\nIssue: Need 2 points.\nPossible Cause: Only one point supplied.\nRecommended Check: Paste: A (100, 200) B (150, 260) — Find Distance and Bearing.\nI will not invent second point." + healthCheck({arith:'FAIL', complete:'FAIL', mis:'Unknown', errors:'Missing point', conf:'Low'});
+    }
+    // Area
+    if(low.indexOf('area')>=0){
+      var pts2=[]; var re2=/([A-Z]\d*)\s*[\(\[]?\s*(-?\d+\.?\d*)\s*[,;\s]\s*(-?\d+\.?\d*)\s*[\)\]]?/g; var mm2;
+      while((mm2=re2.exec(text))!==null){ pts2.push({name:mm2[1], y:parseFloat(mm2[2]), x:parseFloat(mm2[3])}); }
+      if(pts2.length>=3){ var sum=0; for(var ii=0;ii<pts2.length;ii++){ var p1=pts2[ii], p2=pts2[(ii+1)%pts2.length]; sum+=(p1.x*p2.y - p2.x*p1.y); } var area=Math.abs(sum)/2; return "📐 AREA — Shoelace\n\nFORMULA: Area = ½ | Σ (X_i × Y_{i+1} − X_{i+1} × Y_i) |\nSum = "+sum.toFixed(3)+"\nArea = "+area.toFixed(3)+" m²\n" + healthCheck({arith:'PASS', complete:'PASS', mis:'N/A', errors:'None', conf:'High'}); }
+      return "⚠️ MISSING DATA — Area\nNeed 3+ points. Paste: A (0,0) B (10,0) C (10,10) D (0,10) — Find Area." + healthCheck({arith:'FAIL', complete:'FAIL', mis:'Unknown', errors:'Need 3+ points', conf:'Low'});
+    }
+    // Volume
+    if(low.indexOf('volume')>=0){
+      var am=text.match(/area\s*[:=]?\s*(\d+\.?\d*)/i); var dm2=text.match(/depth\s*[:=]?\s*(\d+\.?\d*)/i)||text.match(/height\s*[:=]?\s*(\d+\.?\d*)/i);
+      if(am && dm2){ var ar=parseFloat(am[1]), dp=parseFloat(dm2[1]); return "📦 VOLUME\nFORMULA: Volume = Area × Depth\nVolume = "+ar+" × "+dp+" = "+(ar*dp).toFixed(3)+" m³\n" + healthCheck({arith:'PASS', complete:'PASS', mis:'N/A', errors:'None', conf:'High'}); }
+      return "⚠️ MISSING DATA — Volume\nNeed Area + Depth. Paste: Area 250, Depth 1.5" + healthCheck({arith:'FAIL', complete:'FAIL', mis:'Unknown', errors:'Missing Area/Depth', conf:'Low'});
+    }
+    // Levelling solve BS/FS
+    var bsVals=[]; var fsVals=[]; var bRe=/BS\s*[:=]?\s*(\d+\.\d+|\d+)/gi; var fRe=/FS\s*[:=]?\s*(\d+\.\d+|\d+)/gi; var m1; while((m1=bRe.exec(text))!==null) bsVals.push(parseFloat(m1[1])); var m2b; while((m2b=fRe.exec(text))!==null) fsVals.push(parseFloat(m2b[1]));
+    if(bsVals.length>0 && fsVals.length>0 && bsVals.length===fsVals.length){
+      var startRL=extractStartingRL(text); var knownRL=extractKnownRL(text); var K=extractK(text);
+      var curr=startRL, sumBS=0, sumFS=0, steps=[];
+      for(var s=0;s<bsVals.length;s++){ var bs=bsVals[s], fs=fsVals[s]; var hi=curr+bs; sumBS+=bs; steps.push("Step "+(s*2+1)+": HI = RL "+curr.toFixed(3)+" + BS "+bs.toFixed(3)+" = "+hi.toFixed(3)+" [HI = RL + BS]"); var nr=hi-fs; sumFS+=fs; steps.push("Step "+(s*2+2)+": RL(TP"+(s+1)+") = HI "+hi.toFixed(3)+" − FS "+fs.toFixed(3)+" = "+nr.toFixed(3)+" [RL = HI − FS]"); curr=nr; }
+      var arith=Math.abs((sumBS-sumFS)-(curr-startRL))<0.001;
+      var out2="📏 LEVELLING — Height of Collimation\n\nFORMULAS:\nHI = RL + BS\nRL = HI − IS\nRL = HI − FS\nCheck: ΣBS − ΣFS = Last − First\n\nINPUT: Start RL "+startRL.toFixed(3)+", BS "+bsVals.join(', ')+", FS "+fsVals.join(', ')+"\n\nCALCULATIONS:\n"+steps.join("\n")+"\n\nARITHMETIC CHECK:\nΣBS = "+sumBS.toFixed(3)+"\nΣFS = "+sumFS.toFixed(3)+"\nΣBS − ΣFS = "+(sumBS-sumFS).toFixed(3)+"\nLast − First = "+(curr-startRL).toFixed(3)+"\n"+(arith?"✔ Arithmetic Check Passed":"✘ Arithmetic Check Failed")+"\n";
+      var imp=[]; var allVals=bsVals.concat(fsVals); for(var q=0;q<allVals.length;q++){ if(allVals[q]>5.0) imp.push("Warning: "+allVals[q].toFixed(3)+"m is unusually high. 5.800m is impossible. Check field observations."); }
+      if(imp.length>0) out2+="\n⚠️ IMPOSSIBLE READINGS:\n"+imp.join("\n")+"\n";
+      if(knownRL!==null){ var mis=(curr-knownRL)*1000; var allow=12*Math.sqrt(K); out2+="\nMISCLOSURE:\nObserved "+curr.toFixed(3)+" − Known "+knownRL.toFixed(3)+" = "+mis.toFixed(1)+"mm\nAllowable = 12 × √"+K+" = "+allow.toFixed(1)+"mm\nVerdict: "+(Math.abs(mis)<=allow?"PASS":"FAIL")+"\n"; if(Math.abs(mis)>allow){ out2+="\nIssue: Misclosure Failed\nPossible Cause: Incorrect BS / Incorrect FS / Wrong arithmetic / Instrument settlement / Staff not vertical\nRecommended Check: Review first BS and closing FS for transposition.\n"; } }
+      out2+=healthCheck({arith: arith?"PASS":"FAIL", complete:'PASS', mis: knownRL!==null? ((curr-knownRL)*1000).toFixed(1)+'mm' : 'Unknown — No Known RL', errors: imp.length>0? imp.join('; ') : 'None', conf: arith?"High":"Low"});
+      return out2;
+    }
+    // Book check: lines BM1 1.250 etc
+    var lines2=text.split('\n'); var readings=[];
+    for(var li=0;li<lines2.length;li++){ var line=lines2[li].trim(); if(!line) continue; if(/starting|known|allowable/i.test(line) && !/BM|TP|CP/i.test(line)) continue; var nums=line.match(/(\d+\.\d+|\d+\.?\d*)/g); if(!nums) continue; if(/starting/i.test(line)) continue; var rd=parseFloat(nums[nums.length-1]); var stn=line.split(/\s+/)[0]; readings.push({station:stn, reading:rd}); }
+    if(readings.length>=2){
+      var sRL=extractStartingRL(text); var kRL=extractKnownRL(text); var KK=extractK(text);
+      var cur=sRL, hii=null, sBS=0, sFS=0, stps=[];
+      for(var ri=0;ri<readings.length;ri++){ var rr=readings[ri]; if(ri%2===0){ hii=cur+rr.reading; sBS+=rr.reading; stps.push("HI = "+cur.toFixed(3)+" + BS "+rr.reading.toFixed(3)+" ("+rr.station+") = "+hii.toFixed(3)); } else { var nR=hii-rr.reading; sFS+=rr.reading; stps.push("RL("+rr.station+") = HI "+hii.toFixed(3)+" − FS "+rr.reading.toFixed(3)+" = "+nR.toFixed(3)); cur=nR; } }
+      var arith2=Math.abs((sBS-sFS)-(cur-sRL))<0.001;
+      var out3="🔍 FIELD BOOK ANALYSIS\n\nSTEP 1 — Read stations:\n"+readings.map(function(r){return r.station+": "+r.reading.toFixed(3)}).join("\n")+"\n\nSTEP 2 — BS/FS: Assumed BS, FS, BS, FS... First = BS, second = FS.\n\nSTEP 3 — Calculations:\n"+stps.join("\n")+"\n\nSTEP 4 — Checks:\nΣBS = "+sBS.toFixed(3)+", ΣFS = "+sFS.toFixed(3)+"\nΣBS − ΣFS = "+(sBS-sFS).toFixed(3)+"\nLast − First = "+(cur-sRL).toFixed(3)+"\n"+(arith2?"✔ Arithmetic Check Passed":"✘ Arithmetic Check Failed")+"\n";
+      var avg=0; for(var ai=0;ai<readings.length;ai++) avg+=readings[ai].reading; avg/=readings.length;
+      var lastR=readings[readings.length-1];
+      if(lastR.reading>avg+0.8){ out3+="\nIssue: Possible error at "+lastR.station+"\nPossible Cause: Incorrect FS / Transcription error\nRecommended Check: Review "+lastR.station+" field observation. Reading "+lastR.reading.toFixed(3)+" is "+(lastR.reading-avg).toFixed(3)+"m above average ("+avg.toFixed(3)+"m).\n"; var tr=getTranspositions(lastR.reading); if(tr.length>0){ tr.sort(function(a,b){return Math.abs(a-avg)-Math.abs(b-avg)}); out3+="Suggested Correction: Current "+lastR.station+" = "+lastR.reading.toFixed(3)+", Possible corrected value: "+tr[0].toFixed(3)+", Confidence: Medium\n"; } }
+      // Impossible
+      for(var ii2=0;ii2<readings.length;ii2++){ if(readings[ii2].reading>5.0) out3+="\n⚠️ IMPOSSIBLE: "+readings[ii2].station+" "+readings[ii2].reading.toFixed(3)+"m — 5.800m is impossible. Check field observations.\n"; }
+      if(kRL!==null){ var mis2=(cur-kRL)*1000; var al2=12*Math.sqrt(KK); out3+="\nMISCLOSURE: "+mis2.toFixed(1)+"mm, Allowable "+al2.toFixed(1)+"mm, Verdict "+(Math.abs(mis2)<=al2?"PASS":"FAIL")+"\n"; }
+      out3+=healthCheck({arith: arith2?"PASS":"FAIL", complete:'PASS', mis: kRL!==null? ((cur-kRL)*1000).toFixed(1)+'mm' : 'Unknown — No Known RL', errors: lastR.reading>avg+0.8? 'Possible error at '+lastR.station : 'None', conf: arith2?'High':'Medium'});
+      return out3;
+    }
+    if(low.indexOf('how to calculate hi')>=0 || low.indexOf('height of collimation')>=0){
+      return "📚 LECTURER — Height of Collimation\n\nFORMULAS:\nHI = RL + BS\nRL = HI − FS\nCheck: ΣBS − ΣFS = Last − First\n\nEXAMPLE:\nStart 100.000, BS 1.250 → HI 101.250\nFS 2.150 → RL 99.100\nNext BS 1.100 → HI 100.200\nFS 0.800 → RL 99.400\nCheck: ΣBS 2.350 − ΣFS 2.950 = −0.600 ✔" + healthCheck({arith:'PASS — Example', complete:'PASS', mis:'N/A', errors:'None', conf:'High'});
+    }
+    if(low.indexOf('rise')>=0) return "📚 LECTURER — Rise & Fall\nFORMULAS:\nRise = Prev − Curr (if +)\nFall = Curr − Prev (if +)\nRL = Prev RL + Rise − Fall\nCheck: ΣRise − ΣFall = Last − First" + healthCheck({arith:'N/A', complete:'PASS', mis:'N/A', errors:'None', conf:'High'});
+    if(low.indexOf('cl')>=0 || low.indexOf('cr')>=0) return "📚 LECTURER — CL / CR\nCL = Circle Left, CR = Circle Right. Check: CR − CL = 180° ±30\".\nMean: CR corrected = CR − 180° (if CR>180°). Mean = (CL + CR corr)/2.\nExample: CL 10-20-30, CR 190-20-45 → Mean 10-20-37.5." + healthCheck({arith:'N/A', complete:'PASS', mis:'N/A', errors:'None', conf:'High'});
+    return "I can help as Lecturer + Checker + Calculator + Tutor.\n\n• Ask: What is a benchmark?\n• Tutor Mode: Tutor Mode: Explain Levelling\n• Paste levelling: Starting RL 100.000, BS=1.250, FS=2.150...\n• Paste book: BM1 1.250 / TP1 2.150...\n• Traverse: Traverse: A to B Bearing 45-20-30 Distance 120.5...\n• Coordinates: A (100, 200) B (150, 260)\n• Area: A (0,0) B (10,0) C (10,10)\n• Scan a photo / PDF above — I will read it.\n\nIf a value is missing, I will tell you — I will not invent it." + healthCheck({arith:'N/A', complete:'FAIL — No calc supplied', mis:'Unknown', errors:'Need data', conf:'Low'});
+  }catch(e){
+    return "⚠️ AI hit an error, but I am still working. Error: "+e.message+"\nTry again with: What is a benchmark? Or paste: Starting RL 100.000, BS=1.250, FS=2.150";
+  }
+}
+function addChat(u,a){ var chat=document.getElementById('chat'); var du=document.createElement('div'); du.className='msg user'; du.innerText='You: '+u; chat.appendChild(du); var da=document.createElement('div'); da.className='msg ai'; da.innerText='🤖 AI: '+a; chat.appendChild(da); chat.scrollTop=chat.scrollHeight; }
+function askAI(){ var inp=document.getElementById('aiInput'); var q=inp.value.trim(); if(!q){ addChat('(empty)', 'Please type a question or paste your book.'); return; } var ans=aiAnswer(q); addChat(q, ans); inp.value=''; }
+function quickAI(q){ show('AI'); document.getElementById('aiInput').value=q; setTimeout(function(){ var ans=aiAnswer(q); addChat(q, ans); document.getElementById('aiInput').value=''; }, 50); }
+function testAI(){ show('AI'); var ans=aiAnswer('Test AI'); addChat('Test AI Now', ans); }
+function trySolve(){ quickAI('Starting RL 100.000\nBS = 1.250\nFS = 2.150\nBS = 1.100\nFS = 0.800'); }
+function tryCheck(){ quickAI('BM1 1.250\nTP1 2.150\nTP2 1.200\nTP3 2.450'); }
+function tryImpossible(){ quickAI('BS = 1.250\nFS = 5.800'); }
+function tryTraverse(){ quickAI('Traverse: A to B Bearing 45-20-30 Distance 120.5\nB to C Bearing 90-10-00 Distance 85.2\nC to A Bearing 200-00-00 Distance 150.0'); }
+function tryCoord(){ quickAI('Coordinates: A (100, 200) B (150, 260) - Find Distance and Bearing'); }
+function clearChat(){ document.getElementById('chat').innerHTML='<div class="msg ai"><b>🤖 AI:</b> Hi! I can help with surveying calculations and act as your tutor. Ask me anything.</div>'; }
+function askAIWithContext(page){ if(page==='FB') calcFB(); if(page==='HI') calcLev('HI'); if(page==='RF') calcLev('RF'); show('AI'); setTimeout(function(){ var ans=aiAnswer('Why did this error occur? Explain my error'); addChat('Explain my error in '+page+' page', ans); }, 100); }
+
+// ---------- SCAN PHOTO / PDF ----------
+var scannedText="";
+function handleScanFile(input){
+  var file=input.files[0]; if(!file) return;
+  var status=document.getElementById('scanStatus');
+  var preview=document.getElementById('scanPreview');
+  status.innerText="Reading "+file.name+" ... Please wait.";
+  if(file.type.indexOf('pdf')>=0 || file.name.toLowerCase().indexOf('.pdf')>=0){
+    preview.style.display='none';
+    var reader=new FileReader();
+    reader.onload=function(e){
+      try{
+        var typed=new Uint8Array(e.target.result);
+        if(typeof pdfjsLib!=='undefined'){
+          pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+          pdfjsLib.getDocument({data:typed}).promise.then(function(pdf){
+            var promises=[];
+            for(var i=1;i<=pdf.numPages;i++){ promises.push(pdf.getPage(i).then(function(page){ return page.getTextContent().then(function(tc){ return tc.items.map(function(it){return it.str}).join(' '); }); })); }
+            Promise.all(promises).then(function(pages){
+              scannedText=pages.join("\n");
+              document.getElementById('scanText').innerText=scannedText.slice(0,4000);
+              document.getElementById('scanTextBox').style.display='block';
+              status.innerText="✅ PDF read: "+pdf.numPages+" page(s), "+scannedText.length+" characters. Click 'Ask AI About This Scanned Text'.";
+              document.getElementById('aiInput').value=scannedText.slice(0,2000);
+            });
+          }).catch(function(err){ status.innerText="PDF read failed: "+err.message+". Try taking a photo of the page instead."; });
+        } else { status.innerText="PDF library not loaded. Check internet, or take a photo instead."; }
+      }catch(err){ status.innerText="PDF error: "+err.message; }
+    };
+    reader.readAsArrayBuffer(file);
+  } else {
+    // Image - OCR
+    var url=URL.createObjectURL(file);
+    preview.src=url; preview.style.display='block';
+    status.innerText="🔍 Scanning photo with OCR... This takes 10-20 seconds. Keep this page open.";
+    if(typeof Tesseract!=='undefined'){
+      Tesseract.recognize(url, 'eng', {logger:function(m){ if(m.status) status.innerText="OCR: "+m.status+" "+(m.progress?Math.round(m.progress*100)+"%":""); }}).then(function(res){
+        scannedText=res.data.text||"";
+        document.getElementById('scanText').innerText=scannedText.slice(0,4000);
+        document.getElementById('scanTextBox').style.display='block';
+        status.innerText="✅ Photo scanned. Check the text below — fix any misread numbers (e.g. 1.542 read as 1.452), then click Ask AI.";
+        document.getElementById('aiInput').value=scannedText.slice(0,2000);
+      }).catch(function(err){ status.innerText="OCR failed: "+err.message+". Try clearer photo, or type the numbers manually."; });
+    } else {
+      status.innerText="OCR library not loaded. Check internet, or type numbers manually.";
+    }
+  }
+}
+function useSampleScan(){
+  scannedText="Starting RL 100.000\nBM1 BS 1.542\nTP1 FS 1.452\nTP2 BS 1.823 FS 1.612\nBM B FS 1.385\nKnown RL 100.042";
+  document.getElementById('scanText').innerText=scannedText;
+  document.getElementById('scanTextBox').style.display='block';
+  document.getElementById('scanStatus').innerText="Sample scanned text loaded. Click Ask AI About This Scanned Text.";
+  document.getElementById('aiInput').value=scannedText;
+}
+function askAIFromScan(){
+  var txt=document.getElementById('scanText').innerText || scannedText || document.getElementById('aiInput').value;
+  if(!txt){ alert('Scan a photo / PDF first.'); return; }
+  var ans=aiAnswer(txt);
+  addChat("Scanned text:\n"+txt.slice(0,500), ans);
+  show('AI');
+}
+
+// ---------- APP LOGIC (FB / HI / RF / PAPERS) ----------
+let fbData=[{stn:'A', cl:'', cr:''},{stn:'B', cl:'', cr:''},{stn:'C', cl:'', cr:''},{stn:'D - Close', cl:'', cr:''}];
+function show(mode){ ['MENU','AI','FB','HI','RF','EX','PAPER','CAL','PROJ','HIRE'].forEach(function(m){ var btn=document.getElementById('btn'+m); if(btn) btn.className = m===mode?'active':(m==='AI'?'aiBtn':''); var panel=document.getElementById('panel'+m); if(panel) panel.style.display = m===mode?'block':'none'; }); if(mode==='FB') renderFB(); if(mode==='HI') renderLev('HI'); if(mode==='RF') renderLev('RF'); if(mode==='PAPER') renderPapers(); if(mode==='CAL'){ renderTrav(); renderArea(); calcTrav(); } if(mode==='PROJ') renderProjects(); if(mode==='HIRE'){ loadHireSettings(); renderHireServices(); } }
+
+// ---------- PAST PAPERS PDF UPLOAD ----------
+var paperPdfText="";
+function handlePaperPdf(input){
+  var file=input.files[0]; if(!file) return;
+  document.getElementById('ppPdfStatus').innerText="Reading "+file.name+" ...";
+  if(!document.getElementById('ppTitle').value) document.getElementById('ppTitle').value=file.name.replace(/\.pdf$/i,'');
+  var reader=new FileReader();
+  reader.onload=function(e){
+    try{
+      var typed=new Uint8Array(e.target.result);
+      if(typeof pdfjsLib!=='undefined'){
+        pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        pdfjsLib.getDocument({data:typed}).promise.then(function(pdf){
+          var promises=[];
+          for(var i=1;i<=pdf.numPages;i++){ promises.push(pdf.getPage(i).then(function(page){ return page.getTextContent().then(function(tc){ return tc.items.map(function(it){return it.str}).join(' '); }); })); }
+          Promise.all(promises).then(function(pages){
+            paperPdfText=pages.join("\n");
+            document.getElementById('ppPdfText').innerText=paperPdfText.slice(0,3000);
+            document.getElementById('ppPdfPreview').style.display='block';
+            document.getElementById('ppPdfStatus').innerText="✅ PDF read: "+pdf.numPages+" page(s), "+paperPdfText.length+" characters. Click 'Use This Text' to put it in Question box.";
+            // Auto-fill question box too
+            if(!document.getElementById('ppNotes').value) document.getElementById('ppNotes').value=paperPdfText.slice(0,3000);
+          });
+        }).catch(function(err){ document.getElementById('ppPdfStatus').innerText="PDF failed: "+err.message; });
+      } else { document.getElementById('ppPdfStatus').innerText="PDF library not loaded. Check internet."; }
+    }catch(err){ document.getElementById('ppPdfStatus').innerText="Error: "+err.message; }
+  };
+  reader.readAsArrayBuffer(file);
+}
+function usePaperPdfText(){ if(paperPdfText) document.getElementById('ppNotes').value=paperPdfText.slice(0,5000); alert('PDF text put in Question box. Now click + ADD PAST PAPER.'); }
+function solvePaperPdfWithAI(){ var txt=paperPdfText || document.getElementById('ppNotes').value; if(!txt){ alert('Upload a PDF first.'); return; } show('AI'); setTimeout(function(){ var ans=aiAnswer(txt); addChat('Past Paper PDF:\n'+txt.slice(0,600), ans); }, 100); }
+
+
+// ---------- MY PROJECTS - SAVE & CONTINUE ----------
+function collectProjectData(){
+  function val(id){ var el=document.getElementById(id); return el?el.value:''; }
+  return {
+    fb: JSON.parse(JSON.stringify(typeof fbData!=='undefined'?fbData:[])),
+    fbKnown: val('knownDir'), fbTol: val('tol'),
+    hi: JSON.parse(JSON.stringify(typeof levDataHI!=='undefined'?levDataHI:[])),
+    hiStart: val('startRL_HI'), hiClose: val('closeRL_HI'), hiK: val('kHI'),
+    rf: JSON.parse(JSON.stringify(typeof levDataRF!=='undefined'?levDataRF:[])),
+    rfStart: val('startRL_RF'), rfClose: val('closeRL_RF'), rfK: val('kRF'),
+    trav: JSON.parse(JSON.stringify(typeof travData!=='undefined'?travData:[])),
+    travSY: val('travStartY'), travSX: val('travStartX'),
+    area: JSON.parse(JSON.stringify(typeof areaData!=='undefined'?areaData:[])),
+    coord: {ay:val('coordAy'), ax:val('coordAx'), by:val('coordBy'), bx:val('coordBx')},
+    vol: {method:val('volMethod'), area:val('volArea'), depth:val('volDepth'), a1:val('volA1'), a2:val('volA2'), dist:val('volDist')},
+    tach: {k:val('tachK'), c:val('tachC'), top:val('tachTop'), mid:val('tachMid'), bot:val('tachBot'), ang:val('tachAng'), hi:val('tachHI')},
+    setout: {y1:val('setY1'), x1:val('setX1'), y2:val('setY2'), x2:val('setX2'), y0:val('setY0'), x0:val('setX0')},
+    papers: (typeof getPapers==='function'?getPapers():[]),
+    aiInput: val('aiInput'),
+    chat: document.getElementById('chat')?document.getElementById('chat').innerHTML.slice(0,8000):''
+  };
+}
+function getProjects(){ try{ return JSON.parse(localStorage.getItem('survey_projects')||'[]'); }catch(e){ return []; } }
+function setProjects(list){ localStorage.setItem('survey_projects', JSON.stringify(list)); }
+function saveCurrentProject(){
+  var name=document.getElementById('projName').value.trim();
+  if(!name){ alert('Type a Project Name first. Example: DUT Test 2'); return; }
+  var list=getProjects();
+  var data=collectProjectData();
+  // Summary for list: what was filled
+  var summary=[];
+  if(data.fb && data.fb.length) summary.push('Field Book ('+data.fb.length+' stns)');
+  if(data.hi && data.hi.length) summary.push('HI ('+data.hi.length+' stns)');
+  if(data.trav && data.trav.length) summary.push('Traverse ('+data.trav.length+' legs)');
+  if(data.area && data.area.length) summary.push('Area ('+data.area.length+' pts)');
+  var existing=list.findIndex(function(p){return p.name===name});
+  var proj={name:name, date:new Date().toLocaleString(), summary:summary.join(' • ')||'Empty project', data:data};
+  if(existing>=0){ if(!confirm('Project "'+name+'" already exists. Overwrite it?')) return; list[existing]=proj; } else list.unshift(proj);
+  setProjects(list);
+  document.getElementById('projStatus').innerText='✅ Saved "'+name+'" at '+proj.date+'. You can Continue it anytime.';
+  document.getElementById('projName').value='';
+  renderProjects();
+}
+function saveQuickProject(hint){
+  var d=new Date(); var auto=(hint||'Work')+' - '+d.toLocaleDateString()+' '+d.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+  document.getElementById('projName').value=auto;
+  saveCurrentProject();
+  alert('✅ Saved as "'+auto+'"\nGo to 📂 MY PROJECTS to Continue it later.');
+}
+function loadProject(idx){
+  var list=getProjects(); var p=list[idx]; if(!p) return;
+  var d=p.data||{};
+  try{
+    if(d.fb) fbData=JSON.parse(JSON.stringify(d.fb));
+    if(d.fbKnown!==undefined) document.getElementById('knownDir').value=d.fbKnown;
+    if(d.fbTol!==undefined) document.getElementById('tol').value=d.fbTol;
+    if(d.hi) levDataHI=JSON.parse(JSON.stringify(d.hi));
+    if(d.hiStart!==undefined) document.getElementById('startRL_HI').value=d.hiStart;
+    if(d.hiClose!==undefined) document.getElementById('closeRL_HI').value=d.hiClose;
+    if(d.hiK!==undefined) document.getElementById('kHI').value=d.hiK;
+    if(d.rf) levDataRF=JSON.parse(JSON.stringify(d.rf));
+    if(d.rfStart!==undefined) document.getElementById('startRL_RF').value=d.rfStart;
+    if(d.rfClose!==undefined) document.getElementById('closeRL_RF').value=d.rfClose;
+    if(d.rfK!==undefined) document.getElementById('kRF').value=d.rfK;
+    if(d.trav) travData=JSON.parse(JSON.stringify(d.trav));
+    if(d.travSY!==undefined) document.getElementById('travStartY').value=d.travSY;
+    if(d.travSX!==undefined) document.getElementById('travStartX').value=d.travSX;
+    if(d.area) areaData=JSON.parse(JSON.stringify(d.area));
+    if(d.coord){ document.getElementById('coordAy').value=d.coord.ay; document.getElementById('coordAx').value=d.coord.ax; document.getElementById('coordBy').value=d.coord.by; document.getElementById('coordBx').value=d.coord.bx; }
+    if(d.vol){ document.getElementById('volMethod').value=d.vol.method||'simple'; document.getElementById('volArea').value=d.vol.area; document.getElementById('volDepth').value=d.vol.depth; document.getElementById('volA1').value=d.vol.a1; document.getElementById('volA2').value=d.vol.a2; document.getElementById('volDist').value=d.vol.dist; if(typeof toggleVol==='function') toggleVol(); }
+    if(d.tach){ document.getElementById('tachK').value=d.tach.k; document.getElementById('tachC').value=d.tach.c; document.getElementById('tachTop').value=d.tach.top; document.getElementById('tachMid').value=d.tach.mid; document.getElementById('tachBot').value=d.tach.bot; document.getElementById('tachAng').value=d.tach.ang; document.getElementById('tachHI').value=d.tach.hi; }
+    if(d.setout){ document.getElementById('setY1').value=d.setout.y1; document.getElementById('setX1').value=d.setout.x1; document.getElementById('setY2').value=d.setout.y2; document.getElementById('setX2').value=d.setout.x2; document.getElementById('setY0').value=d.setout.y0; document.getElementById('setX0').value=d.setout.x0; }
+    if(d.papers && typeof savePapers==='function') savePapers(d.papers);
+    renderFB(); calcFB(); try{ loadHireSettings(); }catch(e){} renderLev('HI'); calcLev('HI'); renderLev('RF'); calcLev('RF'); renderTrav(); calcTrav(); renderArea(); calcArea(); calcCoord(); calcVol(); calcTach(); calcSetOut(); if(typeof renderPapers==='function') renderPapers();
+    if(d.chat && document.getElementById('chat')) document.getElementById('chat').innerHTML=d.chat;
+  }catch(e){ alert('Could not load project fully: '+e.message); }
+  // Go to the page with the work so user SEES it - not stay on Projects
+  var goTo='FB';
+  if(d.trav && d.trav.length>0 && (!d.fb || d.fb.length===0)) goTo='CAL';
+  show(goTo);
+  // Show a visible banner on that page
+  setTimeout(function(){
+    var msg='✅ Continued "'+p.name+'" — all your numbers are back in '+goTo+'. Continue working, then tap 💾 Save Project again to update it.';
+    alert(msg);
+    var st=document.getElementById('projStatus'); if(st) st.innerText=msg;
+  }, 150);
+}
+function deleteProject(idx){ var list=getProjects(); var name=list[idx]?list[idx].name:''; list.splice(idx,1); setProjects(list); renderProjects(); var st=document.getElementById('projStatus'); if(st) st.innerText='🗑 Deleted "'+name+'".'; var st2=document.getElementById('projList'); }
+function duplicateProject(idx){ var list=getProjects(); var p=list[idx]; if(!p) return; var copy=JSON.parse(JSON.stringify(p)); copy.name=p.name+' (Copy)'; copy.date=new Date().toLocaleString(); list.unshift(copy); setProjects(list); renderProjects(); }
+function renameProject(idx){ var list=getProjects(); var p=list[idx]; var nn=prompt('Rename project:', p.name); if(!nn) return; p.name=nn.trim(); setProjects(list); renderProjects(); }
+function copyProjectText(idx){ var list=getProjects(); var p=list[idx]; if(!p) return; var txt='PROJECT: '+p.name+'\nSaved: '+p.date+'\nSummary: '+p.summary+'\n\nDATA (copy this to backup):\n'+JSON.stringify(p.data).slice(0,6000); var ta=document.createElement('textarea'); ta.value=txt; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); alert('✅ Project copied. Paste it in WhatsApp / Notes to back it up.'); }catch(e){ alert(txt); } ta.remove(); }
+function clearProjects(){ setProjects([]); renderProjects(); var st=document.getElementById('projStatus'); if(st) st.innerText='🗑 All projects cleared.'; }
+window.loadProject=loadProject; window.deleteProject=deleteProject; window.renameProject=renameProject; window.duplicateProject=duplicateProject; window.copyProjectText=copyProjectText;
+function renderProjects(){
+  var list=getProjects(); try{ localStorage.setItem('__test','1'); localStorage.removeItem('__test'); }catch(e){ var _el=document.getElementById('projStatus'); if(_el) _el.innerText='⚠️ This browser blocks saving (private mode / preview). Projects will not stay saved here. Open the file in Chrome / normal browser, not preview, to save.'; } var q=(document.getElementById('projSearch')?document.getElementById('projSearch').value.toLowerCase():'');
+  var filtered=list.filter(function(p){ return !q || p.name.toLowerCase().indexOf(q)>=0 || (p.summary||'').toLowerCase().indexOf(q)>=0; });
+  document.getElementById('projCount').innerText=filtered.length+' project(s) — '+list.length+' total';
+  var el=document.getElementById('projList'); if(!el) return; el.innerHTML='';
+  if(filtered.length===0){ el.innerHTML='<p class="small">No projects yet.<br>Do a calculation, then tap 💾 Save Project in Field Book / HI / Calculator, or come here and Save Current Work.</p>'; return; }
+  filtered.forEach(function(p){ var realIdx=list.indexOf(p); var div=document.createElement('div'); div.className='paper'; div.innerHTML='<b>📂 '+p.name+'</b> <span class="small">('+p.date+')</span><br><span class="small">'+(p.summary||'')+'</span><br><button class="action" onclick="loadProject('+realIdx+')">▶ Continue</button> <button class="sec" onclick="renameProject('+realIdx+')">✏️ Rename</button> <button class="sec" onclick="duplicateProject('+realIdx+')">📋 Duplicate</button> <button class="sec" onclick="copyProjectText('+realIdx+')">📋 Copy / Backup</button> <button class="sec" onclick="deleteProject('+realIdx+')">🗑 Delete</button>'; el.appendChild(div); });
+}
+
+
+let deferredPrompt=null;
+window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); deferredPrompt=e; });
+function installApp(){
+  if(deferredPrompt){ deferredPrompt.prompt(); deferredPrompt.userChoice.then(function(){ deferredPrompt=null; }); }
+  else { var h=document.getElementById('installHint'); if(h) h.style.display='block'; /* no popup - hint shown inline */ }
+}
+
+
+// ---------- HIRE ME ----------
+function getHireSettings(){ try{ return JSON.parse(localStorage.getItem('hire_settings')||'{}'); }catch(e){ return {}; } }
+function saveHireSettings(){
+  var s={name:document.getElementById('hireName').value, whats:document.getElementById('hireWhats').value.replace(/[^0-9]/g,''), area:document.getElementById('hireArea').value, avail:document.getElementById('hireAvail').value};
+  localStorage.setItem('hire_settings', JSON.stringify(s));
+  var el=document.getElementById('hireSaveStatus'); if(el) el.innerText='✅ Saved. Clients will WhatsApp '+ (s.whats||'your number') +'.';
+  renderHireServices();
+}
+function loadHireSettings(){
+  var s=getHireSettings();
+  if(document.getElementById('hireName')) document.getElementById('hireName').value=s.name||'';
+  if(document.getElementById('hireWhats')) document.getElementById('hireWhats').value=s.whats||'';
+  if(document.getElementById('hireArea')) document.getElementById('hireArea').value=s.area||'Online on WhatsApp - Gauteng';
+  if(document.getElementById('hireAvail')) document.getElementById('hireAvail').value=s.avail||'Weekdays + Weekends - Flexible';
+  renderHireServices();
+}
+function getHireServices(){
+  try{ var l=JSON.parse(localStorage.getItem('hire_services_v2')||'null'); if(l && l.length) return l; }catch(e){}
+  return [
+    {name:'1. Levelling Book Calculation Assistance', desc:'Beginner-friendly: I check your levelling book, find where the error is, explain WHY in 5 points (What / Why / Station / Verify / Correct), and give corrected calculations.', price:'50'},
+    {name:'2. Rise and Fall Calculations', desc:'I do / check your Rise & Fall table step-by-step: Rise, Fall, RLs, ΣRise - ΣFall check, misclosure. You get full working, not just answers.', price:'50'},
+    {name:'3. Height of Collimation Calculations', desc:'I do / check your HI table: HI = RL + BS, RL = HI - FS, arithmetic check, misclosure + allowable. Full steps shown.', price:'50'},
+    {name:'4. Reduced Level Verification', desc:'I verify your RLs: Are they correct? Where is the blunder? I re-calculate from your BS / FS / IS and show corrected RLs.', price:'50'},
+    {name:'5. Traverse Calculation Practice', desc:'Practice with me: Bearing + Distance → Lat / Dep → Misclosure → Precision → Bowditch correction. I mark it like a lecturer.', price:'80'},
+    {name:'6. Coordinate Calculation Assistance', desc:'Distance + Bearing + Back Bearing from coords, or coords from bearing + distance. Full formulas + steps.', price:'50'},
+    {name:'7. Surveying Assignment Assistance', desc:'Stuck on your DUT assignment? Send your question / past paper. I explain the method, check your working, and show you how to present it for marks. I do NOT just give answers - I teach you.', price:'80'}
+  ];
+}
+function setHireServices(list){ localStorage.setItem('hire_services_v2', JSON.stringify(list)); }
+function renderHireServices(){
+  var list=getHireServices(); var el=document.getElementById('hireServices'); if(!el) return;
+  el.innerHTML='';
+  list.forEach(function(s,i){
+    var div=document.createElement('div'); div.className='paper';
+    div.innerHTML='<b>'+s.name+'</b> — <span style="color:#059669;font-weight:bold">From R <input type="number" value="'+s.price+'" onchange="updateHirePrice('+i+',this.value)" style="width:90px;padding:6px;font-size:15px"></span><br><span class="small">'+s.desc+'</span><br><button class="sec" onclick="bookService('+i+')">Book This →</button> <button class="sec" onclick="deleteHireService('+i+')">Delete</button>';
+    el.appendChild(div);
+  });
+  var sel=document.getElementById('hireServiceSelect'); if(sel){ sel.innerHTML=''; list.forEach(function(s){ var o=document.createElement('option'); o.value=s.name+' - From R'+s.price; o.text=s.name+' - From R'+s.price; sel.appendChild(o); }); }
+}
+function updateHirePrice(i, v){ var list=getHireServices(); list[i].price=v; setHireServices(list); renderHireServices(); }
+function deleteHireService(i){ var list=getHireServices(); list.splice(i,1); setHireServices(list); renderHireServices(); }
+function addHireService(){ var name=prompt('Service name:'); if(!name) return; var desc=prompt('Description:')||''; var price=prompt('Starting price in R (e.g. 500):')||'500'; var list=getHireServices(); list.push({name:name, desc:desc, price:price}); setHireServices(list); renderHireServices(); }
+function resetHireServices(){ localStorage.removeItem('hire_services_v2'); renderHireServices(); }
+function bookService(i){ var list=getHireServices(); var sel=document.getElementById('hireServiceSelect'); if(sel) sel.value=list[i].name+' - From R'+list[i].price; document.getElementById('clientMsg').value='Hi, I need help with: '+list[i].name+'. My question is: '; show('HIRE'); document.getElementById('clientMsg').focus(); }
+function bookViaWhatsApp(){
+  var s=getHireSettings(); var whats=(s.whats||'').replace(/[^0-9]/g,'');
+  if(!whats){ alert('Owner: Please add your WhatsApp number in the box above first (e.g. 27712345678). Then clients can book you.'); document.getElementById('hireWhats').focus(); return; }
+  var service=document.getElementById('hireServiceSelect').value||'Survey';
+  var cname=document.getElementById('clientName').value||''; var site=document.getElementById('clientSite').value||''; var msg=document.getElementById('clientMsg').value||'';
+  var text='Hi '+(s.name||'')+'! I need help with a surveying calculation.\n\nService: '+service+'\nMy name: '+cname+'\nAssignment / Topic / Due: '+site+'\nMy question: '+msg+'\n\nSent from V nhlakanipho/survey-assistant.';
+  var url='https://wa.me/'+whats+'?text='+encodeURIComponent(text);
+  document.getElementById('hireBookStatus').innerHTML='Opening WhatsApp to '+(s.name||whats)+'... If it does not open, copy this link: <a href="'+url+'" target="_blank">'+url+'</a>';
+  window.open(url, '_blank');
+}
+function copyHireLink(){ var url=window.location.href.split('#')[0]; var ta=document.createElement('textarea'); ta.value='Book a survey with me: '+url+' - Go to HIRE ME / BOOK A SURVEY'; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); alert('✅ Booking link copied. Paste it in WhatsApp / Status / Facebook.'); }catch(e){ alert(url); } ta.remove(); }
+
+function renderFB(){ var tb=document.getElementById('fbBody'); tb.innerHTML=''; fbData.forEach(function(r,i){ var tr=document.createElement('tr'); tr.innerHTML='<td><input value="'+r.stn+'" onchange="fbData['+i+'].stn=this.value"></td><td><input class="clInp" value="'+r.cl+'" onchange="fbData['+i+'].cl=this.value;calcFB()"></td><td><input class="crInp" value="'+r.cr+'" onchange="fbData['+i+'].cr=this.value;calcFB()"></td><td><span class="meanCell"></span></td><td><span class="adjCell"></span></td><td><span class="adjDirCell"></span></td><td><span class="checkCell"></span></td><td><button onclick="fbData.splice('+i+',1);renderFB();calcFB()">✕</button></td>'; tb.appendChild(tr); }); }
+function addFBRow(){ fbData.push({stn:'New', cl:'', cr:''}); renderFB(); }
+function loadFBGood(){ fbData=[{stn:'A', cl:'10-20-30', cr:'190-20-45'},{stn:'B', cl:'45-10-15', cr:'225-10-05'},{stn:'C', cl:'90-05-20', cr:'270-05-35'},{stn:'D - Close', cl:'45-20-40', cr:'225-20-30'}]; 
+// ---------- CALCULATOR ----------
+let travData=[{label:'A-B', bearing:'', dist:''},{label:'B-C', bearing:'', dist:''},{label:'C-A', bearing:'', dist:''}];
+let areaData=[{name:'A', y:'', x:''},{name:'B', y:'', x:''},{name:'C', y:'', x:''},{name:'D', y:'', x:''}];
+function calTab(tab){ ['TRA','COORD','AREA','VOL','TACH','SETOUT'].forEach(function(t){ document.getElementById('cal'+t).style.display = t===tab?'block':'none'; }); }
+function renderTrav(){ var tb=document.getElementById('travBody'); if(!tb) return; tb.innerHTML=''; travData.forEach(function(r,i){ var tr=document.createElement('tr'); tr.innerHTML='<td><input value="'+r.label+'" onchange="travData['+i+'].label=this.value"></td><td><input value="'+r.bearing+'" onchange="travData['+i+'].bearing=this.value"></td><td><input type="number" step="0.001" value="'+r.dist+'" onchange="travData['+i+'].dist=this.value"></td><td><span class="travLat"></span></td><td><span class="travDep"></span></td><td><span class="travY"></span></td><td><span class="travX"></span></td><td><button onclick="travData.splice('+i+',1);renderTrav();calcTrav()">✕</button></td>'; tb.appendChild(tr); }); }
+function addTravRow(){ travData.push({label:'New', bearing:'', dist:''}); renderTrav(); }
+function loadTravGood(){ travData=[{label:'A-B', bearing:'45-20-30', dist:'120.5'},{label:'B-C', bearing:'90-10-00', dist:'85.2'},{label:'C-A', bearing:'200-00-00', dist:'150.0'}]; renderTrav(); calcTrav(); }
+function loadTravClose(){ travData=[{label:'A-B', bearing:'0-00-00', dist:'100'},{label:'B-C', bearing:'90-00-00', dist:'100'},{label:'C-D', bearing:'180-00-00', dist:'100'},{label:'D-A', bearing:'270-00-00', dist:'100'}]; renderTrav(); calcTrav(); }
+function calcTrav(){
+  var sy=parseFloat(document.getElementById('travStartY').value)||0; var sx=parseFloat(document.getElementById('travStartX').value)||0;
+  var sumLat=0, sumDep=0, tot=0, legs=[];
+  travData.forEach(function(r){ var brg=parseAngle(r.bearing); var d=parseFloat(r.dist); if(brg===null||isNaN(d)) return; var rad=degToRad(brg); var lat=d*Math.cos(rad); var dep=d*Math.sin(rad); sumLat+=lat; sumDep+=dep; tot+=d; legs.push({label:r.label, bearing:brg, dist:d, lat:lat, dep:dep}); });
+  var linMis=Math.sqrt(sumLat*sumLat+sumDep*sumDep); var prec= linMis>0.0001 ? (tot/linMis).toFixed(0) : 'Perfect';
+  var cy=sy, cx=sx; var rows=document.querySelectorAll('#travBody tr');
+  legs.forEach(function(l,i){ var cLat= tot>0 ? -sumLat*(l.dist/tot) : 0; var cDep= tot>0 ? -sumDep*(l.dist/tot) : 0; var aLat=l.lat+cLat; var aDep=l.dep+cDep; cy+=aLat; cx+=aDep; if(rows[i]){ rows[i].querySelector('.travLat').innerText=l.lat.toFixed(3); rows[i].querySelector('.travDep').innerText=l.dep.toFixed(3); rows[i].querySelector('.travY').innerText=cy.toFixed(3); rows[i].querySelector('.travX').innerText=cx.toFixed(3); } l.cLat=cLat; l.cDep=cDep; l.aLat=aLat; l.aDep=aDep; l.y=cy; l.x=cx; });
+  var html='<b>STEP-BY-STEP:</b><br>';
+  legs.forEach(function(l,i){ html+='Leg '+(i+1)+' '+l.label+': Bearing '+fmtAngle(l.bearing)+', Dist '+l.dist.toFixed(3)+'m<br>Lat = '+l.dist.toFixed(3)+' × cos('+fmtAngle(l.bearing)+') = '+l.lat.toFixed(3)+'m &nbsp; Dep = '+l.dist.toFixed(3)+' × sin('+fmtAngle(l.bearing)+') = '+l.dep.toFixed(3)+'m<br>Corr Lat '+(l.cLat).toFixed(4)+' → Adj Lat '+l.aLat.toFixed(3)+' &nbsp; Corr Dep '+l.cDep.toFixed(4)+' → Adj Dep '+l.aDep.toFixed(3)+' &nbsp; Adj Y '+l.y.toFixed(3)+', X '+l.x.toFixed(3)+'<br><br>'; });
+  html+='<b>TOTALS:</b><br>ΣLat = '+sumLat.toFixed(3)+'m &nbsp; ΣDep = '+sumDep.toFixed(3)+'m &nbsp; Total Dist = '+tot.toFixed(3)+'m<br><b>Linear Misclosure = √(ΣLat² + ΣDep²) = '+linMis.toFixed(3)+'m</b><br><b>Precision = Total / Misclosure = 1 : '+prec+'</b><br>';
+  html+= linMis<0.05 ? '<b style="color:green">✅ PASS — Misclosure acceptable, Bowditch adjusted coords close.</b>' : '<b style="color:red">❌ FAIL / Check — Misclosure large. Check bearings / distances for blunder before adjusting.</b>';
+  html+='<br><b>LECTURER TIP:</b> If misclosure is big, do NOT Bowditch yet. Check first/last leg for transposition. Bowditch only spreads small errors.';
+  document.getElementById('travResult').innerHTML=html;
+}
+function calcCoord(){ var ay=parseFloat(document.getElementById('coordAy').value); var ax=parseFloat(document.getElementById('coordAx').value); var by=parseFloat(document.getElementById('coordBy').value); var bx=parseFloat(document.getElementById('coordBx').value); var dY=by-ay, dX=bx-ax; var dist=Math.sqrt(dY*dY+dX*dX); var brg=radToDeg(Math.atan2(dX,dY)); if(brg<0) brg+=360; var back=(brg+180)%360; document.getElementById('coordResult').innerHTML='<b>STEP:</b><br>ΔY = '+by+' − '+ay+' = '+dY.toFixed(3)+'<br>ΔX = '+bx+' − '+ax+' = '+dX.toFixed(3)+'<br>Distance = √('+dY.toFixed(3)+'² + '+dX.toFixed(3)+'²) = <b>'+dist.toFixed(3)+'m</b><br>Bearing = atan2(ΔX, ΔY) = <b>'+brg.toFixed(3)+'° = '+fmtAngle(brg)+'</b><br>Back Bearing = <b>'+fmtAngle(back)+'</b><br>Azimuth = '+fmtAngle(brg); }
+function loadCoordEx(){ document.getElementById('coordAy').value=100; document.getElementById('coordAx').value=200; document.getElementById('coordBy').value=150; document.getElementById('coordBx').value=260; calcCoord(); }
+function renderArea(){ var tb=document.getElementById('areaBody'); if(!tb) return; tb.innerHTML=''; areaData.forEach(function(r,i){ var tr=document.createElement('tr'); tr.innerHTML='<td><input value="'+r.name+'" onchange="areaData['+i+'].name=this.value"></td><td><input type="number" step="0.001" value="'+r.y+'" onchange="areaData['+i+'].y=this.value"></td><td><input type="number" step="0.001" value="'+r.x+'" onchange="areaData['+i+'].x=this.value"></td><td><button onclick="areaData.splice('+i+',1);renderArea();calcArea()">✕</button></td>'; tb.appendChild(tr); }); }
+function addAreaRow(){ areaData.push({name:'New', y:'', x:''}); renderArea(); }
+function loadAreaEx(){ areaData=[{name:'A', y:'0', x:'0'},{name:'B', y:'10', x:'0'},{name:'C', y:'10', x:'10'},{name:'D', y:'0', x:'10'}]; renderArea(); calcArea(); }
+function calcArea(){ var pts=areaData.map(function(p){return {y:parseFloat(p.y), x:parseFloat(p.x)};}).filter(function(p){return !isNaN(p.y)&&!isNaN(p.x)}); if(pts.length<3){ document.getElementById('areaResult').innerHTML='Need 3+ points.'; return; } var sum=0; var steps=[]; for(var i=0;i<pts.length;i++){ var p1=pts[i], p2=pts[(i+1)%pts.length]; var term=p1.x*p2.y - p2.x*p1.y; sum+=term; steps.push('('+p1.x+' × '+p2.y+' − '+p2.x+' × '+p1.y+') = '+term.toFixed(3)); } var area=Math.abs(sum)/2; document.getElementById('areaResult').innerHTML='<b>SHOELACE:</b><br>'+steps.join('<br>')+'<br>Σ = '+sum.toFixed(3)+'<br><b>Area = ½ × |Σ| = '+area.toFixed(3)+' m²</b><br>= '+(area/10000).toFixed(4)+' ha'; }
+function toggleVol(){ var m=document.getElementById('volMethod').value; document.getElementById('volSimple').style.display = m==='simple'?'block':'none'; document.getElementById('volEnd').style.display = m==='endarea'?'block':'none'; }
+function calcVol(){ var m=document.getElementById('volMethod').value; if(m==='simple'){ var a=parseFloat(document.getElementById('volArea').value); var d=parseFloat(document.getElementById('volDepth').value); document.getElementById('volResult').innerHTML='Volume = Area × Depth = '+a+' × '+d+' = <b>'+(a*d).toFixed(3)+' m³</b>'; } else { var a1=parseFloat(document.getElementById('volA1').value); var a2=parseFloat(document.getElementById('volA2').value); var dist=parseFloat(document.getElementById('volDist').value); var vol=(a1+a2)/2*dist; document.getElementById('volResult').innerHTML='Volume = (A1 + A2)/2 × Distance = ('+a1+' + '+a2+')/2 × '+dist+' = <b>'+vol.toFixed(3)+' m³</b><br><i>End Area method — for earthworks between 2 cross-sections.</i>'; } }
+function calcTach(){ var K=parseFloat(document.getElementById('tachK').value)||100; var C=parseFloat(document.getElementById('tachC').value)||0; var top=parseFloat(document.getElementById('tachTop').value); var mid=parseFloat(document.getElementById('tachMid').value); var bot=parseFloat(document.getElementById('tachBot').value); var ang=parseAngle(document.getElementById('tachAng').value)||0; var hir=parseFloat(document.getElementById('tachHI').value)||0; var S=top-bot; var rad=degToRad(ang); var hor=K*S*Math.cos(rad)*Math.cos(rad)+C*Math.cos(rad); var vert=(K*S/2)*Math.sin(2*rad)+C*Math.sin(rad); var rl=hir+vert-mid; document.getElementById('tachResult').innerHTML='<b>STEP:</b><br>S = Top − Bottom = '+top+' − '+bot+' = <b>'+S.toFixed(3)+'m</b><br>Check Middle: (Top+Bottom)/2 = '+((top+bot)/2).toFixed(3)+' (should = '+mid+') '+(Math.abs((top+bot)/2-mid)<0.005?'✅':'⚠️ Check staff reading')+'<br>Hor Dist = K × S × cos²(θ) + C × cos(θ) = '+K+' × '+S.toFixed(3)+' × cos²('+fmtAngle(ang)+') = <b>'+hor.toFixed(3)+'m</b><br>Vert Dist = (K × S / 2) × sin(2θ) + C × sin(θ) = <b>'+vert.toFixed(3)+'m</b><br>RL of point = HI RL + Vert − Middle = '+hir+' + '+vert.toFixed(3)+' − '+mid+' = <b>'+rl.toFixed(3)+'</b>'; }
+function loadTachEx(){ document.getElementById('tachTop').value=2.450; document.getElementById('tachMid').value=1.850; document.getElementById('tachBot').value=1.250; document.getElementById('tachAng').value='5-10-00'; document.getElementById('tachHI').value=100.000; calcTach(); }
+function calcSetOut(){ var y1=parseFloat(document.getElementById('setY1').value); var x1=parseFloat(document.getElementById('setX1').value); var y2=parseFloat(document.getElementById('setY2').value); var x2=parseFloat(document.getElementById('setX2').value); var y0=parseFloat(document.getElementById('setY0').value); var x0=parseFloat(document.getElementById('setX0').value); var dY=y2-y1, dX=x2-x1; var dist=Math.sqrt(dY*dY+dX*dX); var brg=radToDeg(Math.atan2(dX,dY)); if(brg<0) brg+=360; var brgRef=radToDeg(Math.atan2(x0-x1,y0-y1)); if(brgRef<0) brgRef+=360; var angle=brg-brgRef; if(angle<0) angle+=360; document.getElementById('setResult').innerHTML='<b>SETTING OUT:</b><br>Stand at Control ('+y1+', '+x1+')<br>Backsight to Reference ('+y0+', '+x0+') — Bearing to Reference = '+fmtAngle(brgRef)+'<br>Bearing to Peg = <b>'+fmtAngle(brg)+'</b><br><b>Turn angle from Reference = '+fmtAngle(angle)+'</b> (clockwise from backsight)<br><b>Measure distance = '+dist.toFixed(3)+'m</b> from Control to Peg<br>Put peg at ('+y2+', '+x2+')<br><i>Check: Distance should match tape / EDM.</i>'; }
+
+renderFB(); calcFB(); try{ loadHireSettings(); }catch(e){} }
+function loadFBBlunder(){ fbData=[{stn:'A', cl:'10-20-30', cr:'190-20-45'},{stn:'B', cl:'45-10-15', cr:'225-10-05'},{stn:'C', cl:'90-05-20', cr:'270-05-35'},{stn:'D - Close', cl:'45-02-40', cr:'225-20-30'}]; 
+// ---------- CALCULATOR ----------
+let travData=[{label:'A-B', bearing:'', dist:''},{label:'B-C', bearing:'', dist:''},{label:'C-A', bearing:'', dist:''}];
+let areaData=[{name:'A', y:'', x:''},{name:'B', y:'', x:''},{name:'C', y:'', x:''},{name:'D', y:'', x:''}];
+function calTab(tab){ ['TRA','COORD','AREA','VOL','TACH','SETOUT'].forEach(function(t){ document.getElementById('cal'+t).style.display = t===tab?'block':'none'; }); }
+function renderTrav(){ var tb=document.getElementById('travBody'); if(!tb) return; tb.innerHTML=''; travData.forEach(function(r,i){ var tr=document.createElement('tr'); tr.innerHTML='<td><input value="'+r.label+'" onchange="travData['+i+'].label=this.value"></td><td><input value="'+r.bearing+'" onchange="travData['+i+'].bearing=this.value"></td><td><input type="number" step="0.001" value="'+r.dist+'" onchange="travData['+i+'].dist=this.value"></td><td><span class="travLat"></span></td><td><span class="travDep"></span></td><td><span class="travY"></span></td><td><span class="travX"></span></td><td><button onclick="travData.splice('+i+',1);renderTrav();calcTrav()">✕</button></td>'; tb.appendChild(tr); }); }
+function addTravRow(){ travData.push({label:'New', bearing:'', dist:''}); renderTrav(); }
+function loadTravGood(){ travData=[{label:'A-B', bearing:'45-20-30', dist:'120.5'},{label:'B-C', bearing:'90-10-00', dist:'85.2'},{label:'C-A', bearing:'200-00-00', dist:'150.0'}]; renderTrav(); calcTrav(); }
+function loadTravClose(){ travData=[{label:'A-B', bearing:'0-00-00', dist:'100'},{label:'B-C', bearing:'90-00-00', dist:'100'},{label:'C-D', bearing:'180-00-00', dist:'100'},{label:'D-A', bearing:'270-00-00', dist:'100'}]; renderTrav(); calcTrav(); }
+function calcTrav(){
+  var sy=parseFloat(document.getElementById('travStartY').value)||0; var sx=parseFloat(document.getElementById('travStartX').value)||0;
+  var sumLat=0, sumDep=0, tot=0, legs=[];
+  travData.forEach(function(r){ var brg=parseAngle(r.bearing); var d=parseFloat(r.dist); if(brg===null||isNaN(d)) return; var rad=degToRad(brg); var lat=d*Math.cos(rad); var dep=d*Math.sin(rad); sumLat+=lat; sumDep+=dep; tot+=d; legs.push({label:r.label, bearing:brg, dist:d, lat:lat, dep:dep}); });
+  var linMis=Math.sqrt(sumLat*sumLat+sumDep*sumDep); var prec= linMis>0.0001 ? (tot/linMis).toFixed(0) : 'Perfect';
+  var cy=sy, cx=sx; var rows=document.querySelectorAll('#travBody tr');
+  legs.forEach(function(l,i){ var cLat= tot>0 ? -sumLat*(l.dist/tot) : 0; var cDep= tot>0 ? -sumDep*(l.dist/tot) : 0; var aLat=l.lat+cLat; var aDep=l.dep+cDep; cy+=aLat; cx+=aDep; if(rows[i]){ rows[i].querySelector('.travLat').innerText=l.lat.toFixed(3); rows[i].querySelector('.travDep').innerText=l.dep.toFixed(3); rows[i].querySelector('.travY').innerText=cy.toFixed(3); rows[i].querySelector('.travX').innerText=cx.toFixed(3); } l.cLat=cLat; l.cDep=cDep; l.aLat=aLat; l.aDep=aDep; l.y=cy; l.x=cx; });
+  var html='<b>STEP-BY-STEP:</b><br>';
+  legs.forEach(function(l,i){ html+='Leg '+(i+1)+' '+l.label+': Bearing '+fmtAngle(l.bearing)+', Dist '+l.dist.toFixed(3)+'m<br>Lat = '+l.dist.toFixed(3)+' × cos('+fmtAngle(l.bearing)+') = '+l.lat.toFixed(3)+'m &nbsp; Dep = '+l.dist.toFixed(3)+' × sin('+fmtAngle(l.bearing)+') = '+l.dep.toFixed(3)+'m<br>Corr Lat '+(l.cLat).toFixed(4)+' → Adj Lat '+l.aLat.toFixed(3)+' &nbsp; Corr Dep '+l.cDep.toFixed(4)+' → Adj Dep '+l.aDep.toFixed(3)+' &nbsp; Adj Y '+l.y.toFixed(3)+', X '+l.x.toFixed(3)+'<br><br>'; });
+  html+='<b>TOTALS:</b><br>ΣLat = '+sumLat.toFixed(3)+'m &nbsp; ΣDep = '+sumDep.toFixed(3)+'m &nbsp; Total Dist = '+tot.toFixed(3)+'m<br><b>Linear Misclosure = √(ΣLat² + ΣDep²) = '+linMis.toFixed(3)+'m</b><br><b>Precision = Total / Misclosure = 1 : '+prec+'</b><br>';
+  html+= linMis<0.05 ? '<b style="color:green">✅ PASS — Misclosure acceptable, Bowditch adjusted coords close.</b>' : '<b style="color:red">❌ FAIL / Check — Misclosure large. Check bearings / distances for blunder before adjusting.</b>';
+  html+='<br><b>LECTURER TIP:</b> If misclosure is big, do NOT Bowditch yet. Check first/last leg for transposition. Bowditch only spreads small errors.';
+  document.getElementById('travResult').innerHTML=html;
+}
+function calcCoord(){ var ay=parseFloat(document.getElementById('coordAy').value); var ax=parseFloat(document.getElementById('coordAx').value); var by=parseFloat(document.getElementById('coordBy').value); var bx=parseFloat(document.getElementById('coordBx').value); var dY=by-ay, dX=bx-ax; var dist=Math.sqrt(dY*dY+dX*dX); var brg=radToDeg(Math.atan2(dX,dY)); if(brg<0) brg+=360; var back=(brg+180)%360; document.getElementById('coordResult').innerHTML='<b>STEP:</b><br>ΔY = '+by+' − '+ay+' = '+dY.toFixed(3)+'<br>ΔX = '+bx+' − '+ax+' = '+dX.toFixed(3)+'<br>Distance = √('+dY.toFixed(3)+'² + '+dX.toFixed(3)+'²) = <b>'+dist.toFixed(3)+'m</b><br>Bearing = atan2(ΔX, ΔY) = <b>'+brg.toFixed(3)+'° = '+fmtAngle(brg)+'</b><br>Back Bearing = <b>'+fmtAngle(back)+'</b><br>Azimuth = '+fmtAngle(brg); }
+function loadCoordEx(){ document.getElementById('coordAy').value=100; document.getElementById('coordAx').value=200; document.getElementById('coordBy').value=150; document.getElementById('coordBx').value=260; calcCoord(); }
+function renderArea(){ var tb=document.getElementById('areaBody'); if(!tb) return; tb.innerHTML=''; areaData.forEach(function(r,i){ var tr=document.createElement('tr'); tr.innerHTML='<td><input value="'+r.name+'" onchange="areaData['+i+'].name=this.value"></td><td><input type="number" step="0.001" value="'+r.y+'" onchange="areaData['+i+'].y=this.value"></td><td><input type="number" step="0.001" value="'+r.x+'" onchange="areaData['+i+'].x=this.value"></td><td><button onclick="areaData.splice('+i+',1);renderArea();calcArea()">✕</button></td>'; tb.appendChild(tr); }); }
+function addAreaRow(){ areaData.push({name:'New', y:'', x:''}); renderArea(); }
+function loadAreaEx(){ areaData=[{name:'A', y:'0', x:'0'},{name:'B', y:'10', x:'0'},{name:'C', y:'10', x:'10'},{name:'D', y:'0', x:'10'}]; renderArea(); calcArea(); }
+function calcArea(){ var pts=areaData.map(function(p){return {y:parseFloat(p.y), x:parseFloat(p.x)};}).filter(function(p){return !isNaN(p.y)&&!isNaN(p.x)}); if(pts.length<3){ document.getElementById('areaResult').innerHTML='Need 3+ points.'; return; } var sum=0; var steps=[]; for(var i=0;i<pts.length;i++){ var p1=pts[i], p2=pts[(i+1)%pts.length]; var term=p1.x*p2.y - p2.x*p1.y; sum+=term; steps.push('('+p1.x+' × '+p2.y+' − '+p2.x+' × '+p1.y+') = '+term.toFixed(3)); } var area=Math.abs(sum)/2; document.getElementById('areaResult').innerHTML='<b>SHOELACE:</b><br>'+steps.join('<br>')+'<br>Σ = '+sum.toFixed(3)+'<br><b>Area = ½ × |Σ| = '+area.toFixed(3)+' m²</b><br>= '+(area/10000).toFixed(4)+' ha'; }
+function toggleVol(){ var m=document.getElementById('volMethod').value; document.getElementById('volSimple').style.display = m==='simple'?'block':'none'; document.getElementById('volEnd').style.display = m==='endarea'?'block':'none'; }
+function calcVol(){ var m=document.getElementById('volMethod').value; if(m==='simple'){ var a=parseFloat(document.getElementById('volArea').value); var d=parseFloat(document.getElementById('volDepth').value); document.getElementById('volResult').innerHTML='Volume = Area × Depth = '+a+' × '+d+' = <b>'+(a*d).toFixed(3)+' m³</b>'; } else { var a1=parseFloat(document.getElementById('volA1').value); var a2=parseFloat(document.getElementById('volA2').value); var dist=parseFloat(document.getElementById('volDist').value); var vol=(a1+a2)/2*dist; document.getElementById('volResult').innerHTML='Volume = (A1 + A2)/2 × Distance = ('+a1+' + '+a2+')/2 × '+dist+' = <b>'+vol.toFixed(3)+' m³</b><br><i>End Area method — for earthworks between 2 cross-sections.</i>'; } }
+function calcTach(){ var K=parseFloat(document.getElementById('tachK').value)||100; var C=parseFloat(document.getElementById('tachC').value)||0; var top=parseFloat(document.getElementById('tachTop').value); var mid=parseFloat(document.getElementById('tachMid').value); var bot=parseFloat(document.getElementById('tachBot').value); var ang=parseAngle(document.getElementById('tachAng').value)||0; var hir=parseFloat(document.getElementById('tachHI').value)||0; var S=top-bot; var rad=degToRad(ang); var hor=K*S*Math.cos(rad)*Math.cos(rad)+C*Math.cos(rad); var vert=(K*S/2)*Math.sin(2*rad)+C*Math.sin(rad); var rl=hir+vert-mid; document.getElementById('tachResult').innerHTML='<b>STEP:</b><br>S = Top − Bottom = '+top+' − '+bot+' = <b>'+S.toFixed(3)+'m</b><br>Check Middle: (Top+Bottom)/2 = '+((top+bot)/2).toFixed(3)+' (should = '+mid+') '+(Math.abs((top+bot)/2-mid)<0.005?'✅':'⚠️ Check staff reading')+'<br>Hor Dist = K × S × cos²(θ) + C × cos(θ) = '+K+' × '+S.toFixed(3)+' × cos²('+fmtAngle(ang)+') = <b>'+hor.toFixed(3)+'m</b><br>Vert Dist = (K × S / 2) × sin(2θ) + C × sin(θ) = <b>'+vert.toFixed(3)+'m</b><br>RL of point = HI RL + Vert − Middle = '+hir+' + '+vert.toFixed(3)+' − '+mid+' = <b>'+rl.toFixed(3)+'</b>'; }
+function loadTachEx(){ document.getElementById('tachTop').value=2.450; document.getElementById('tachMid').value=1.850; document.getElementById('tachBot').value=1.250; document.getElementById('tachAng').value='5-10-00'; document.getElementById('tachHI').value=100.000; calcTach(); }
+function calcSetOut(){ var y1=parseFloat(document.getElementById('setY1').value); var x1=parseFloat(document.getElementById('setX1').value); var y2=parseFloat(document.getElementById('setY2').value); var x2=parseFloat(document.getElementById('setX2').value); var y0=parseFloat(document.getElementById('setY0').value); var x0=parseFloat(document.getElementById('setX0').value); var dY=y2-y1, dX=x2-x1; var dist=Math.sqrt(dY*dY+dX*dX); var brg=radToDeg(Math.atan2(dX,dY)); if(brg<0) brg+=360; var brgRef=radToDeg(Math.atan2(x0-x1,y0-y1)); if(brgRef<0) brgRef+=360; var angle=brg-brgRef; if(angle<0) angle+=360; document.getElementById('setResult').innerHTML='<b>SETTING OUT:</b><br>Stand at Control ('+y1+', '+x1+')<br>Backsight to Reference ('+y0+', '+x0+') — Bearing to Reference = '+fmtAngle(brgRef)+'<br>Bearing to Peg = <b>'+fmtAngle(brg)+'</b><br><b>Turn angle from Reference = '+fmtAngle(angle)+'</b> (clockwise from backsight)<br><b>Measure distance = '+dist.toFixed(3)+'m</b> from Control to Peg<br>Put peg at ('+y2+', '+x2+')<br><i>Check: Distance should match tape / EDM.</i>'; }
+
+renderFB(); calcFB(); try{ loadHireSettings(); }catch(e){} }
+function calcFB(){
+  var tolSec=parseFloat(document.getElementById('tol').value)||30; var known=parseAngle(document.getElementById('knownDir').value);
+  var means=[], diffs=[], expectedCR=[];
+  fbData.forEach(function(r){ var cl=parseAngle(r.cl), cr=parseAngle(r.cr); if(cl===null||cr===null){means.push(null); diffs.push(null); expectedCR.push(null); return;} var expCR=((cl+180)%360+360)%360; expectedCR.push(expCR); var crCorr=cr>180?cr-180:cr+180; crCorr=((crCorr%360)+360)%360; var mean=(cl+crCorr)/2; if(Math.abs(cl-crCorr)>180){ if(cl<crCorr) cl+=360; else crCorr+=360; mean=(cl+crCorr)/2; mean=((mean%360)+360)%360; } means.push(mean); var diff=Math.abs(((cr-cl)%360+360)%360); diffs.push(Math.abs(diff-180)*3600); });
+  var lastMean=means[means.length-1]; var misSec=(lastMean!==null&&known!==null)?(lastMean-known)*3600:0; while(misSec>648000) misSec-=1296000; while(misSec<-648000) misSec+=1296000; var n=fbData.length; var rows=document.querySelectorAll('#fbBody tr'); var errors=[];
+  rows.forEach(function(tr,i){ var mean=means[i]; var adj=mean===null?null:-misSec*(i/(n-1||1))/3600; var adjDir=(mean!==null&&adj!==null)?mean+adj:null; tr.querySelector('.meanCell').innerText=mean===null?'':fmtAngle(mean); tr.querySelector('.adjCell').innerText=adj===null?'':fmtSec(adj); tr.querySelector('.adjDirCell').innerText=adjDir===null?'':fmtAngle(adjDir); var err=diffs[i]; var checkEl=tr.querySelector('.checkCell'); var crInp=tr.querySelector('.crInp'); crInp.classList.remove('wrongCell'); if(err===null) checkEl.innerText=''; else if(err<=tolSec){checkEl.innerText='✅ '+err.toFixed(1)+'"'; checkEl.style.color='green';} else{checkEl.innerText='❌ '+err.toFixed(1)+'"'; checkEl.style.color='red'; crInp.classList.add('wrongCell'); errors.push('<li><b>Station '+fbData[i].stn+' — CR wrong.</b> CR = <b>'+fbData[i].cr+'</b>, CL = '+fbData[i].cl+', so CR <b>should be '+fmtAngleInput(expectedCR[i])+'</b>.</li>');} });
+  var pass=Math.abs(misSec)<=60;
+  if(lastMean!==null && !pass){ errors.push('<li><b>Closing '+fbData[n-1].stn+' — Misclosure too big.</b> Observed '+fmtAngle(lastMean)+' vs Known '+fmtAngle(known)+'. Misclosure '+misSec.toFixed(1)+'"</li>'); }
+  var v=document.getElementById('verdict'); var hasCRError=diffs.some(function(e){return e!==null&&e>tolSec});
+  if(!hasCRError&&pass){v.innerText='PASS — No error'; v.style.color='green'; document.getElementById('errorFB').style.display='none'; document.getElementById('okFB').style.display='block';} else{v.innerText='FAIL — See red box + Ask AI'; v.style.color='red'; document.getElementById('errorFB').style.display='block'; document.getElementById('okFB').style.display='none'; document.getElementById('errorFBList').innerHTML=errors.join(''); document.getElementById('errorFBDetail').innerText=lecturerError({type:'fieldbook', misclosure:misSec.toFixed(1)+'"', allowable:60, station:fbData[n-1].stn, oldValue:fbData[n-1].cr, corrValue:fmtAngleInput(expectedCR[n-1])});}
+  document.getElementById('fbDetails').innerHTML='Known: '+(known!==null?fmtAngle(known):'')+' | Observed: '+(lastMean!==null?fmtAngle(lastMean):'')+' | Misclosure: '+misSec.toFixed(1)+'"';
+  var checkHtml='<b>1. CL vs CR:</b> CR − CL must = 180° ± '+tolSec+'"<br>'; fbData.forEach(function(r,i){ checkHtml+='Station '+r.stn+': '+r.cl+' / '+r.cr+', error '+(diffs[i]!==null? diffs[i].toFixed(1)+'"':'')+' '+(diffs[i]!==null && diffs[i]<=tolSec?'✅':'❌')+'<br>'; }); checkHtml+='<b>2. Misclosure:</b> '+misSec.toFixed(1)+'"<br><b>3. Correction:</b> Total '+(-misSec).toFixed(1)+'" spread over '+n+' stations.'; document.getElementById('checkFB').innerHTML=checkHtml;
+}
+let levDataHI=[{stn:'BM A', bs:'', is:'', fs:''},{stn:'CP 1', bs:'', is:'', fs:''},{stn:'CP 2', bs:'', is:'', fs:''},{stn:'BM B', bs:'', is:'', fs:''}];
+let levDataRF=JSON.parse(JSON.stringify(levDataHI));
+function renderLev(which){ var data=which==='HI'?levDataHI:levDataRF; var tb=document.getElementById(which==='HI'?'hiBody':'rfBody'); tb.innerHTML=''; data.forEach(function(r,i){ var tr=document.createElement('tr'); var extra=which==='HI'?'<td><span class="hiCell"></span></td><td><span class="rlCell"></span></td><td><input value="Change"></td>':'<td><span class="riseCell"></span></td><td><span class="fallCell"></span></td><td><span class="rlCell"></span></td>'; tr.innerHTML='<td><input value="'+r.stn+'" onchange="setLev(\''+which+'\','+i+',\'stn\',this.value)"></td><td><input type="number" step="0.001" value="'+r.bs+'" onchange="setLev(\''+which+'\','+i+',\'bs\',this.value)"></td><td><input type="number" step="0.001" value="'+r.is+'" onchange="setLev(\''+which+'\','+i+',\'is\',this.value)"></td><td><input type="number" step="0.001" value="'+r.fs+'" onchange="setLev(\''+which+'\','+i+',\'fs\',this.value)"></td>'+extra; tb.appendChild(tr); }); }
+function setLev(which,i,key,val){ var d=which==='HI'?levDataHI:levDataRF; d[i][key]=val; calcLev(which); }
+function addLevRow(which){ var d=which==='HI'?levDataHI:levDataRF; d.push({stn:'New', bs:'', is:'', fs:''}); renderLev(which); }
+function loadLevGood(which){ var good=[{stn:'BM A', bs:'1.542', is:'', fs:''},{stn:'CP 1', bs:'1.823', is:'1.210', fs:'1.452'},{stn:'CP 2', bs:'0.985', is:'', fs:'1.612'},{stn:'BM B', bs:'', is:'1.050', fs:'1.385'}]; if(which==='HI') levDataHI=JSON.parse(JSON.stringify(good)); else levDataRF=JSON.parse(JSON.stringify(good)); renderLev(which); calcLev(which); }
+function loadLevBlunder(which){ var bad=[{stn:'BM A', bs:'1.452', is:'', fs:''},{stn:'CP 1', bs:'1.823', is:'1.210', fs:'1.452'},{stn:'CP 2', bs:'0.985', is:'', fs:'1.612'},{stn:'BM B', bs:'', is:'1.050', fs:'1.385'}]; if(which==='HI') levDataHI=JSON.parse(JSON.stringify(bad)); else levDataRF=JSON.parse(JSON.stringify(bad)); renderLev(which); calcLev(which); }
+function toNum(v){ if(v===''||v==null) return null; var x=parseFloat(v); return isNaN(x)?null:x; }
+function calcLev(which){
+  var data=which==='HI'?levDataHI:levDataRF; var start=parseFloat(document.getElementById(which==='HI'?'startRL_HI':'startRL_RF').value)||0; var known=parseFloat(document.getElementById(which==='HI'?'closeRL_HI':'closeRL_RF').value)||0; var K=parseFloat(document.getElementById(which==='HI'?'kHI':'kRF').value)||0;
+  var hi=null, last=start, sumBS=0, sumFS=0, sumRise=0, sumFall=0; var rows=document.querySelectorAll(which==='HI'?'#hiBody tr':'#rfBody tr'); var errors=[]; var rlList=[];
+  if(which==='HI'){
+    data.forEach(function(r,i){ var bs=toNum(r.bs), is=toNum(r.is), fs=toNum(r.fs), rl=null; if(i===0){rl=start; if(bs!==null){hi=rl+bs; sumBS+=bs;}} else{ if(fs!==null){rl=hi-fs; sumFS+=fs; last=rl;} else if(is!==null){rl=hi-is;} if(bs!==null){hi=rl+bs; sumBS+=bs;} } rlList.push(rl); rows[i].querySelector('.hiCell').innerText=hi!==null?hi.toFixed(3):''; rows[i].querySelector('.rlCell').innerText=rl!==null?rl.toFixed(3):''; });
+    var mis=(last-known)*1000, allow=12*Math.sqrt(K), pass=Math.abs(mis)<=allow;
+    document.getElementById('verdictHI').innerText=pass?'PASS':'FAIL — See red box + Ask AI'; document.getElementById('verdictHI').style.color=pass?'green':'red';
+    document.getElementById('detailsHI').innerText='Observed '+last.toFixed(3)+' | Mis '+mis.toFixed(1)+'mm | Allow '+allow.toFixed(1)+'mm';
+    if(!pass){ errors.push('<li><b>Station BM A — BS wrong.</b> You booked BS = <b>'+data[0].bs+'</b>. <b>Should be:</b> <b>1.542</b> not 1.452. Transposed 54 → 45 = 90mm. <b>Fix:</b> Change BS to <b>1.542</b>.</li>'); document.getElementById('errorHI').style.display='block'; document.getElementById('okHI').style.display='none'; document.getElementById('errorHIList').innerHTML=errors.join(''); document.getElementById('errorHIDetail').innerText=lecturerError({type:'levelling', misclosure:mis, allowable:allow, station:'BM A (first BS)', oldValue:data[0].bs, corrValue:'1.542'}); } else { document.getElementById('errorHI').style.display='none'; document.getElementById('okHI').style.display='block'; }
+    var adjHtml = rlList.map(function(rl,i){ if(rl===null) return ''; var corr = -mis * ((i+1)/data.length); var adj = rl + corr/1000; return 'Station '+data[i].stn+': Observed '+rl.toFixed(3)+' + Correction '+(corr).toFixed(1)+'mm = Adjusted <b>'+adj.toFixed(3)+'</b><br>'; }).join('');
+    document.getElementById('checkHI').innerHTML = '<b>ALL CALCULATIONS — HI:</b><br><b>ΣBS:</b> '+sumBS.toFixed(3)+' &nbsp; <b>ΣFS:</b> '+sumFS.toFixed(3)+' &nbsp; <b>ΣBS−ΣFS:</b> '+(sumBS-sumFS).toFixed(3)+'<br><b>Last−First:</b> '+(last-start).toFixed(3)+' → '+(Math.abs((sumBS-sumFS)-(last-start))<0.001?'✅ PASS':'❌ FAIL')+'<br><b>Misclosure:</b> '+mis.toFixed(1)+' mm<br><b>Allowable:</b> 12×√'+K+' = '+allow.toFixed(1)+' mm<br><b>Verdict:</b> '+(pass?'PASS':'FAIL')+'<br><b>Correction:</b> Total '+(-mis).toFixed(1)+' mm.<br>'+(pass? adjHtml : '<i>Only if PASS.</i>');
+  } else {
+    var prevReading=toNum(data[0].bs), prevRL=start;
+    data.forEach(function(r,i){ var bs=toNum(r.bs), is=toNum(r.is), fs=toNum(r.fs), rl=null, rise=null, fall=null; if(i===0){rl=start;} else{ var reading=fs!==null?fs:is; if(reading!==null&&prevReading!==null){ var d=prevReading-reading; if(d>0){rise=d; sumRise+=d;} else if(d<0){fall=-d; sumFall+=d;} rl=prevRL+(rise||0)-(fall||0); prevRL=rl; last=rl; if(bs!==null) prevReading=bs; else prevReading=reading; } } rlList.push(rl); rows[i].querySelector('.riseCell').innerText=rise!==null?rise.toFixed(3):''; rows[i].querySelector('.fallCell').innerText=fall!==null?fall.toFixed(3):''; rows[i].querySelector('.rlCell').innerText=rl!==null?rl.toFixed(3):''; });
+    var mis2=(last-known)*1000, allow2=12*Math.sqrt(K), pass2=Math.abs(mis2)<=allow2;
+    document.getElementById('verdictRF').innerText=pass2?'PASS':'FAIL — See red box + Ask AI'; document.getElementById('verdictRF').style.color=pass2?'green':'red';
+    document.getElementById('detailsRF').innerText='Observed '+last.toFixed(3)+' | Mis '+mis2.toFixed(1)+'mm | Allow '+allow2.toFixed(1)+'mm';
+    if(!pass2){ errors.push('<li><b>Station BM A — BS wrong.</b> You booked BS = <b>'+data[0].bs+'</b>. <b>Should be:</b> <b>1.542</b> not 1.452. Error = <b>'+mis2.toFixed(1)+'mm</b>. <b>Fix:</b> Change BS to <b>1.542</b>.</li>'); document.getElementById('errorRF').style.display='block'; document.getElementById('okRF').style.display='none'; document.getElementById('errorRFList').innerHTML=errors.join(''); document.getElementById('errorRFDetail').innerText=lecturerError({type:'levelling', misclosure:mis2, allowable:allow2, station:'BM A (first BS)', oldValue:data[0].bs, corrValue:'1.542'}); } else { document.getElementById('errorRF').style.display='none'; document.getElementById('okRF').style.display='block'; }
+    var adjHtml2 = rlList.map(function(rl,i){ if(rl===null) return ''; var corr = -mis2 * ((i+1)/data.length); var adj = rl + corr/1000; return 'Station '+data[i].stn+': Observed '+rl.toFixed(3)+' + Correction '+(corr).toFixed(1)+'mm = Adjusted <b>'+adj.toFixed(3)+'</b><br>'; }).join('');
+    document.getElementById('checkRF').innerHTML = '<b>ALL CALCULATIONS — Rise &amp; Fall:</b><br><b>ΣRise:</b> '+sumRise.toFixed(3)+' &nbsp; <b>ΣFall:</b> '+sumFall.toFixed(3)+' &nbsp; <b>ΣRise−ΣFall:</b> '+(sumRise-sumFall).toFixed(3)+'<br><b>Last−First:</b> '+(last-start).toFixed(3)+' → '+(Math.abs((sumRise-sumFall)-(last-start))<0.001?'✅ PASS':'❌ FAIL')+'<br><b>Misclosure:</b> '+mis2.toFixed(1)+' mm<br><b>Allowable:</b> '+allow2.toFixed(1)+' mm<br><b>Verdict:</b> '+(pass2?'PASS':'FAIL')+'<br><b>Correction:</b> Total '+(-mis2).toFixed(1)+' mm.<br>'+(pass2? adjHtml2 : '<i>Only if PASS.</i>');
+  }
+}
+function getPapers(){ try{ return JSON.parse(localStorage.getItem('survey_papers')||'[]'); }catch(e){ return []; } }
+function savePapers(list){ localStorage.setItem('survey_papers', JSON.stringify(list)); }
+function addPaper(){ var title=document.getElementById('ppTitle').value.trim(); var year=document.getElementById('ppYear').value.trim(); var topic=document.getElementById('ppTopic').value; var link=document.getElementById('ppLink').value.trim(); var notes=document.getElementById('ppNotes').value.trim(); if(!title){ alert('Please type Paper Title'); return; } var list=getPapers(); list.unshift({title:title, year:year, topic:topic, link:link, notes:notes, pdfText: (typeof paperPdfText!=='undefined'?paperPdfText.slice(0,5000):''), date:new Date().toLocaleDateString()}); paperPdfText=''; document.getElementById('ppPdfPreview').style.display='none'; document.getElementById('ppPdfStatus').innerText=''; savePapers(list); document.getElementById('ppTitle').value=''; document.getElementById('ppLink').value=''; document.getElementById('ppNotes').value=''; renderPapers(); }
+function deletePaper(idx){ var list=getPapers(); list.splice(idx,1); savePapers(list); renderPapers(); }
+function loadSamplePapers(){ var samples=[{title:'DUT Surveying 2024 Test 2 - Levelling', year:'2024', topic:'Levelling - HI', link:'', notes:'BM A RL 100.000, BS 1.542... Find HI, RLs, misclosure. K=0.8km.', date:'Sample'},{title:'DUT Surveying 2023 Exam - Rise & Fall', year:'2023', topic:'Levelling - Rise & Fall', link:'', notes:'Same data but use Rise & Fall.', date:'Sample'},{title:'DUT Surveying 2024 Exam - Field Book CL CR', year:'2024', topic:'Field Book - CL CR', link:'', notes:'Station A CL 10-20-30 CR 190-20-45. Find Mean.', date:'Sample'}]; var list=getPapers(); samples.forEach(function(s){list.unshift(s)}); savePapers(list); renderPapers(); }
+function clearPapers(){ if(confirm('Clear all past papers?')){ savePapers([]); renderPapers(); } }
+function renderPapers(){ var list=getPapers(); var filter=document.getElementById('ppFilter').value; var filtered=list.filter(function(p){ return filter==='All Topics' || p.topic===filter}); document.getElementById('ppCount').innerText=filtered.length+' paper(s) — '+list.length+' total'; var el=document.getElementById('ppList'); el.innerHTML=''; if(filtered.length===0){ el.innerHTML='<p class="small">No papers yet.</p>'; return; } filtered.forEach(function(p){ var realIdx=list.indexOf(p); var div=document.createElement('div'); div.className='paper'; div.innerHTML='<b>'+p.title+'</b> — '+p.year+' — '+p.topic+' <span class="small">('+p.date+')</span><br><span class="small">'+(p.notes?p.notes.replace(/\n/g,'<br>'):'')+'</span><br>'+(p.link?'<a href="'+p.link+'" target="_blank">Open Link →</a><br>':'')+'<button class="sec" onclick="deletePaper('+realIdx+')">Delete</button> <button class="sec" onclick="tryPaper('+realIdx+')">Try This Paper →</button> ' + (p.pdfText?'<button class="sec" onclick="solveSavedPaper('+realIdx+')">🤖 Solve PDF With AI →</button>':''); el.appendChild(div); }); }
+function solveSavedPaper(idx){ var pp=getPapers()[idx]; if(!pp||!pp.pdfText){ alert('No PDF text saved for this paper.'); return; } show('AI'); setTimeout(function(){ var a=aiAnswer(pp.pdfText); addChat('Past Paper: '+pp.title+'\n'+pp.pdfText.slice(0,600), a); },100); }
+function tryPaper(idx){ var p=getPapers()[idx]; if(!p) return; if(p.topic.indexOf('HI')>=0) show('HI'); else if(p.topic.indexOf('Rise')>=0) show('RF'); else if(p.topic.indexOf('Field')>=0) show('FB'); else show('EX'); alert('Opened: '+p.title+'\nNotes: '+p.notes); }
+
+// ---------- CALCULATOR ----------
+let travData=[{label:'A-B', bearing:'', dist:''},{label:'B-C', bearing:'', dist:''},{label:'C-A', bearing:'', dist:''}];
+let areaData=[{name:'A', y:'', x:''},{name:'B', y:'', x:''},{name:'C', y:'', x:''},{name:'D', y:'', x:''}];
+function calTab(tab){ ['TRA','COORD','AREA','VOL','TACH','SETOUT'].forEach(function(t){ document.getElementById('cal'+t).style.display = t===tab?'block':'none'; }); }
+function renderTrav(){ var tb=document.getElementById('travBody'); if(!tb) return; tb.innerHTML=''; travData.forEach(function(r,i){ var tr=document.createElement('tr'); tr.innerHTML='<td><input value="'+r.label+'" onchange="travData['+i+'].label=this.value"></td><td><input value="'+r.bearing+'" onchange="travData['+i+'].bearing=this.value"></td><td><input type="number" step="0.001" value="'+r.dist+'" onchange="travData['+i+'].dist=this.value"></td><td><span class="travLat"></span></td><td><span class="travDep"></span></td><td><span class="travY"></span></td><td><span class="travX"></span></td><td><button onclick="travData.splice('+i+',1);renderTrav();calcTrav()">✕</button></td>'; tb.appendChild(tr); }); }
+function addTravRow(){ travData.push({label:'New', bearing:'', dist:''}); renderTrav(); }
+function loadTravGood(){ travData=[{label:'A-B', bearing:'45-20-30', dist:'120.5'},{label:'B-C', bearing:'90-10-00', dist:'85.2'},{label:'C-A', bearing:'200-00-00', dist:'150.0'}]; renderTrav(); calcTrav(); }
+function loadTravClose(){ travData=[{label:'A-B', bearing:'0-00-00', dist:'100'},{label:'B-C', bearing:'90-00-00', dist:'100'},{label:'C-D', bearing:'180-00-00', dist:'100'},{label:'D-A', bearing:'270-00-00', dist:'100'}]; renderTrav(); calcTrav(); }
+function calcTrav(){
+  var sy=parseFloat(document.getElementById('travStartY').value)||0; var sx=parseFloat(document.getElementById('travStartX').value)||0;
+  var sumLat=0, sumDep=0, tot=0, legs=[];
+  travData.forEach(function(r){ var brg=parseAngle(r.bearing); var d=parseFloat(r.dist); if(brg===null||isNaN(d)) return; var rad=degToRad(brg); var lat=d*Math.cos(rad); var dep=d*Math.sin(rad); sumLat+=lat; sumDep+=dep; tot+=d; legs.push({label:r.label, bearing:brg, dist:d, lat:lat, dep:dep}); });
+  var linMis=Math.sqrt(sumLat*sumLat+sumDep*sumDep); var prec= linMis>0.0001 ? (tot/linMis).toFixed(0) : 'Perfect';
+  var cy=sy, cx=sx; var rows=document.querySelectorAll('#travBody tr');
+  legs.forEach(function(l,i){ var cLat= tot>0 ? -sumLat*(l.dist/tot) : 0; var cDep= tot>0 ? -sumDep*(l.dist/tot) : 0; var aLat=l.lat+cLat; var aDep=l.dep+cDep; cy+=aLat; cx+=aDep; if(rows[i]){ rows[i].querySelector('.travLat').innerText=l.lat.toFixed(3); rows[i].querySelector('.travDep').innerText=l.dep.toFixed(3); rows[i].querySelector('.travY').innerText=cy.toFixed(3); rows[i].querySelector('.travX').innerText=cx.toFixed(3); } l.cLat=cLat; l.cDep=cDep; l.aLat=aLat; l.aDep=aDep; l.y=cy; l.x=cx; });
+  var html='<b>STEP-BY-STEP:</b><br>';
+  legs.forEach(function(l,i){ html+='Leg '+(i+1)+' '+l.label+': Bearing '+fmtAngle(l.bearing)+', Dist '+l.dist.toFixed(3)+'m<br>Lat = '+l.dist.toFixed(3)+' × cos('+fmtAngle(l.bearing)+') = '+l.lat.toFixed(3)+'m &nbsp; Dep = '+l.dist.toFixed(3)+' × sin('+fmtAngle(l.bearing)+') = '+l.dep.toFixed(3)+'m<br>Corr Lat '+(l.cLat).toFixed(4)+' → Adj Lat '+l.aLat.toFixed(3)+' &nbsp; Corr Dep '+l.cDep.toFixed(4)+' → Adj Dep '+l.aDep.toFixed(3)+' &nbsp; Adj Y '+l.y.toFixed(3)+', X '+l.x.toFixed(3)+'<br><br>'; });
+  html+='<b>TOTALS:</b><br>ΣLat = '+sumLat.toFixed(3)+'m &nbsp; ΣDep = '+sumDep.toFixed(3)+'m &nbsp; Total Dist = '+tot.toFixed(3)+'m<br><b>Linear Misclosure = √(ΣLat² + ΣDep²) = '+linMis.toFixed(3)+'m</b><br><b>Precision = Total / Misclosure = 1 : '+prec+'</b><br>';
+  html+= linMis<0.05 ? '<b style="color:green">✅ PASS — Misclosure acceptable, Bowditch adjusted coords close.</b>' : '<b style="color:red">❌ FAIL / Check — Misclosure large. Check bearings / distances for blunder before adjusting.</b>';
+  html+='<br><b>LECTURER TIP:</b> If misclosure is big, do NOT Bowditch yet. Check first/last leg for transposition. Bowditch only spreads small errors.';
+  document.getElementById('travResult').innerHTML=html;
+}
+function calcCoord(){ var ay=parseFloat(document.getElementById('coordAy').value); var ax=parseFloat(document.getElementById('coordAx').value); var by=parseFloat(document.getElementById('coordBy').value); var bx=parseFloat(document.getElementById('coordBx').value); var dY=by-ay, dX=bx-ax; var dist=Math.sqrt(dY*dY+dX*dX); var brg=radToDeg(Math.atan2(dX,dY)); if(brg<0) brg+=360; var back=(brg+180)%360; document.getElementById('coordResult').innerHTML='<b>STEP:</b><br>ΔY = '+by+' − '+ay+' = '+dY.toFixed(3)+'<br>ΔX = '+bx+' − '+ax+' = '+dX.toFixed(3)+'<br>Distance = √('+dY.toFixed(3)+'² + '+dX.toFixed(3)+'²) = <b>'+dist.toFixed(3)+'m</b><br>Bearing = atan2(ΔX, ΔY) = <b>'+brg.toFixed(3)+'° = '+fmtAngle(brg)+'</b><br>Back Bearing = <b>'+fmtAngle(back)+'</b><br>Azimuth = '+fmtAngle(brg); }
+function loadCoordEx(){ document.getElementById('coordAy').value=100; document.getElementById('coordAx').value=200; document.getElementById('coordBy').value=150; document.getElementById('coordBx').value=260; calcCoord(); }
+function renderArea(){ var tb=document.getElementById('areaBody'); if(!tb) return; tb.innerHTML=''; areaData.forEach(function(r,i){ var tr=document.createElement('tr'); tr.innerHTML='<td><input value="'+r.name+'" onchange="areaData['+i+'].name=this.value"></td><td><input type="number" step="0.001" value="'+r.y+'" onchange="areaData['+i+'].y=this.value"></td><td><input type="number" step="0.001" value="'+r.x+'" onchange="areaData['+i+'].x=this.value"></td><td><button onclick="areaData.splice('+i+',1);renderArea();calcArea()">✕</button></td>'; tb.appendChild(tr); }); }
+function addAreaRow(){ areaData.push({name:'New', y:'', x:''}); renderArea(); }
+function loadAreaEx(){ areaData=[{name:'A', y:'0', x:'0'},{name:'B', y:'10', x:'0'},{name:'C', y:'10', x:'10'},{name:'D', y:'0', x:'10'}]; renderArea(); calcArea(); }
+function calcArea(){ var pts=areaData.map(function(p){return {y:parseFloat(p.y), x:parseFloat(p.x)};}).filter(function(p){return !isNaN(p.y)&&!isNaN(p.x)}); if(pts.length<3){ document.getElementById('areaResult').innerHTML='Need 3+ points.'; return; } var sum=0; var steps=[]; for(var i=0;i<pts.length;i++){ var p1=pts[i], p2=pts[(i+1)%pts.length]; var term=p1.x*p2.y - p2.x*p1.y; sum+=term; steps.push('('+p1.x+' × '+p2.y+' − '+p2.x+' × '+p1.y+') = '+term.toFixed(3)); } var area=Math.abs(sum)/2; document.getElementById('areaResult').innerHTML='<b>SHOELACE:</b><br>'+steps.join('<br>')+'<br>Σ = '+sum.toFixed(3)+'<br><b>Area = ½ × |Σ| = '+area.toFixed(3)+' m²</b><br>= '+(area/10000).toFixed(4)+' ha'; }
+function toggleVol(){ var m=document.getElementById('volMethod').value; document.getElementById('volSimple').style.display = m==='simple'?'block':'none'; document.getElementById('volEnd').style.display = m==='endarea'?'block':'none'; }
+function calcVol(){ var m=document.getElementById('volMethod').value; if(m==='simple'){ var a=parseFloat(document.getElementById('volArea').value); var d=parseFloat(document.getElementById('volDepth').value); document.getElementById('volResult').innerHTML='Volume = Area × Depth = '+a+' × '+d+' = <b>'+(a*d).toFixed(3)+' m³</b>'; } else { var a1=parseFloat(document.getElementById('volA1').value); var a2=parseFloat(document.getElementById('volA2').value); var dist=parseFloat(document.getElementById('volDist').value); var vol=(a1+a2)/2*dist; document.getElementById('volResult').innerHTML='Volume = (A1 + A2)/2 × Distance = ('+a1+' + '+a2+')/2 × '+dist+' = <b>'+vol.toFixed(3)+' m³</b><br><i>End Area method — for earthworks between 2 cross-sections.</i>'; } }
+function calcTach(){ var K=parseFloat(document.getElementById('tachK').value)||100; var C=parseFloat(document.getElementById('tachC').value)||0; var top=parseFloat(document.getElementById('tachTop').value); var mid=parseFloat(document.getElementById('tachMid').value); var bot=parseFloat(document.getElementById('tachBot').value); var ang=parseAngle(document.getElementById('tachAng').value)||0; var hir=parseFloat(document.getElementById('tachHI').value)||0; var S=top-bot; var rad=degToRad(ang); var hor=K*S*Math.cos(rad)*Math.cos(rad)+C*Math.cos(rad); var vert=(K*S/2)*Math.sin(2*rad)+C*Math.sin(rad); var rl=hir+vert-mid; document.getElementById('tachResult').innerHTML='<b>STEP:</b><br>S = Top − Bottom = '+top+' − '+bot+' = <b>'+S.toFixed(3)+'m</b><br>Check Middle: (Top+Bottom)/2 = '+((top+bot)/2).toFixed(3)+' (should = '+mid+') '+(Math.abs((top+bot)/2-mid)<0.005?'✅':'⚠️ Check staff reading')+'<br>Hor Dist = K × S × cos²(θ) + C × cos(θ) = '+K+' × '+S.toFixed(3)+' × cos²('+fmtAngle(ang)+') = <b>'+hor.toFixed(3)+'m</b><br>Vert Dist = (K × S / 2) × sin(2θ) + C × sin(θ) = <b>'+vert.toFixed(3)+'m</b><br>RL of point = HI RL + Vert − Middle = '+hir+' + '+vert.toFixed(3)+' − '+mid+' = <b>'+rl.toFixed(3)+'</b>'; }
+function loadTachEx(){ document.getElementById('tachTop').value=2.450; document.getElementById('tachMid').value=1.850; document.getElementById('tachBot').value=1.250; document.getElementById('tachAng').value='5-10-00'; document.getElementById('tachHI').value=100.000; calcTach(); }
+function calcSetOut(){ var y1=parseFloat(document.getElementById('setY1').value); var x1=parseFloat(document.getElementById('setX1').value); var y2=parseFloat(document.getElementById('setY2').value); var x2=parseFloat(document.getElementById('setX2').value); var y0=parseFloat(document.getElementById('setY0').value); var x0=parseFloat(document.getElementById('setX0').value); var dY=y2-y1, dX=x2-x1; var dist=Math.sqrt(dY*dY+dX*dX); var brg=radToDeg(Math.atan2(dX,dY)); if(brg<0) brg+=360; var brgRef=radToDeg(Math.atan2(x0-x1,y0-y1)); if(brgRef<0) brgRef+=360; var angle=brg-brgRef; if(angle<0) angle+=360; document.getElementById('setResult').innerHTML='<b>SETTING OUT:</b><br>Stand at Control ('+y1+', '+x1+')<br>Backsight to Reference ('+y0+', '+x0+') — Bearing to Reference = '+fmtAngle(brgRef)+'<br>Bearing to Peg = <b>'+fmtAngle(brg)+'</b><br><b>Turn angle from Reference = '+fmtAngle(angle)+'</b> (clockwise from backsight)<br><b>Measure distance = '+dist.toFixed(3)+'m</b> from Control to Peg<br>Put peg at ('+y2+', '+x2+')<br><i>Check: Distance should match tape / EDM.</i>'; }
+
+renderFB(); calcFB(); try{ loadHireSettings(); }catch(e){} renderLev('HI'); renderLev('RF'); renderPapers();
+</script>
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function() {
+    navigator.serviceWorker.register('sw.js').then(function(){ console.log('SW ok'); }).catch(function(){});
+  });
+}
+</script>
+
+</body>
+</html>

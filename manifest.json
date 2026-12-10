@@ -1,0 +1,17 @@
+{
+  "name": "V nhlakanipho/survey-assistant",
+  "short_name": "V Survey Assistant",
+  "description": "Survey calculations, field book checking, tutor assistance, and photo/PDF scanning.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f2f2f2",
+  "theme_color": "#0f2a44",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
