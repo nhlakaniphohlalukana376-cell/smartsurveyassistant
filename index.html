@@ -110,7 +110,12 @@ button.sec{background:#e2e8f0;padding:10px 12px;border:none;border-radius:8px;cu
 <div class="card"><b>Type or paste here:</b><br>
 <textarea id="aiInput" class="big" placeholder="Type: What is a benchmark?&#10;Or paste: Starting RL 100.000, BS=1.250, FS=2.150, BS=1.100, FS=0.800&#10;Or paste: BM1 1.250 / TP1 2.150 / TP2 1.200 / TP3 2.450"></textarea><br>
 <button class="action" onclick="askAI()">🤖 Ask AI / Check / Solve →</button>
-<button class="sec" onclick="clearChat()">Clear Chat</button></div>
+<button class="sec" onclick="clearChat()">Clear Chat</button><br>
+<span class="small"><b>Try knowledge:</b></span>
+<button class="sec" onclick="quickAI('What is a datum and reduced level?')">Datum / RL</button>
+<button class="sec" onclick="quickAI('Explain BS, IS and FS')">BS / IS / FS</button>
+<button class="sec" onclick="quickAI('What is a change point?')">Change Point</button>
+<button class="sec" onclick="quickAI('Explain levelling misclosure')">Misclosure</button></div>
 <div class="card"><div id="chat" class="chatBox"><div class="msg ai"><b>🤖 AI:</b> Hi! I can help with surveying calculations and act as your tutor.
 
 Ask me anything — levelling, Rise & Fall, Height of Collimation, Field Book, Traverse, Coordinates, or paste your assignment.
@@ -364,6 +369,33 @@ function aiAnswer(raw){
     // Concepts
     if(low.indexOf('benchmark')>=0 && low.indexOf('what')>=0){
       return "📚 LECTURER — What is a Benchmark?\n\nA benchmark is a fixed reference point with a known elevation used in levelling.\n\n• Permanent mark — brass plate, concrete beacon, cut in wall.\n• Its RL is known from previous precise levelling.\n• You start from a benchmark and close back to it to check work.\n• Example: BM A RL 100.000. All HI and RLs come from that BM.\n\nPrinciple: Without a benchmark, RLs are just heights above assumed datum." + healthCheck({arith:'N/A — Concept', complete:'PASS', mis:'N/A', errors:'None', conf:'High'});
+    }
+    if(/datum|reference level|assumed datum/.test(low)){
+      return "📚 LECTURER — Datum and Reduced Level\n\nA datum is the reference surface or level from which elevations are measured. It is commonly Mean Sea Level in surveying, or an assumed level such as 100.000 m for an exercise.\n\nReduced Level (RL) = the height of a point above or below the chosen datum.\n\nExample:\n• Datum = 100.000 m\n• Benchmark RL = 100.000 m\n• Point A has RL = 99.640 m\n• Point A is 0.360 m below the benchmark\n\nAn assumed datum makes relative levels correct even when absolute sea-level elevation is not available." + healthCheck({arith:'N/A — Concept', complete:'PASS', mis:'N/A', errors:'None', conf:'High'});
+    }
+    if(/(?:explain|describe|difference).*bs.*(?:is|fs)|\bbs\b.*\bis\b.*\bfs\b/.test(low)){
+      return "📚 LECTURER — BS, IS and FS\n\nBACK SIGHT (BS)\n• First sight taken to a known RL at each instrument setup.\n• Used with the known RL to calculate HI.\n• Formula: HI = RL + BS\n\nINTERMEDIATE SIGHT (IS)\n• Sight taken to a point between BS and FS.\n• Used to calculate intermediate point RL.\n• Formula: RL = HI − IS\n\nFORE SIGHT (FS)\n• Last sight at an instrument setup.\n• Usually taken to a change point before moving the instrument.\n• Formula: RL = HI − FS\n\nExample: Known RL 100.000, BS 1.250 → HI 101.250.\nIS 1.800 → RL 99.450.\nFS 2.100 → change-point RL 99.150.\n\nThe same change point is then used as the BS for the next setup." + healthCheck({arith:'PASS — Example', complete:'PASS', mis:'N/A', errors:'None', conf:'High'});
+    }
+    if(/backsight|b\.s|bs reading|what is bs/.test(low)){
+      return "📚 LECTURER — Back Sight (BS)\n\nA Back Sight is the first staff reading taken from a newly set-up instrument to a point whose RL is already known.\n\nFORMULA:\nInstrument/Collimation Height (HI) = Known RL + BS\n\nRules:\n• The first reading on a benchmark or known RL is normally a BS.\n• The instrument must be in level adjustment.\n• A reading to a change point can be both a BS and a later FS during a two-page levelling run.\n• Do not confuse BS with the highest reading. BS is a position in the booking form, not a type of sight.\n\nExample: Known RL 100.000 m, BS 1.250 m → HI 101.250 m." + healthCheck({arith:'PASS — Example', complete:'PASS', mis:'N/A', errors:'None', conf:'High'});
+    }
+    if(/intermediate sight|i\.s|is reading|what is is/.test(low)){
+      return "📚 LECTURER — Intermediate Sight (IS)\n\nAn Intermediate Sight is a staff reading taken to a point between BS and FS from the same instrument position.\n\nFORMULA:\nRL = HI − IS\n\nRules:\n• IS readings provide levels for intermediate points.\n• An IS is never carried forward as the next BS.\n• The instrument position does not change for BS, IS and FS at that setup.\n\nExample: HI 101.250 m, IS 2.100 m → RL 99.150 m." + healthCheck({arith:'PASS — Example', complete:'PASS', mis:'N/A', errors:'None', conf:'High'});
+    }
+    if(/fore sight|fore-sight|f\.s|fs reading|what is fs/.test(low)){
+      return "📚 LECTURER — Fore Sight (FS)\n\nA Fore Sight is the last staff reading at a setup before the instrument is moved.\n\nFORMULA:\nRL = HI − FS\n\nA change point usually receives an FS before the instrument moves, then receives a BS from the new instrument position.\n\nExample: HI 101.250 m, FS 1.450 m → RL 99.800 m." + healthCheck({arith:'PASS — Example', complete:'PASS', mis:'N/A', errors:'None', conf:'High'});
+    }
+    if(/change point|turning point|c\.p|t\.p/.test(low)){
+      return "📚 LECTURER — Change Point / Turning Point\n\nA change point is a stable, identifiable point used when the instrument must move but levelling continues in the same run.\n\nProcedure:\n1. Take an FS to the change point.\n2. Calculate the change-point RL.\n3. Move the instrument to the next position.\n4. Take a BS to the same change point.\n5. Set the new HI and continue.\n\nUse a stable surface such as a peg, steel plate or marked point. Do not move or disturb the staff position between FS and BS." + healthCheck({arith:'N/A — Concept', complete:'PASS', mis:'N/A', errors:'None', conf:'High'});
+    }
+    if(/collimation|line of collimation|line of sight|instrument height/.test(low)){
+      return "📚 LECTURER — Height of Collimation\n\nThe Height of Collimation (HI) is the elevation of the instrument's line of sight above the datum.\n\nFORMULAS:\nHI = Known RL + BS\nNext Setup HI = Change-Point RL + New BS\nRL = HI − IS or HI − FS\n\nThe HI is an instrument setup height. It changes whenever the instrument changes position.\n\nExample:\nKnown BM RL = 100.000 m\nBS = 1.250 m\nHI = 101.250 m\nFS = 2.150 m\nNext RL = 99.100 m" + healthCheck({arith:'PASS — Example', complete:'PASS', mis:'N/A', errors:'None', conf:'High'});
+    }
+    if(/misclosure|misclose|allowable/.test(low)){
+      return "📚 LECTURER — Levelling Misclosure\n\nMisclosure is the difference between the observed closing RL and the known closing RL.\n\nFORMULA:\nMisclosure = Observed Closing RL − Known Closing RL\nAllowable misclosure (work exercise rule used here) = 12 × √K mm\nwhere K is distance in kilometres.\n\nStep 1: Check arithmetic: ΣBS − ΣFS = Last RL − First RL\nStep 2: Check misclosure against the allowable limit.\nStep 3: If arithmetic passes but misclosure fails, suspect booking or field observation.\nStep 4: Re-observe or correct a transposition/blunder; only distribute a small acceptable error by adjustment.\n\nExample: K = 0.8 km, allowable = 12 × √0.8 = 10.7 mm." + healthCheck({arith:'N/A — Concept', complete:'PASS', mis:'See closing data', errors:'None unless data supplied', conf:'High'});
+    }
+    if(/differential levelling|levelling purpose|what is levelling|types of levelling/.test(low)){
+      return "📚 LECTURER — Levelling\n\nLevelling determines differences in height and the reduced levels of points.\n\nMain methods:\n• Height of Collimation/Instrument method\n• Rise and Fall method\n• Differential levelling between points\n• Reciprocal levelling across obstacles\n• Trigonometric levelling using vertical angles\n\nBasic booking terms:\n• BS — Back Sight\n• IS — Intermediate Sight\n• FS — Fore Sight\n• HI — Height of Collimation\n• RL — Reduced Level\n\nFundamental checks:\n• HI method: ΣBS − ΣFS = Last RL − First RL\n• Rise/Fall: ΣRise − ΣFall = Last RL − First RL\n• Close the level run to the known closing BM and check misclosure." + healthCheck({arith:'N/A — Concept', complete:'PASS', mis:'N/A', errors:'None', conf:'High'});
     }
     if(low.indexOf('bowditch')>=0 && low.indexOf('explain')>=0){
       return "📚 LECTURER — Bowditch (Compass Rule)\n\nFORMULAS:\nLatitude = Dist × cos(Bearing)\nDeparture = Dist × sin(Bearing)\nLinear Misclosure = √(ΣLat² + ΣDep²)\nPrecision = Total Dist / Misclosure\nCorr Lat = −(ΣLat) × (Leg Dist / Total Dist)\nCorr Dep = −(ΣDep) × (Leg Dist / Total Dist)\n\nUse when misclosure is acceptable. Assumes errors proportional to distance. Transit Rule is alternative when angular errors dominate." + healthCheck({arith:'N/A — Concept', complete:'PASS', mis:'N/A', errors:'None', conf:'High'});
