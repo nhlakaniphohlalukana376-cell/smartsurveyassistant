@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0f2a44">
 <meta name="description" content="V nhlakanipho/survey-assistant - Levelling, Field Book, Traverse, Calculator for surveyors in South Africa. Works offline.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Survey Assistant">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>V nhlakanipho/survey-assistant - AI + Scan Photo / PDF</title>
@@ -687,10 +691,43 @@ function renderProjects(){
 
 
 let deferredPrompt=null;
-window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); deferredPrompt=e; });
+window.addEventListener('beforeinstallprompt', function(e){
+  e.preventDefault();
+  deferredPrompt=e;
+  var button=document.getElementById('installBtn');
+  if(button){ button.innerText='📲 INSTALL APP'; button.disabled=false; }
+});
+window.addEventListener('appinstalled', function(){
+  deferredPrompt=null;
+  var button=document.getElementById('installBtn');
+  var hint=document.getElementById('installHint');
+  if(button){ button.innerText='✅ APP INSTALLED'; button.disabled=true; }
+  if(hint){ hint.style.display='block'; hint.innerText='Survey Assistant is installed. Open it from your home screen or app launcher.'; }
+});
 function installApp(){
-  if(deferredPrompt){ deferredPrompt.prompt(); deferredPrompt.userChoice.then(function(){ deferredPrompt=null; }); }
-  else { var h=document.getElementById('installHint'); if(h) h.style.display='block'; /* no popup - hint shown inline */ }
+  var button=document.getElementById('installBtn');
+  var hint=document.getElementById('installHint');
+  if(deferredPrompt){
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(function(choice){
+      if(choice.outcome==='accepted'){
+        if(button){ button.innerText='✅ APP INSTALLED'; button.disabled=true; }
+      }
+      deferredPrompt=null;
+    });
+    return;
+  }
+  if(hint){
+    hint.style.display='block';
+    var iOS=/iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+    if(iOS){
+      hint.innerText='On iPhone or iPad: tap Share, then choose "Add to Home Screen".';
+    } else if(navigator.userAgent.indexOf('Safari')!==-1 && navigator.userAgent.indexOf('Chrome')===-1){
+      hint.innerText='In Safari: open the Share menu and choose "Add to Dock" or "Add to Home Screen".';
+    } else {
+      hint.innerText='Open your browser menu and choose "Install app" or "Add to Home screen".';
+    }
+  }
 }
 
 
