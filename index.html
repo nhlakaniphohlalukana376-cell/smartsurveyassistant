@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <meta name="theme-color" content="#102f4b">
 <meta name="application-name" content="Smart Survey Assistant">
 <meta name="description" content="SMART SURVEY ASSISTANT - Levelling, Field Book, Traverse, Calculator for surveyors in South Africa. Works offline.">
@@ -48,6 +51,13 @@ button.sec{background:#e2e8f0;padding:10px 12px;border:none;border-radius:8px;cu
 .msg{padding:10px;border-radius:10px;margin:8px 0;line-height:1.65;white-space:pre-wrap}
 .msg.user{background:#0f2a44;color:white;margin-left:auto;text-align:right;max-width:90%}
 .msg.ai{background:white;border:1px solid #ddd}
+.aiHero{position:relative;overflow:hidden;background:linear-gradient(135deg,#172b54,#315a9a 58%,#6d55bd)!important;border:0!important;color:white;padding:22px!important}
+.aiHero:after{content:"";position:absolute;width:230px;height:230px;border-radius:50%;right:-90px;top:-125px;background:rgba(255,255,255,.08)}
+.aiHero h2,.aiHero p{position:relative;z-index:1}.aiHero h2{font-size:24px}.aiHero p{color:#dce8ff}.aiHero .sec{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:white}.aiHero .action{background:#f6c945;color:#102f4b}
+.aiWorkspace{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:14px}.aiComposer,.aiChatCard{height:100%}.aiComposer .big{min-height:150px;border:1px solid #d7e1ec;border-radius:12px;padding:14px;resize:vertical}.aiComposer .big:focus{outline:3px solid rgba(49,90,154,.12);border-color:#315a9a}
+.aiScanCard{background:linear-gradient(145deg,#f8f7ff,#eef4ff)!important;border:1px dashed #7c70c9!important}.aiScanActions{display:flex;align-items:center;gap:10px}.aiScanActions .action{width:52px;height:52px;padding:0!important;border-radius:50%!important;font-size:24px!important}
+.aiQuickGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:10px}.aiQuickGrid button{text-align:left;border-radius:9px!important;margin:0!important;line-height:1.25}
+.aiChatCard{background:#fbfdff!important}.chatBox{border:0!important;background:transparent!important;min-height:300px!important;max-height:520px;padding:4px!important}.msg{border-radius:14px!important;padding:13px 15px!important}.msg.ai{border:1px solid #dde7f1!important;box-shadow:0 4px 14px rgba(25,58,91,.05)}.msg.user{background:linear-gradient(135deg,#315a9a,#263f76)!important}
 .scanBox{background:#f5f3ff;border:2px dashed #7c3aed;border-radius:12px;padding:12px;margin-top:10px}
 #scanPreview{max-width:100%;max-height:220px;display:none;border-radius:8px;margin-top:8px}
 @media(max-width:750px){.layout{flex-direction:column}.sidebar{width:100%}.sidebar button{display:inline-block;width:48%}.menuGrid{grid-template-columns:1fr}}
@@ -55,6 +65,44 @@ button.sec{background:#e2e8f0;padding:10px 12px;border:none;border-radius:8px;cu
 .tableScroll table{min-width:680px}.tableScroll:has(#fbBody) table{min-width:900px}.tableScroll:has(#travBody) table{min-width:850px}
 button.action{background:linear-gradient(135deg,#ffd65a,#f4bd27);color:#18344a;box-shadow:0 3px 8px rgba(160,118,10,.12)}button.action:hover{filter:brightness(.98);transform:translateY(-1px)}button.sec{border:1px solid #d5e0e9;background:#edf3f8;color:#24435a}button{transition:transform .12s,filter .12s}
 @media(max-width:750px){.layout{flex-direction:column}.sidebar{width:100%;padding:13px}.brandLockup{margin-bottom:8px}.sidebar button{display:inline-block;width:calc(50% - 7px);vertical-align:top;padding:10px 8px;font-size:12px;margin:4px 2px}.main{padding:10px}.card{padding:12px;border-radius:12px}.menuGrid{grid-template-columns:1fr}.tableScroll{margin:0 -2px;width:calc(100% + 4px)}.tableScroll table{min-width:680px}.tableScroll:has(#fbBody) table{min-width:900px}td input{min-width:82px;padding:10px 6px;font-size:16px}.small{line-height:1.5}}
+.aiWorkspace{grid-template-columns:1fr}
+.aiQuickGrid{grid-template-columns:1fr}
+.aiHero h2{font-size:20px}
+.appShellRebrand body{background:#edf2f7}
+body:after{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(circle at 78% 8%,rgba(91,141,210,.10),transparent 25%),radial-gradient(circle at 20% 92%,rgba(246,201,69,.10),transparent 22%)}
+.sidebar{border-right:1px solid rgba(255,255,255,.08);background:linear-gradient(160deg,#102f4b 0%,#153d61 52%,#0b263e 100%)}
+.sidebar button{border:1px solid rgba(255,255,255,.10);border-radius:14px;background:rgba(255,255,255,.07);box-shadow:0 5px 14px rgba(4,20,35,.12)}
+.sidebar button:hover{background:rgba(255,255,255,.14);transform:translateX(3px)}
+.sidebar button.active{box-shadow:0 8px 18px rgba(246,201,69,.18)}
+.main{padding:28px;max-width:1500px}
+.main>.card:first-child{border:0;border-radius:18px;background:linear-gradient(135deg,#fff 0%,#f4f8fc 100%);border-left:5px solid #f1bd32}
+.main>.card:first-child h1{font-size:28px;color:#102f4b}
+.newDesignBadge{display:inline-block;margin-left:10px;padding:5px 9px;border-radius:20px;background:#315a9a;color:white;font-size:11px;letter-spacing:.8px;vertical-align:middle}
+.menuGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.menuCard{position:relative;min-height:168px;overflow:hidden;border:1px solid #dfe8f1;border-radius:18px;padding:20px;background:linear-gradient(145deg,#fff,#f7fafc);box-shadow:0 10px 28px rgba(24,58,88,.07)}
+.menuCard:after{content:"";position:absolute;width:110px;height:110px;border-radius:50%;right:-58px;bottom:-64px;background:rgba(49,90,154,.07)}
+.menuCard h3{font-size:18px;color:#173a5b;margin:0 0 8px}
+.menuCard p{min-height:42px;line-height:1.55;color:#4e6273}
+.menuCard button.action{position:absolute;left:20px;bottom:16px}
+.menuCard:hover{transform:translateY(-5px);box-shadow:0 16px 34px rgba(24,58,88,.12)}
+.card{border:1px solid #dde7f0;border-radius:18px;box-shadow:0 8px 26px rgba(24,58,88,.055)}
+.card h2{color:#173a5b}
+.aiHero{min-height:150px;border-radius:20px!important;padding:26px!important;box-shadow:0 16px 35px rgba(24,58,88,.18)!important}
+.aiHero h2{color:white;font-size:28px!important}
+.aiHero p{font-size:14px!important}
+.aiScanCard{border-width:1px!important;border-radius:16px!important;padding:16px 18px!important}
+.aiWorkspace{grid-template-columns:minmax(0,1.55fr) minmax(250px,.75fr)!important}
+.aiComposer{border-top:4px solid #315a9a!important}
+.aiChatCard{border-top:4px solid #7c70c9!important}
+.chatBox{max-height:600px!important}
+.aiComposer textarea.big{background:#fbfdff;box-shadow:inset 0 2px 8px rgba(24,58,88,.035)}
+.tableScroll{border:1px solid #dfe7ef;box-shadow:0 8px 24px rgba(24,58,88,.05)}
+th{background:linear-gradient(135deg,#173d5f,#245678);height:44px}
+td{background:#fff}
+td:nth-child(5){background:#eff7ff;font-weight:bold;color:#173a5b}
+td:nth-child(6){background:#fffaf0}
+@media(max-width:1050px){.menuGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.aiWorkspace{grid-template-columns:1fr!important}}
+@media(max-width:750px){.main{padding:12px}.menuGrid{grid-template-columns:1fr}.menuCard{min-height:158px}.main>.card:first-child h1{font-size:22px}.aiHero h2{font-size:22px!important}.aiHero{min-height:136px;padding:18px!important}}
 </style>
 </head>
 <body>
@@ -76,10 +124,10 @@ button.action{background:linear-gradient(135deg,#ffd65a,#f4bd27);color:#18344a;b
 </div>
 <div class="main">
 <div id="panelMENU">
-<div class="card"><h1 style="margin:0">🏠 SMART SURVEY ASSISTANT</h1><p class="small">AI + Scan Photo / PDF. Lecturer + Checker + Calculator.</p></div>
+<div class="card"><h1 style="margin:0">🏠 SMART SURVEY ASSISTANT <span class="newDesignBadge">NEW DESIGN 2.0</span></h1><p class="small">AI + Scan Photo / PDF. Lecturer + Checker + Calculator.</p></div>
 <div class="menuGrid">
 <div class="menuCard" onclick="show('AI')" style="border-color:#7c3aed;background:#f5f3ff"><h3>🤖 AI SURVEY ASSISTANT</h3><p>Type, paste, or <b>scan with + / 📷</b> of your field book or past paper. AI reads it and explains error in 5 parts.</p><button class="action">Open AI + Scan →</button></div>
-<div class="menuCard" onclick="show('FB')"><h3>📓 FIELD BOOK</h3><p>STATION • CL • CR • Mean • Adj • Adj Direction</p><button class="action">Open →</button></div>
+<div class="menuCard" onclick="show('FB')"><h3>📓 FIELD BOOK</h3><p>STATION • CL • CR • Mean • Cor • Adj Direction</p><button class="action">Open →</button></div>
 <div class="menuCard" onclick="show('HI')"><h3>📏 HEIGHT OF COLLIMATION</h3><p>Levelling + Check + Misclosure BELOW</p><button class="action">Open →</button></div>
 <div class="menuCard" onclick="show('RF')"><h3>📐 RISE &amp; FALL</h3><p>Levelling Check BELOW</p><button class="action">Open →</button></div>
 <div class="menuCard" onclick="show('EX')"><h3>📚 EXAMPLES</h3><p>Worked examples</p><button class="action">Open →</button></div>
@@ -92,15 +140,16 @@ button.action{background:linear-gradient(135deg,#ffd65a,#f4bd27);color:#18344a;b
 
 <!-- AI -->
 <div id="panelAI" style="display:none">
-<div class="card"><h2 style="margin:0">🤖 AI SURVEY ASSISTANT <button class="sec" onclick="show('MENU')">← Main Menu</button> <button class="action" onclick="testAI()">Ask AI</button></h2><p class="small">Ask anything, paste your book, or tap + / 📷 to scan.</p>
+<div class="card aiHero"><h2 style="margin:0">🤖 AI SURVEY ASSISTANT <span style="font-size:11px;background:rgba(255,255,255,.16);border-radius:20px;padding:5px 9px;vertical-align:middle">DESIGN 2.0</span></h2><p class="small" style="margin:8px 0 12px">Your surveying tutor for calculations, field checks and step-by-step explanations.</p>
+<button class="sec" onclick="show('MENU')">← Main Menu</button> <button class="action" onclick="testAI()">Ask AI</button>
 </div>
-<div class="card scanBox"><h3 style="margin:0">Scan</h3><p class="small">Add a document / photo or take a photo. AI will read it and solve / check it.</p>
+<div class="card aiScanCard"><h3 style="margin:0">📷 Scan a field book or document</h3><p class="small">Add a photo or PDF. The AI will read and check the surveying work.</p>
 <input type="file" id="scanFile" accept="image/*,.pdf,.png,.jpg,.jpeg" onchange="handleScanFile(this)" style="display:none">
 <input type="file" id="cameraFile" accept="image/*" capture="environment" onchange="handleScanFile(this)" style="display:none">
-<div style="display:flex;gap:12px;align-items:center">
+<div class="aiScanActions">
 <button class="action" onclick="document.getElementById('scanFile').click()" title="Add document or photo" style="font-size:28px;line-height:1;padding:10px 18px;border-radius:50%;width:56px;height:56px">+</button>
 <button class="action" onclick="document.getElementById('cameraFile').click()" title="Take photo" style="font-size:26px;line-height:1;padding:10px 14px;border-radius:50%;width:56px;height:56px">📷</button>
-<span class="small">+ = document / photo &nbsp; 📷 = take photo</span>
+<span class="small"><b>Choose a file or take a clear photo</b></span>
 </div>
 <div id="scanStatus" class="small"></div>
 <img id="scanPreview">
@@ -108,11 +157,12 @@ button.action{background:linear-gradient(135deg,#ffd65a,#f4bd27);color:#18344a;b
 <p class="small"><b>Tips for good scan:</b> Photo straight, bright light, no shadow, numbers clear. If OCR misreads 1.542 as 1.542 or 1.452, fix the number in the box below before asking AI. For PDF, AI reads the real text — very accurate.</p>
 </div>
 
-<div class="card"><b>Type or paste here:</b><br>
-<textarea id="aiInput" class="big" placeholder="Type: What is a benchmark?&#10;Or paste: Starting RL 100.000, BS=1.250, FS=2.150, BS=1.100, FS=0.800&#10;Or paste: BM1 1.250 / TP1 2.150 / TP2 1.200 / TP3 2.450"></textarea><br>
+<div class="aiWorkspace">
+<div class="card aiComposer"><h3 style="margin:0 0 10px">💬 Ask or paste your work</h3>
+<textarea id="aiInput" class="big" placeholder="Ask a surveying question, or paste a field book and its values..."></textarea><br>
 <button class="action" onclick="askAI()">🤖 Ask AI / Check / Solve →</button>
 <button class="sec" onclick="clearChat()">Clear Chat</button>
-<div style="margin-top:10px"><b>📚 Surveying theory lessons:</b><br>
+<div style="margin-top:12px"><b>Popular surveying topics</b><br><div class="aiQuickGrid">
 <button class="sec" onclick="quickAI('How does levelling help in civil engineering?')">Uses of levelling</button>
 <button class="sec" onclick="quickAI('How do I set up an automatic level step by step?')">Set up auto level</button>
 <button class="sec" onclick="quickAI('How do I set up and use a total station step by step?')">Set up total station</button>
@@ -127,12 +177,13 @@ button.action{background:linear-gradient(135deg,#ffd65a,#f4bd27);color:#18344a;b
 <button class="sec" onclick="quickAI('Explain bearings, azimuths and how to read quadrantal bearings.')">Bearings and azimuths</button>
 <button class="sec" onclick="quickAI('Explain chain and tape surveying and its corrections.')">Chain / tape surveying</button>
 <button class="sec" onclick="quickAI('Explain survey control points, datums, benchmarks and coordinate reference systems in simple English and field practice.')">Control, datums & benchmarks</button>
-</div></div>
-<div class="card"><div id="chat" class="chatBox"><div class="msg ai"><b>🤖 AI:</b> Hi! I can help with surveying calculations and act as your tutor.
+</div></div></div>
+<div class="card aiChatCard"><h3 style="margin:0 0 8px">Conversation</h3><div id="chat" class="chatBox"><div class="msg ai"><b>🤖 AI:</b> Hi! I can help with surveying calculations and act as your tutor.
 
 Ask me anything — levelling, Rise & Fall, Height of Collimation, Field Book, Traverse, Coordinates, or paste your assignment.
 
 Or tap + to add a document / photo, or 📷 to take a photo of your book.</div></div></div>
+</div>
 </div>
 
 <!-- FB -->
@@ -146,7 +197,7 @@ Or tap + to add a document / photo, or 📷 to take a photo of your book.</div><
 <div style="border:1px solid #dbe3eb;border-radius:10px;padding:10px;text-align:center"><svg viewBox="0 0 240 130" role="img" aria-label="Circle Right reduction" style="width:100%;max-height:130px"><circle cx="120" cy="60" r="43" fill="#fff7ed" stroke="#b45309" stroke-width="3"/><path d="M120 60 L120 105 M120 60 L175 33" stroke="#b45309" stroke-width="4" stroke-linecap="round"/><circle cx="120" cy="60" r="5" fill="#123752"/><text x="120" y="122" text-anchor="middle" font-size="13" fill="#123752" font-weight="bold">Circle Right (CR)</text></svg><b>2. Reduce CR</b><p class="small">Convert CR to equivalent face-left direction: <b>(CR − 180°) mod 360°</b>.</p></div>
 <div style="border:1px solid #dbe3eb;border-radius:10px;padding:10px;text-align:center"><svg viewBox="0 0 240 130" role="img" aria-label="Mean direction" style="width:100%;max-height:130px"><circle cx="120" cy="60" r="43" fill="#f0fdf4" stroke="#15803d" stroke-width="3"/><path d="M120 60 L165 28 M120 60 L175 60 M120 60 L165 92" stroke="#15803d" stroke-width="3" stroke-linecap="round"/><path d="M120 60 L175 60" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/><circle cx="120" cy="60" r="5" fill="#123752"/><text x="120" y="122" text-anchor="middle" font-size="13" fill="#123752" font-weight="bold">Mean direction</text></svg><b>3. Find the mean</b><p class="small">Take the midpoint of the shortest angular arc between CL and reduced CR.</p></div>
 </div></div>
-<div class="card"><table><thead><tr><th>STATION</th><th>CL</th><th>CR</th><th>Mean</th><th>Adj</th><th>Adj Direction</th><th>Check</th><th>Del</th></tr></thead><tbody id="fbBody"></tbody></table>
+<div class="card"><table><thead><tr><th>STATION</th><th>CL</th><th>CR</th><th>Mean</th><th>Cor</th><th>Adj Direction</th><th>Check</th><th>Del</th></tr></thead><tbody id="fbBody"></tbody></table>
 <button class="action" onclick="addFBRow()">+ Add Station</button><button class="sec" onclick="loadFBGood()">Load GOOD</button><button class="sec" onclick="loadFBBlunder()">Load BLUNDER</button></div>
 <div class="card"><button class="action" onclick="calcFB()">CALCULATE FIELD BOOK</button> <button class="sec" onclick="copyFBReport()">📋 Copy Complete Field Book Report</button> <button class="sec" onclick="saveQuickProject('Field Book')">💾 Save Project</button><div id="verdict"></div><div id="fbDetails" class="small"></div><div id="errorFB" class="errorBox"><h3>❌ WHERE IS THE ERROR? — Lecturer 5-Point Explanation</h3><ul id="errorFBList"></ul><div id="errorFBDetail" class="small"></div></div><div id="okFB" class="okBox"><b>✅ No error.</b></div></div>
 <div class="card"><h3 style="margin:0">✅ CHECK — BELOW Field Book</h3><div id="checkFB" class="calcBox">Click CALCULATE.</div></div>
@@ -1149,7 +1200,23 @@ renderFB(); calcFB(); renderLev('HI'); renderLev('RF'); renderPapers();
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function() {
-    navigator.serviceWorker.register('sw.js').then(function(){ console.log('SW ok'); }).catch(function(){});
+    var designVersion='smart-survey-design-v9';
+    if(localStorage.getItem('smartSurveyDesignVersion')!==designVersion){
+      localStorage.setItem('smartSurveyDesignVersion',designVersion);
+      Promise.all([
+        navigator.serviceWorker.getRegistrations().then(function(registrations){
+          return Promise.all(registrations.map(function(registration){ return registration.unregister(); }));
+        }),
+        typeof caches !== 'undefined' && caches.keys ? caches.keys().then(function(names){
+          return Promise.all(names.map(function(name){ return caches.delete(name); }));
+        }) : Promise.resolve()
+      ]).finally(function(){ location.reload(); });
+      return;
+    }
+    navigator.serviceWorker.register('sw.js?v=9').then(function(registration){
+      if(registration.update) registration.update();
+      console.log('SW ok');
+    }).catch(function(){});
   });
 }
 </script>
