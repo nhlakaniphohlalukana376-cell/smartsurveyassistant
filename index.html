@@ -133,7 +133,7 @@ td:nth-child(6){background:#fffaf0}
 <div class="menuCard" onclick="show('EX')"><h3>📚 EXAMPLES</h3><p>Worked examples</p><button class="action">Open →</button></div>
 <div class="menuCard" onclick="show('PROJ')" style="border-color:#7c3aed;background:#f5f3ff"><h3>📂 MY PROJECTS — NEW</h3><p>Save &amp; Continue all calculations</p><button class="action">Open →</button></div>
 <div class="menuCard" onclick="show('CAL')" style="border-color:#059669;background:#f0fdf4"><h3>🧮 CALCULATOR — NEW</h3><p>Traverse, Coordinates, Area, Volume, Tacheometry, Setting Out</p><button class="action">Open →</button></div>
-<div class="menuCard" onclick="show('PAPER')"><h3>📄 PAST PAPERS</h3><p>Add your DUT papers</p><button class="action">Open →</button></div>
+<div class="menuCard" onclick="show('PAPER')"><h3>📄 PAST PAPERS</h3><p>Add your past question papers</p><button class="action">Open →</button></div>
 </div>
 <div class="card"><b>Try AI:</b> Open AI → Type <i>What is a benchmark?</i> or paste your levelling book → AI explains it like a tutor. Or tap + / 📷 to scan your book.</div>
 </div>
@@ -232,7 +232,7 @@ Or tap + to add a document / photo, or 📷 to take a photo of your book.</div><
 <!-- PAST PAPERS -->
 <div id="panelPAPER" style="display:none">
 <div class="card"><h2 style="margin:0">📄 PAST PAPERS <button class="sec" onclick="show('MENU')">← Main Menu</button></h2>
-<b>Title:</b> <input id="ppTitle" class="top" placeholder="e.g. DUT 2024 Test 2"> <b>Year:</b> <input id="ppYear" class="top" placeholder="2024"> <b>Topic:</b> <select id="ppTopic" class="top"><option>Levelling - HI</option><option>Levelling - Rise & Fall</option><option>Field Book - CL CR</option><option>Traverse</option><option>Other</option></select><br>
+<b>Title:</b> <input id="ppTitle" class="top" placeholder="e.g. 2024 Test 2"> <b>Year:</b> <input id="ppYear" class="top" placeholder="2024"> <b>Topic:</b> <select id="ppTopic" class="top"><option>Levelling - HI</option><option>Levelling - Rise & Fall</option><option>Field Book - CL CR</option><option>Traverse</option><option>Other</option></select><br>
 <b>Link:</b> <input id="ppLink" class="top" style="width:70%" placeholder="Paste Drive / PDF link"><br>
 <b>Upload PDF:</b> <input type="file" id="ppPdfFile" accept=".pdf,application/pdf" onchange="handlePaperPdf(this)" style="display:none">
 <button class="action" onclick="document.getElementById('ppPdfFile').click()" style="font-size:20px;padding:8px 14px">📄 + Upload PDF</button> <span id="ppPdfStatus" class="small"></span><br>
@@ -318,7 +318,7 @@ Or tap + to add a document / photo, or 📷 to take a photo of your book.</div><
 <!-- MY PROJECTS -->
 <div id="panelPROJ" style="display:none">
 <div class="card"><h2 style="margin:0">📂 MY PROJECTS — Save &amp; Continue <button class="sec" onclick="show('MENU')">← Main Menu</button></h2><p class="small">Save everything you are working on — Field Book, HI, Rise &amp; Fall, Traverse, Coordinates, Area, Volume, Tacheometry, Setting Out — and continue later. Saved on this device (phone / PC).</p>
-<b>Project Name:</b> <input id="projName" class="top" style="width:60%" placeholder="e.g. DUT Test 2 - Levelling + Traverse">
+<b>Project Name:</b> <input id="projName" class="top" style="width:60%" placeholder="e.g. Test 2 - Levelling + Traverse">
 <br><button class="action" onclick="saveCurrentProject()">💾 Save Current Work as Project</button> <button class="sec" onclick="saveQuickProject()">⚡ Quick Save (Auto Name)</button> <button class="sec" onclick="clearProjects()">Clear All Projects</button>
 <div id="projStatus" class="small"></div></div>
 <div class="card"><b>Filter:</b> <input id="projSearch" class="top" placeholder="Search projects..." oninput="renderProjects()" style="width:60%"> <span id="projCount" class="small"></span><div id="projList"></div></div>
@@ -697,7 +697,7 @@ function getProjects(){ try{ return JSON.parse(localStorage.getItem('survey_proj
 function setProjects(list){ localStorage.setItem('survey_projects', JSON.stringify(list)); }
 function saveCurrentProject(){
   var name=document.getElementById('projName').value.trim();
-  if(!name){ alert('Type a Project Name first. Example: DUT Test 2'); return; }
+  if(!name){ alert('Type a Project Name first. Example: Test 2'); return; }
   var list=getProjects();
   var data=collectProjectData();
   // Summary for list: what was filled
@@ -1140,11 +1140,11 @@ function copyLevReport(which){
   if(navigator.clipboard && window.isSecureContext){navigator.clipboard.writeText(report).then(copied).catch(fallbackCopy);}else fallbackCopy();
 }
 
-function getPapers(){ try{ return JSON.parse(localStorage.getItem('survey_papers')||'[]'); }catch(e){ return []; } }
+function getPapers(){ try{ var list=JSON.parse(localStorage.getItem('survey_papers')||'[]'); var filtered=list.filter(function(p){ var text=((p.title||'')+' '+(p.notes||'')+' '+(p.topic||'')).toLowerCase(); return !text.includes('dut'); }); if(filtered.length!==list.length) savePapers(filtered); return filtered; }catch(e){ return []; } }
 function savePapers(list){ localStorage.setItem('survey_papers', JSON.stringify(list)); }
 function addPaper(){ var title=document.getElementById('ppTitle').value.trim(); var year=document.getElementById('ppYear').value.trim(); var topic=document.getElementById('ppTopic').value; var link=document.getElementById('ppLink').value.trim(); var notes=document.getElementById('ppNotes').value.trim(); if(!title){ alert('Please type Paper Title'); return; } var list=getPapers(); list.unshift({title:title, year:year, topic:topic, link:link, notes:notes, pdfText: (typeof paperPdfText!=='undefined'?paperPdfText.slice(0,5000):''), date:new Date().toLocaleDateString()}); paperPdfText=''; document.getElementById('ppPdfPreview').style.display='none'; document.getElementById('ppPdfStatus').innerText=''; savePapers(list); document.getElementById('ppTitle').value=''; document.getElementById('ppLink').value=''; document.getElementById('ppNotes').value=''; renderPapers(); }
 function deletePaper(idx){ var list=getPapers(); list.splice(idx,1); savePapers(list); renderPapers(); }
-function loadSamplePapers(){ var samples=[{title:'DUT Surveying 2024 Test 2 - Levelling', year:'2024', topic:'Levelling - HI', link:'', notes:'BM A RL 100.000, BS 1.542... Find HI, RLs, misclosure. K=0.8km.', date:'Sample'},{title:'DUT Surveying 2023 Exam - Rise & Fall', year:'2023', topic:'Levelling - Rise & Fall', link:'', notes:'Same data but use Rise & Fall.', date:'Sample'},{title:'DUT Surveying 2024 Exam - Field Book CL CR', year:'2024', topic:'Field Book - CL CR', link:'', notes:'Station A CL 10-20-30 CR 190-20-45. Find Mean.', date:'Sample'}]; var list=getPapers(); samples.forEach(function(s){list.unshift(s)}); savePapers(list); renderPapers(); }
+function loadSamplePapers(){ var samples=[{title:'Surveying 2024 Test 2 - Levelling', year:'2024', topic:'Levelling - HI', link:'', notes:'BM A RL 100.000, BS 1.542... Find HI, RLs, misclosure. K=0.8km.', date:'Sample'},{title:'Surveying 2023 Exam - Rise & Fall', year:'2023', topic:'Levelling - Rise & Fall', link:'', notes:'Same data but use Rise & Fall.', date:'Sample'},{title:'Surveying 2024 Exam - Field Book CL CR', year:'2024', topic:'Field Book - CL CR', link:'', notes:'Station A CL 10-20-30 CR 190-20-45. Find Mean.', date:'Sample'}]; var list=getPapers(); samples.forEach(function(s){list.unshift(s)}); savePapers(list); renderPapers(); }
 function clearPapers(){ if(confirm('Clear all past papers?')){ savePapers([]); renderPapers(); } }
 function renderPapers(){ var list=getPapers(); var filter=document.getElementById('ppFilter').value; var filtered=list.filter(function(p){ return filter==='All Topics' || p.topic===filter}); document.getElementById('ppCount').innerText=filtered.length+' paper(s) — '+list.length+' total'; var el=document.getElementById('ppList'); el.innerHTML=''; if(filtered.length===0){ el.innerHTML='<p class="small">No papers yet.</p>'; return; } filtered.forEach(function(p){ var realIdx=list.indexOf(p); var div=document.createElement('div'); div.className='paper'; div.innerHTML='<b>'+p.title+'</b> — '+p.year+' — '+p.topic+' <span class="small">('+p.date+')</span><br><span class="small">'+(p.notes?p.notes.replace(/\n/g,'<br>'):'')+'</span><br>'+(p.link?'<a href="'+p.link+'" target="_blank">Open Link →</a><br>':'')+'<button class="sec" onclick="deletePaper('+realIdx+')">Delete</button> <button class="sec" onclick="tryPaper('+realIdx+')">Try This Paper →</button> ' + (p.pdfText?'<button class="sec" onclick="solveSavedPaper('+realIdx+')">🤖 Solve PDF With AI →</button>':''); el.appendChild(div); }); }
 function solveSavedPaper(idx){ var pp=getPapers()[idx]; if(!pp||!pp.pdfText){ alert('No PDF text saved for this paper.'); return; } show('AI'); setTimeout(function(){ var a=aiAnswer(pp.pdfText); addChat('Past Paper: '+pp.title+'\n'+pp.pdfText.slice(0,600), a); },100); }
@@ -1200,7 +1200,7 @@ renderFB(); calcFB(); renderLev('HI'); renderLev('RF'); renderPapers();
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function() {
-    var designVersion='smart-survey-design-v9';
+    var designVersion='smart-survey-design-v10';
     if(localStorage.getItem('smartSurveyDesignVersion')!==designVersion){
       localStorage.setItem('smartSurveyDesignVersion',designVersion);
       Promise.all([
@@ -1213,7 +1213,7 @@ if ('serviceWorker' in navigator) {
       ]).finally(function(){ location.reload(); });
       return;
     }
-    navigator.serviceWorker.register('sw.js?v=9').then(function(registration){
+    navigator.serviceWorker.register('sw.js?v=10').then(function(registration){
       if(registration.update) registration.update();
       console.log('SW ok');
     }).catch(function(){});
