@@ -138,10 +138,17 @@ Or tap + to add a document / photo, or 📷 to take a photo of your book.</div><
 <!-- FB -->
 <div id="panelFB" style="display:none">
 <div class="card"><h2 style="margin:0">FIELD BOOK <button class="sec" onclick="show('MENU')">← Main Menu</button> <button class="action" onclick="askAIWithContext('FB')">🤖 Ask AI</button></h2>
-<span class="small">Enter CL and CR observations to the same target at each station. The calculator converts CR to its equivalent face-left direction, finds the mean direction, checks the 180° face difference, then checks the closing direction.</span><br><b>Known Closing Direction:</b> <input id="knownDir" class="top" placeholder="e.g. 45-20-30"> <b>Face tolerance:</b> <input id="tol" class="top" type="number" value="30" min="0" step="1"> sec <b>Closing tolerance:</b> <input id="closeTolFB" class="top" type="number" value="60" min="0" step="1"> sec</div>
+<span class="small">Enter CL and CR observations to the same target at each station. The calculator converts CR to its equivalent face-left direction, finds the mean direction using the shortest angular difference, checks the 180° face difference, then checks the final mean against the known closing direction.</span><br><b>Known Closing Direction:</b> <input id="knownDir" class="top" placeholder="e.g. 45-20-30"> <b>Face tolerance:</b> <input id="tol" class="top" type="number" value="30" min="0" step="1"> sec <b>Closing tolerance:</b> <input id="closeTolFB" class="top" type="number" value="60" min="0" step="1"> sec
+<div class="small" style="margin-top:9px;background:#eff6ff;padding:10px;border-radius:8px"><b>How to enter:</b> Use D-M-S such as <code>45-20-30</code>, symbols such as <code>45°20′30″</code>, or decimal degrees such as <code>45.3417</code>. Minutes and seconds must each be below 60. CL and CR must refer to the same target.</div></div>
+<div class="card"><h3 style="margin-top:0">📷 Field Book Reading Guide</h3><p class="small">Learning diagrams for the two-face observation process. Follow your lecturer's field procedure and instrument manual.</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
+<div style="border:1px solid #dbe3eb;border-radius:10px;padding:10px;text-align:center"><svg viewBox="0 0 240 130" role="img" aria-label="Circle Left observation" style="width:100%;max-height:130px"><circle cx="120" cy="60" r="43" fill="#eff6ff" stroke="#245477" stroke-width="3"/><path d="M120 60 L120 15 M120 60 L175 87" stroke="#0f766e" stroke-width="4" stroke-linecap="round"/><circle cx="120" cy="60" r="5" fill="#123752"/><text x="120" y="122" text-anchor="middle" font-size="13" fill="#123752" font-weight="bold">Circle Left (CL)</text></svg><b>1. Face Left</b><p class="small">Record the horizontal circle reading with the instrument in the face-left position.</p></div>
+<div style="border:1px solid #dbe3eb;border-radius:10px;padding:10px;text-align:center"><svg viewBox="0 0 240 130" role="img" aria-label="Circle Right reduction" style="width:100%;max-height:130px"><circle cx="120" cy="60" r="43" fill="#fff7ed" stroke="#b45309" stroke-width="3"/><path d="M120 60 L120 105 M120 60 L175 33" stroke="#b45309" stroke-width="4" stroke-linecap="round"/><circle cx="120" cy="60" r="5" fill="#123752"/><text x="120" y="122" text-anchor="middle" font-size="13" fill="#123752" font-weight="bold">Circle Right (CR)</text></svg><b>2. Reduce CR</b><p class="small">Convert CR to equivalent face-left direction: <b>(CR − 180°) mod 360°</b>.</p></div>
+<div style="border:1px solid #dbe3eb;border-radius:10px;padding:10px;text-align:center"><svg viewBox="0 0 240 130" role="img" aria-label="Mean direction" style="width:100%;max-height:130px"><circle cx="120" cy="60" r="43" fill="#f0fdf4" stroke="#15803d" stroke-width="3"/><path d="M120 60 L165 28 M120 60 L175 60 M120 60 L165 92" stroke="#15803d" stroke-width="3" stroke-linecap="round"/><path d="M120 60 L175 60" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/><circle cx="120" cy="60" r="5" fill="#123752"/><text x="120" y="122" text-anchor="middle" font-size="13" fill="#123752" font-weight="bold">Mean direction</text></svg><b>3. Find the mean</b><p class="small">Take the midpoint of the shortest angular arc between CL and reduced CR.</p></div>
+</div></div>
 <div class="card"><table><thead><tr><th>STATION</th><th>CL</th><th>CR</th><th>Mean</th><th>Adj</th><th>Adj Direction</th><th>Check</th><th>Del</th></tr></thead><tbody id="fbBody"></tbody></table>
 <button class="action" onclick="addFBRow()">+ Add Station</button><button class="sec" onclick="loadFBGood()">Load GOOD</button><button class="sec" onclick="loadFBBlunder()">Load BLUNDER</button></div>
-<div class="card"><button class="action" onclick="calcFB()">CALCULATE FIELD BOOK</button> <button class="sec" onclick="saveQuickProject('Field Book')">💾 Save Project</button><div id="verdict"></div><div id="fbDetails" class="small"></div><div id="errorFB" class="errorBox"><h3>❌ WHERE IS THE ERROR? — Lecturer 5-Point Explanation</h3><ul id="errorFBList"></ul><div id="errorFBDetail" class="small"></div></div><div id="okFB" class="okBox"><b>✅ No error.</b></div></div>
+<div class="card"><button class="action" onclick="calcFB()">CALCULATE FIELD BOOK</button> <button class="sec" onclick="copyFBReport()">📋 Copy Complete Field Book Report</button> <button class="sec" onclick="saveQuickProject('Field Book')">💾 Save Project</button><div id="verdict"></div><div id="fbDetails" class="small"></div><div id="errorFB" class="errorBox"><h3>❌ WHERE IS THE ERROR? — Lecturer 5-Point Explanation</h3><ul id="errorFBList"></ul><div id="errorFBDetail" class="small"></div></div><div id="okFB" class="okBox"><b>✅ No error.</b></div></div>
 <div class="card"><h3 style="margin:0">✅ CHECK — BELOW Field Book</h3><div id="checkFB" class="calcBox">Click CALCULATE.</div></div>
 </div>
 
@@ -275,8 +282,8 @@ Or tap + to add a document / photo, or 📷 to take a photo of your book.</div><
 <script>
 // ---------- HELPERS ----------
 function parseAngle(s){ if(s===null||s===undefined||s==='') return null; s=String(s).trim().replace(/°/g,' ').replace(/'/g,' ').replace(/"/g,' ').replace(/:/g,' '); var p=s.split(/[\s\-]+/).filter(function(x){return x!==''}); if(p.length===0) return null; if(p.length===1){var v=parseFloat(p[0]); return isNaN(v)?null:v;} if(p.length===2){var d=parseFloat(p[0]), m=parseFloat(p[1]); return d+(d>=0?m/60:-m/60);} var d2=parseFloat(p[0]), m2=parseFloat(p[1]), sec=parseFloat(p[2]); var sign=d2<0?-1:1; return d2+sign*m2/60+sign*sec/3600; }
-function fmtAngle(dec){ if(dec===null||isNaN(dec)) return ''; dec=((dec%360)+360)%360; var d=Math.floor(dec); var rem=(dec-d)*60; var m=Math.floor(rem); var sec=((rem-m)*60); if(sec>=59.95){sec=0; m+=1; if(m>=60){m=0; d+=1;}} return d+'°'+String(m).padStart(2,'0')+"'"+sec.toFixed(1)+'"'; }
-function fmtAngleInput(dec){ if(dec===null||isNaN(dec)) return ''; dec=((dec%360)+360)%360; var d=Math.floor(dec); var rem=(dec-d)*60; var m=Math.floor(rem); var sec=Math.round((rem-m)*60); if(sec>=60){sec=0; m+=1; if(m>=60){m=0; d+=1;}} return d+'-'+String(m).padStart(2,'0')+'-'+String(sec).padStart(2,'0'); }
+function fmtAngle(dec){ if(dec===null||!Number.isFinite(Number(dec))) return ''; var total=Math.round(norm360(Number(dec))*36000)%(360*36000); var d=Math.floor(total/36000); var rem=total%36000; var m=Math.floor(rem/600); var sec=(rem%600)/10; return d+'°'+String(m).padStart(2,'0')+"'"+sec.toFixed(1)+'\"'; }
+function fmtAngleInput(dec){ if(dec===null||!Number.isFinite(Number(dec))) return ''; var total=Math.round(norm360(Number(dec))*3600)%(360*3600); var d=Math.floor(total/3600); var rem=total%3600; var m=Math.floor(rem/60); var sec=rem%60; return d+'-'+String(m).padStart(2,'0')+'-'+String(sec).padStart(2,'0'); }
 function fmtSec(dec){ if(dec===null||isNaN(dec)) return ''; return (dec>=0?'+':'')+(dec*3600).toFixed(1)+'"'; }
 function toggleSol(id){ var el=document.getElementById(id); el.style.display = el.style.display==='block'?'none':'block'; }
 function loadExample1(){ show('HI'); loadLevGood('HI'); }
@@ -723,7 +730,8 @@ function installApp(){
   else { var h=document.getElementById('installHint'); if(h) h.style.display='block'; /* no popup - hint shown inline */ }
 }
 
-function renderFB(){ var tb=document.getElementById('fbBody'); tb.innerHTML=''; fbData.forEach(function(r,i){ var tr=document.createElement('tr'); tr.innerHTML='<td><input value="'+r.stn+'" onchange="fbData['+i+'].stn=this.value"></td><td><input class="clInp" value="'+r.cl+'" onchange="fbData['+i+'].cl=this.value;calcFB()"></td><td><input class="crInp" value="'+r.cr+'" onchange="fbData['+i+'].cr=this.value;calcFB()"></td><td><span class="meanCell"></span></td><td><span class="adjCell"></span></td><td><span class="adjDirCell"></span></td><td><span class="checkCell"></span></td><td><button onclick="fbData.splice('+i+',1);renderFB();calcFB()">✕</button></td>'; tb.appendChild(tr); }); }
+
+function renderFB(){ var tb=document.getElementById('fbBody'); tb.innerHTML=''; fbData.forEach(function(r,i){ var tr=document.createElement('tr'); tr.innerHTML='<td><input value="'+escapeHTML(r.stn)+'" onchange="fbData['+i+'].stn=this.value"></td><td><input class="clInp" value="'+escapeHTML(r.cl)+'" onchange="fbData['+i+'].cl=this.value;calcFB()"></td><td><input class="crInp" value="'+escapeHTML(r.cr)+'" onchange="fbData['+i+'].cr=this.value;calcFB()"></td><td><span class="meanCell"></span></td><td><span class="adjCell"></span></td><td><span class="adjDirCell"></span></td><td><span class="checkCell"></span></td><td><button onclick="fbData.splice('+i+',1);renderFB();calcFB()">✕</button></td>'; tb.appendChild(tr); }); }
 function addFBRow(){ fbData.push({stn:'New', cl:'', cr:''}); renderFB(); }
 function loadFBGood(){
   fbData=[{stn:'A',cl:'10-20-30',cr:'190-20-30'},{stn:'B',cl:'45-10-15',cr:'225-10-15'},{stn:'C',cl:'90-05-20',cr:'270-05-20'},{stn:'D - Close',cl:'45-20-40',cr:'225-20-40'}];
@@ -768,10 +776,23 @@ function calcFB(){
   var v=document.getElementById('verdict'), detail=document.getElementById('fbDetails');
   if(!anyInput){ v.innerText='Enter CL and CR readings to calculate.'; v.style.color=''; document.getElementById('errorFB').style.display='none'; document.getElementById('okFB').style.display='none'; detail.innerText=''; document.getElementById('checkFB').innerText='Enter observations in the field book, then calculate.'; return; }
   if(!allComplete || !Number.isFinite(faceTol) || faceTol<0 || !Number.isFinite(closeTol) || closeTol<0){
-    v.innerText='INCOMPLETE / INVALID INPUT — Check CL, CR and tolerances.'; v.style.color='#b45309';
-    document.getElementById('errorFB').style.display='none'; document.getElementById('okFB').style.display='none';
-    detail.innerText='Every entered station must have a valid CL and CR. DMS minutes and seconds must each be below 60.';
-    document.getElementById('checkFB').innerText='Calculation stopped: complete or correct the field-book entries.'; return;
+    v.innerText='INCOMPLETE / INVALID INPUT — Check the field-book entries below.'; v.style.color='#b45309';
+    document.getElementById('errorFB').style.display='block'; document.getElementById('okFB').style.display='none';
+    var inputIssues=[];
+    fbData.forEach(function(r,i){
+      var ct=String(r.cl||'').trim(), rt=String(r.cr||'').trim(), label=escapeHTML(r.stn||'unnamed');
+      if(!ct && !rt) inputIssues.push('<li><b>Row '+(i+1)+' ('+label+'):</b> CL and CR are both missing. Enter both face observations.</li>');
+      else if(!ct) inputIssues.push('<li><b>Row '+(i+1)+' ('+label+'):</b> CL is missing. The mean cannot be calculated.</li>');
+      else if(!rt) inputIssues.push('<li><b>Row '+(i+1)+' ('+label+'):</b> CR is missing. The mean cannot be calculated.</li>');
+      else if(strictDMS(ct)===null) inputIssues.push('<li><b>Row '+(i+1)+' ('+label+'):</b> CL “'+escapeHTML(ct)+'” is invalid. Use D-M-S (e.g. 45-20-30) or decimal degrees from 0° to below 360°.</li>');
+      else if(strictDMS(rt)===null) inputIssues.push('<li><b>Row '+(i+1)+' ('+label+'):</b> CR “'+escapeHTML(rt)+'” is invalid. Check degrees, minutes and seconds; minutes/seconds must be below 60.</li>');
+    });
+    if(!Number.isFinite(faceTol)||faceTol<0) inputIssues.push('<li>Face tolerance must be a valid non-negative number of seconds.</li>');
+    if(!Number.isFinite(closeTol)||closeTol<0) inputIssues.push('<li>Closing tolerance must be a valid non-negative number of seconds.</li>');
+    document.getElementById('errorFBList').innerHTML='<li><b>Why calculation stopped:</b> every station needs a valid CL and CR reading.</li>'+inputIssues.join('')+'<li><b>How to correct it:</b> compare the row with the original field notes and fix the missing or malformed value. Do not guess a missing observation.</li>';
+    document.getElementById('errorFBDetail').innerText='Accepted examples: 45-20-30, 45°20′30″, or decimal degrees such as 45.3417. Minutes and seconds must each be less than 60.';
+    detail.innerText='Calculation paused because one or more entries are missing or invalid.';
+    document.getElementById('checkFB').innerText='Calculation stopped: correct the listed entries before using any mean or adjustment.'; return;
   }
   var n=valid.length, facePass=valid.every(function(x){return x && x.faceDiff<=faceTol;});
   var lastMean=valid[n-1].mean;
@@ -785,7 +806,7 @@ function calcFB(){
     var check=tr.querySelector('.checkCell');
     check.innerText=(x.faceDiff<=faceTol?'✓ ':'✕ ')+x.faceDiff.toFixed(1)+'"';
     check.style.color=x.faceDiff<=faceTol?'green':'red';
-    if(x.faceDiff>faceTol){ var inp=tr.querySelector('.crInp'); if(inp) inp.classList.add('wrongCell'); }
+    if(x.faceDiff>faceTol){ var inp=tr.querySelector('.crInp'), clInput=tr.querySelector('.clInp'); if(inp) inp.classList.add('wrongCell'); if(clInput) clInput.classList.add('wrongCell'); }
     if(canAdjust){
       // Equal-weight angular adjustment: first direction fixed, full closing correction at final direction.
       var corr=-misSec*(i/(n-1));
@@ -800,7 +821,7 @@ function calcFB(){
   if(facePass && !closureReady){ v.innerText='FACE CHECK PASS — closing check pending'; v.style.color='#b45309'; document.getElementById('errorFB').style.display='none'; document.getElementById('okFB').style.display='none'; }
   else if(pass){ v.innerText='PASS — Face check and closing check within tolerance'; v.style.color='green'; document.getElementById('errorFB').style.display='none'; document.getElementById('okFB').style.display='block'; }
   else { v.innerText='CHECK REQUIRED — See investigation'; v.style.color='red'; document.getElementById('errorFB').style.display='block'; document.getElementById('okFB').style.display='none';
-    document.getElementById('errorFBList').innerHTML='<li><b>Method:</b> CR is reduced by 180° (modulo 360°) to the equivalent face-left direction; Mean = midpoint of the shortest angular arc between CL and converted CR.</li>'+badRows.join('')+'<li><b>Do not force an adjustment:</b> angular corrections are shown only when every face check and the closing check pass. The displayed adjustment assumes equal precision for each direction interval. Use the weighting method required by your lecturer if observations have unequal weights.</li>';
+    document.getElementById('errorFBList').innerHTML='<li><b>Method:</b> CR is reduced by 180° (modulo 360°) to the equivalent face-left direction; Mean = midpoint of the shortest angular arc between CL and converted CR.</li>'+badRows.join('')+'<li><b>How to investigate:</b> compare both CL and CR at the highlighted station with the original field notes. Confirm they refer to the same target and that the correct face was recorded. The discrepancy identifies a row to recheck; it does not prove which reading is wrong.</li><li><b>Do not force an adjustment:</b> angular corrections are shown only when every face check and the closing check pass. The displayed adjustment assumes equal precision for each direction interval. Use the weighting method required by your lecturer if observations have unequal weights.</li>';
     document.getElementById('errorFBDetail').innerText='Investigate the recorded CL and CR observations against the original field notes. The face check identifies a discrepancy, not the faulty face. Do not replace readings without independent evidence.';
   }
   detail.innerText='Last mean: '+fmtAngle(lastMean)+' | Known closing: '+(known!==null?fmtAngle(known):'not entered')+' | Misclosure: '+(misSec!==null?misSec.toFixed(1)+'"':'pending');
@@ -811,6 +832,29 @@ function calcFB(){
   html+='<br><b>4. ADJUSTMENT:</b> '+(canAdjust?('Equal-weight correction per interval = '+(-misSec/(n-1)).toFixed(1)+'". First direction held fixed; final direction receives the full correction.'):'Not applied. Both checks must pass before adjustment.');
   if(canAdjust){ html+='<br><b>5. ADJUSTED DIRECTIONS:</b><br>'; valid.forEach(function(x,i){var corr=-misSec*(i/(n-1)); html+=escapeHTML(fbData[i].stn||('Row '+(i+1)))+': '+fmtAngle(x.mean)+' + '+fmtSec(corr/3600)+' = <b>'+fmtAngle(norm360(x.mean+corr/3600))+'</b><br>';}); }
   document.getElementById('checkFB').innerHTML=html;
+}
+function copyFBReport(){
+  // Synchronise visible inputs before recalculating and copying.
+  var rows=document.querySelectorAll('#fbBody tr');
+  fbData=Array.from(rows).map(function(tr){var ins=tr.querySelectorAll('input');return {stn:ins[0]?ins[0].value.trim():'',cl:ins[1]?ins[1].value.trim():'',cr:ins[2]?ins[2].value.trim():''};});
+  calcFB();
+  var trs=Array.from(document.querySelectorAll('#fbBody tr'));
+  var get=function(tr,sel){var el=tr.querySelector(sel);return el?el.innerText.trim():'';};
+  var lines=['FIELD BOOK — COMPLETE REPORT',
+    'Known Closing Direction: '+(document.getElementById('knownDir').value||'Not entered'),
+    'Face tolerance: '+(document.getElementById('tol').value||'Not entered')+' seconds',
+    'Closing tolerance: '+(document.getElementById('closeTolFB').value||'Not entered')+' seconds','',
+    'Station\tCL\tCR\tMean\tAdjustment\tAdjusted Direction\tFace Check'];
+  trs.forEach(function(tr){var ins=tr.querySelectorAll('input');lines.push([ins[0]?.value||'',ins[1]?.value||'',ins[2]?.value||'',get(tr,'.meanCell'),get(tr,'.adjCell'),get(tr,'.adjDirCell'),get(tr,'.checkCell')].join('\t'));});
+  lines.push('','RESULT: '+(document.getElementById('verdict').innerText||'Not calculated'));
+  lines.push('DETAILS: '+(document.getElementById('fbDetails').innerText||''),'','CHECK / CALCULATION');
+  lines.push((document.getElementById('checkFB').innerText||'').replace(/\n{3,}/g,'\n\n'));
+  var err=document.getElementById('errorFB');
+  if(err && getComputedStyle(err).display!=='none' && err.innerText.trim()) lines.push('','LECTURER’S ERROR INVESTIGATION',err.innerText.trim());
+  var report=lines.join('\n');
+  function done(){alert('Complete Field Book report copied. Paste it into Word, WhatsApp or your notes.');}
+  function fallback(){var ta=document.createElement('textarea');ta.value=report;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.left='-9999px';document.body.appendChild(ta);ta.focus();ta.select();ta.setSelectionRange(0,ta.value.length);var ok=false;try{ok=document.execCommand('copy');}catch(e){}ta.remove();if(ok)done();else window.prompt('Automatic copying is blocked. Select and copy the report below:',report);}
+  if(navigator.clipboard && window.isSecureContext){navigator.clipboard.writeText(report).then(done).catch(fallback);}else fallback();
 }
 function escapeHTML(v){ return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
 let levDataHI=[{stn:'BM A', bs:'', is:'', fs:''},{stn:'CP 1', bs:'', is:'', fs:''},{stn:'CP 2', bs:'', is:'', fs:''},{stn:'BM B', bs:'', is:'', fs:''}];
