@@ -68,7 +68,14 @@ button.sec{background:#e2e8f0;padding:10px 12px;border:none;border-radius:8px;cu
 .aiChatCard{background:#fbfdff!important}.chatBox{border:0!important;background:transparent!important;min-height:300px!important;max-height:520px;padding:4px!important}.msg{border-radius:14px!important;padding:13px 15px!important}.msg.ai{border:1px solid #dde7f1!important;box-shadow:0 4px 14px rgba(25,58,91,.05)}.msg.user{background:linear-gradient(135deg,#315a9a,#263f76)!important}
 .scanBox{background:#f5f3ff;border:2px dashed #7c3aed;border-radius:12px;padding:12px;margin-top:10px}
 #scanPreview{max-width:100%;max-height:220px;display:none;border-radius:8px;margin-top:8px}
+.feedbackGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0}
+.feedbackChoice{padding:12px;border:1px solid #dbe3eb;border-radius:10px;background:#fff;color:#173a5b;cursor:pointer;font-weight:bold}
+.feedbackChoice.selected{border-color:#315a9a;background:#eaf2fb;box-shadow:0 0 0 2px rgba(49,90,154,.12)}
+#feedbackText,#feedbackWant,#feedbackName{width:100%;border:1px solid #cbd5df;border-radius:10px;padding:12px;font-size:15px;box-sizing:border-box}
+#feedbackText,#feedbackWant{min-height:110px;resize:vertical}
+#scannedTextEdit{width:100%;min-height:140px;border:1px solid #cbd5df;border-radius:8px;padding:10px;font-size:14px;resize:vertical;box-sizing:border-box}
 @media(max-width:750px){.layout{flex-direction:column}.sidebar{width:100%}.sidebar button{display:inline-block;width:48%}.menuGrid{grid-template-columns:1fr}}
+@media(max-width:750px){.feedbackGrid{grid-template-columns:1fr}.feedbackChoice{width:100%}}
 
 .tableScroll table{min-width:680px}.tableScroll:has(#fbBody) table{min-width:900px}.tableScroll:has(#travBody) table{min-width:850px}
 button.action{background:linear-gradient(135deg,#ffd65a,#f4bd27);color:#18344a;box-shadow:0 3px 8px rgba(160,118,10,.12)}button.action:hover{filter:brightness(.98);transform:translateY(-1px)}button.sec{border:1px solid #d5e0e9;background:#edf3f8;color:#24435a}button{transition:transform .12s,filter .12s}
@@ -126,6 +133,7 @@ td:nth-child(6){background:#fffaf0}
 <button id="btnPAPER" onclick="show('PAPER')">📄 PAST PAPERS</button>
 <button id="btnCAL" onclick="show('CAL')">🧮 CALCULATOR</button>
 <button id="btnPROJ" onclick="show('PROJ')">📂 MY PROJECTS</button>
+<button id="btnFEEDBACK" onclick="show('FEEDBACK')">💬 FEEDBACK / V2 IDEAS</button>
 <button id="installBtn" onclick="installApp()" style="background:#059669">📲 INSTALL APP</button>
 <div class="hint" id="installHint" style="display:none">Tap Share → Add to Home Screen to install as app.</div>
 <div class="hint"><b>AI:</b><br>• Type, paste, or scan<br>• Scan: Photo (OCR) + PDF (text)</div>
@@ -135,6 +143,7 @@ td:nth-child(6){background:#fffaf0}
 <div class="card"><h1 style="margin:0">🏠 SMART SURVEY ASSISTANT <span class="newDesignBadge">NEW DESIGN 2.0</span></h1><p class="small">AI + Scan Photo / PDF. Lecturer + Checker + Calculator.</p></div>
 <div class="menuGrid">
 <div class="menuCard" onclick="show('AI')" style="border-color:#7c3aed;background:#f5f3ff"><h3>🤖 AI SURVEY ASSISTANT</h3><p>Type, paste, or <b>scan with + / 📷</b> of your field book or past paper. AI reads it and explains error in 5 parts.</p><button class="action">Open AI + Scan →</button></div>
+<div class="menuCard" onclick="show('FEEDBACK')" style="border-color:#315a9a;background:#edf5ff"><h3>💬 FEEDBACK &amp; V2 IDEAS</h3><p>Tell us if the website works and what you want in the next version. Help improve the field-book scanner.</p><button class="action">Share Feedback →</button></div>
 <div class="menuCard" onclick="show('FB')"><h3>📓 FIELD BOOK</h3><p>STATION • CL • CR • Mean • Cor • Adj Direction</p><button class="action">Open →</button></div>
 <div class="menuCard" onclick="show('HI')"><h3>📏 HEIGHT OF COLLIMATION</h3><p>Levelling + Check + Misclosure BELOW</p><button class="action">Open →</button></div>
 <div class="menuCard" onclick="show('RF')"><h3>📐 RISE &amp; FALL</h3><p>Levelling Check BELOW</p><button class="action">Open →</button></div>
@@ -144,6 +153,29 @@ td:nth-child(6){background:#fffaf0}
 <div class="menuCard" onclick="show('PAPER')"><h3>📄 PAST PAPERS</h3><p>Add your past question papers</p><button class="action">Open →</button></div>
 </div>
 <div class="card"><b>Try AI:</b> Open AI → Type <i>What is a benchmark?</i> or paste your levelling book → AI explains it like a tutor. Or tap + / 📷 to scan your book.</div>
+</div>
+
+<!-- FEEDBACK -->
+<div id="panelFEEDBACK" style="display:none">
+<div class="card"><h2 style="margin:0">💬 Website Feedback <button class="sec" onclick="show('MENU')">← Main Menu</button></h2>
+<p class="small">Tell us what works, what is confusing, and which surveying tools should come in Version 2.</p></div>
+<div class="card">
+<h3 style="margin-top:0">How is the website working for you?</h3>
+<div class="feedbackGrid" id="feedbackRating">
+<button type="button" class="feedbackChoice" onclick="selectFeedbackRating(this,'Working well')">✅ Working well</button>
+<button type="button" class="feedbackChoice" onclick="selectFeedbackRating(this,'Needs improvement')">⚠️ Needs improvement</button>
+<button type="button" class="feedbackChoice" onclick="selectFeedbackRating(this,'Not working')">❌ Not working</button>
+</div>
+<label><b>Your name or nickname (optional)</b></label><br>
+<input id="feedbackName" class="top" style="width:100%;margin:6px 0 12px" placeholder="e.g. Alex">
+<label><b>What should be fixed or improved?</b></label><br>
+<textarea id="feedbackText" placeholder="Tell us what worked, what failed, or what was difficult to use."></textarea><br><br>
+<label><b>What would you like in Version 2?</b></label><br>
+<textarea id="feedbackWant" placeholder="Example: better field-book scanning, step-by-step traverse, photo table extraction, iPhone support..."></textarea><br><br>
+<button class="action" onclick="submitFeedback()">📤 Submit Feedback</button>
+<button class="sec" onclick="copyFeedback()">📋 Copy Feedback</button>
+<div id="feedbackStatus" class="small" style="margin-top:10px"></div>
+</div>
 </div>
 
 <!-- AI -->
@@ -161,7 +193,7 @@ td:nth-child(6){background:#fffaf0}
 </div>
 <div id="scanStatus" class="small"></div>
 <img id="scanPreview">
-<div id="scanTextBox" class="calcBox" style="display:none"><b>Text AI read from your photo / PDF:</b><br><span id="scanText"></span><br><button class="action" onclick="askAIFromScan()">🤖 Ask AI About This Scanned Text →</button></div>
+<div id="scanTextBox" class="calcBox" style="display:none"><b>Text AI read from your photo / PDF:</b><p class="small">Review and correct any OCR mistakes before asking AI.</p><textarea id="scannedTextEdit"></textarea><br><button class="action" onclick="askAIFromScan()">🤖 Ask AI About This Scanned Text →</button></div>
 <p class="small"><b>Tips for good scan:</b> Photo straight, bright light, no shadow, numbers clear. If OCR misreads 1.542 as 1.542 or 1.452, fix the number in the box below before asking AI. For PDF, AI reads the real text — very accurate.</p>
 </div>
 
@@ -581,6 +613,84 @@ function askAIWithContext(page){ if(page==='FB') calcFB(); if(page==='HI') calcL
 
 // ---------- SCAN PHOTO / PDF ----------
 var scannedText="";
+var feedbackRating="";
+function selectFeedbackRating(button,rating){
+  feedbackRating=rating;
+  document.querySelectorAll('.feedbackChoice').forEach(function(choice){ choice.classList.remove('selected'); });
+  button.classList.add('selected');
+}
+function getFeedbackText(){
+  var name=document.getElementById('feedbackName').value.trim();
+  var problem=document.getElementById('feedbackText').value.trim();
+  var want=document.getElementById('feedbackWant').value.trim();
+  return 'Smart Survey Assistant feedback\n\nName: '+(name||'Not provided')+'\nStatus: '+(feedbackRating||'Not selected')+'\n\nWhat should be fixed or improved:\n'+(problem||'Not provided')+'\n\nVersion 2 requests:\n'+(want||'Not provided');
+}
+function copyFeedback(){
+  var text=getFeedbackText();
+  if(!feedbackRating && !document.getElementById('feedbackText').value.trim() && !document.getElementById('feedbackWant').value.trim()){
+    document.getElementById('feedbackStatus').innerText='Please add a rating or write feedback first.';
+    return;
+  }
+  var done=function(){ document.getElementById('feedbackStatus').innerText='✅ Feedback copied. Paste it into WhatsApp or GitHub.'; };
+  if(navigator.clipboard && window.isSecureContext){ navigator.clipboard.writeText(text).then(done).catch(function(){ window.prompt('Copy feedback:',text); }); }
+  else { window.prompt('Copy feedback:',text); }
+}
+function submitFeedback(){
+  var text=getFeedbackText();
+  if(!feedbackRating && !document.getElementById('feedbackText').value.trim() && !document.getElementById('feedbackWant').value.trim()){
+    document.getElementById('feedbackStatus').innerText='⚠️ Please add a rating or write feedback first.';
+    return;
+  }
+  try{
+    var saved=JSON.parse(localStorage.getItem('survey_feedback')||'[]');
+    saved.unshift({date:new Date().toISOString(),rating:feedbackRating,feedback:document.getElementById('feedbackText').value.trim(),want:document.getElementById('feedbackWant').value.trim(),name:document.getElementById('feedbackName').value.trim()});
+    localStorage.setItem('survey_feedback',JSON.stringify(saved.slice(0,100)));
+  }catch(e){}
+  var title=encodeURIComponent('Website feedback: '+(feedbackRating||'Version 2 idea'));
+  var body=encodeURIComponent(text);
+  document.getElementById('feedbackStatus').innerText='✅ Feedback saved on this device. Opening GitHub so you can submit it publicly...';
+  window.open('https://github.com/nhlakaniphohlalukana376-cell/smartsurveyassistant/issues/new?title='+title+'&body='+body,'_blank','noopener');
+  document.getElementById('feedbackText').value='';
+  document.getElementById('feedbackWant').value='';
+  document.getElementById('feedbackName').value='';
+  feedbackRating='';
+  document.querySelectorAll('.feedbackChoice').forEach(function(choice){ choice.classList.remove('selected'); });
+}
+function enhanceScanImage(file){
+  return new Promise(function(resolve,reject){
+    var source=URL.createObjectURL(file);
+    var img=new Image();
+    img.onload=function(){
+      var canvas=document.createElement('canvas');
+      var maxSide=Math.max(img.naturalWidth,img.naturalHeight);
+      var scale=Math.min(3,Math.max(2,2400/maxSide));
+      canvas.width=Math.round(img.naturalWidth*scale);
+      canvas.height=Math.round(img.naturalHeight*scale);
+      var ctx=canvas.getContext('2d',{willReadFrequently:true});
+      ctx.fillStyle='#fff';
+      ctx.fillRect(0,0,canvas.width,canvas.height);
+      ctx.drawImage(img,0,0,canvas.width,canvas.height);
+      var pixels=ctx.getImageData(0,0,canvas.width,canvas.height);
+      var data=pixels.data;
+      for(var i=0;i<data.length;i+=4){
+        var gray=(data[i]*0.299)+(data[i+1]*0.587)+(data[i+2]*0.114);
+        gray=((gray-128)*1.25)+128;
+        if(gray<0) gray=0;
+        if(gray>255) gray=255;
+        data[i]=data[i+1]=data[i+2]=gray;
+      }
+      ctx.putImageData(pixels,0,0);
+      canvas.toBlob(function(blob){
+        URL.revokeObjectURL(source);
+        if(!blob){ reject(new Error('Could not prepare the image')); return; }
+        var enhanced=URL.createObjectURL(blob);
+        resolve(enhanced);
+      },'image/png');
+    };
+    img.onerror=function(){ URL.revokeObjectURL(source); reject(new Error('Could not open the image')); };
+    img.src=source;
+  });
+}
 function handleScanFile(input){
   var file=input.files[0]; if(!file) return;
   var status=document.getElementById('scanStatus');
@@ -599,7 +709,7 @@ function handleScanFile(input){
             for(var i=1;i<=pdf.numPages;i++){ promises.push(pdf.getPage(i).then(function(page){ return page.getTextContent().then(function(tc){ return tc.items.map(function(it){return it.str}).join(' '); }); })); }
             Promise.all(promises).then(function(pages){
               scannedText=pages.join("\n");
-              document.getElementById('scanText').innerText=scannedText.slice(0,4000);
+              document.getElementById('scannedTextEdit').value=scannedText.slice(0,4000);
               document.getElementById('scanTextBox').style.display='block';
               status.innerText="✅ PDF read: "+pdf.numPages+" page(s), "+scannedText.length+" characters. Click 'Ask AI About This Scanned Text'.";
               document.getElementById('aiInput').value=scannedText.slice(0,2000);
@@ -615,13 +725,20 @@ function handleScanFile(input){
     preview.src=url; preview.style.display='block';
     status.innerText="🔍 Scanning photo with OCR... This takes 10-20 seconds. Keep this page open.";
     if(typeof Tesseract!=='undefined'){
-      Tesseract.recognize(url, 'eng', {logger:function(m){ if(m.status) status.innerText="OCR: "+m.status+" "+(m.progress?Math.round(m.progress*100)+"%":""); }}).then(function(res){
+      enhanceScanImage(file).then(function(enhancedUrl){
+        preview.src=enhancedUrl;
+        return Tesseract.recognize(enhancedUrl, 'eng', {
+          tessedit_pageseg_mode:'6',
+          preserve_interword_spaces:'1',
+          logger:function(m){ if(m.status) status.innerText="OCR: "+m.status+" "+(m.progress?Math.round(m.progress*100)+"%":""); }
+        });
+      }).then(function(res){
         scannedText=res.data.text||"";
-        document.getElementById('scanText').innerText=scannedText.slice(0,4000);
+        document.getElementById('scannedTextEdit').value=scannedText.slice(0,4000);
         document.getElementById('scanTextBox').style.display='block';
-        status.innerText="✅ Photo scanned. Check the text below — fix any misread numbers (e.g. 1.542 read as 1.452), then click Ask AI.";
+        status.innerText="✅ Photo scanned and enhanced. Check the text below — fix any misread numbers (e.g. 1.542 read as 1.452), then click Ask AI.";
         document.getElementById('aiInput').value=scannedText.slice(0,2000);
-      }).catch(function(err){ status.innerText="OCR failed: "+err.message+". Try clearer photo, or type the numbers manually."; });
+      }).catch(function(err){ status.innerText="OCR failed: "+err.message+". Try a brighter, straighter photo, or type the numbers manually."; });
     } else {
       status.innerText="OCR library not loaded. Check internet, or type numbers manually.";
     }
@@ -629,13 +746,13 @@ function handleScanFile(input){
 }
 function useSampleScan(){
   scannedText="Starting RL 100.000\nBM1 BS 1.542\nTP1 FS 1.452\nTP2 BS 1.823 FS 1.612\nBM B FS 1.385\nKnown RL 100.042";
-  document.getElementById('scanText').innerText=scannedText;
+  document.getElementById('scannedTextEdit').value=scannedText;
   document.getElementById('scanTextBox').style.display='block';
   document.getElementById('scanStatus').innerText="Sample scanned text loaded. Click Ask AI About This Scanned Text.";
   document.getElementById('aiInput').value=scannedText;
 }
 function askAIFromScan(){
-  var txt=document.getElementById('scanText').innerText || scannedText || document.getElementById('aiInput').value;
+  var txt=(document.getElementById('scannedTextEdit')&&document.getElementById('scannedTextEdit').value.trim()) || scannedText || document.getElementById('aiInput').value;
   if(!txt){ alert('Scan a photo / PDF first.'); return; }
   var ans=aiAnswer(txt);
   addChat("Scanned text:\n"+txt.slice(0,500), ans);
@@ -644,7 +761,7 @@ function askAIFromScan(){
 
 // ---------- APP LOGIC (FB / HI / RF / PAPERS) ----------
 let fbData=[{stn:'A', cl:'', cr:''},{stn:'B', cl:'', cr:''},{stn:'C', cl:'', cr:''},{stn:'D - Close', cl:'', cr:''}];
-function show(mode){ ['MENU','AI','FB','HI','RF','EX','PAPER','CAL','PROJ'].forEach(function(m){ var btn=document.getElementById('btn'+m); if(btn) btn.className = m===mode?'active':(m==='AI'?'aiBtn':''); var panel=document.getElementById('panel'+m); if(panel) panel.style.display = m===mode?'block':'none'; }); if(mode==='FB') renderFB(); if(mode==='HI') renderLev('HI'); if(mode==='RF') renderLev('RF'); if(mode==='PAPER') renderPapers(); if(mode==='CAL'){ renderTrav(); renderArea(); calcTrav(); } if(mode==='PROJ') renderProjects(); if(typeof gtag==='function'){ gtag('event','screen_view',{app_section:mode, page_title:'Smart Survey Assistant - '+mode}); } }
+function show(mode){ ['MENU','AI','FEEDBACK','FB','HI','RF','EX','PAPER','CAL','PROJ'].forEach(function(m){ var btn=document.getElementById('btn'+m); if(btn) btn.className = m===mode?'active':(m==='AI'?'aiBtn':''); var panel=document.getElementById('panel'+m); if(panel) panel.style.display = m===mode?'block':'none'; }); if(mode==='FB') renderFB(); if(mode==='HI') renderLev('HI'); if(mode==='RF') renderLev('RF'); if(mode==='PAPER') renderPapers(); if(mode==='CAL'){ renderTrav(); renderArea(); calcTrav(); } if(mode==='PROJ') renderProjects(); if(typeof gtag==='function'){ gtag('event','screen_view',{app_section:mode, page_title:'Smart Survey Assistant - '+mode}); } }
 
 // ---------- PAST PAPERS PDF UPLOAD ----------
 var paperPdfText="";
@@ -1208,7 +1325,7 @@ renderFB(); calcFB(); renderLev('HI'); renderLev('RF'); renderPapers();
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function() {
-    var designVersion='smart-survey-design-v11';
+    var designVersion='smart-survey-design-v12';
     if(localStorage.getItem('smartSurveyDesignVersion')!==designVersion){
       localStorage.setItem('smartSurveyDesignVersion',designVersion);
       Promise.all([
@@ -1221,7 +1338,7 @@ if ('serviceWorker' in navigator) {
       ]).finally(function(){ location.reload(); });
       return;
     }
-    navigator.serviceWorker.register('sw.js?v=11').then(function(registration){
+    navigator.serviceWorker.register('sw.js?v=12').then(function(registration){
       if(registration.update) registration.update();
       console.log('SW ok');
     }).catch(function(){});
