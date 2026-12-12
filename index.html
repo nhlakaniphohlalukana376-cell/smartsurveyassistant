@@ -200,6 +200,7 @@ td:nth-child(6){background:#fffaf0}
 <div class="aiWorkspace">
 <div class="card aiComposer"><h3 style="margin:0 0 10px">💬 Ask or paste your work</h3>
 <textarea id="aiInput" class="big" placeholder="Ask a surveying question, or paste a field book and its values..."></textarea><br>
+<label class="small" style="display:inline-block;margin:8px 8px 8px 0"><input type="checkbox" id="onlineResearch" checked> 🌐 Search/extract information online</label>
 <button class="action" onclick="askAI()">🤖 Ask AI / Check / Solve →</button>
 <button class="sec" onclick="clearChat()">Clear Chat</button>
 <div style="margin-top:12px"><b>Popular surveying topics</b><br><div class="aiQuickGrid">
@@ -231,12 +232,6 @@ Or tap + to add a document / photo, or 📷 to take a photo of your book.</div><
 <div class="card"><h2 style="margin:0">FIELD BOOK <button class="sec" onclick="show('MENU')">← Main Menu</button> <button class="action" onclick="askAIWithContext('FB')">🤖 Ask AI</button></h2>
 <span class="small">Enter CL and CR observations to the same target at each station. The calculator converts CR to its equivalent face-left direction, finds the mean direction using the shortest angular difference, checks the 180° face difference, then checks the final mean against the known closing direction.</span><br><b>Known Closing Direction:</b> <input id="knownDir" class="top" placeholder="e.g. 45-20-30"> <b>Face tolerance:</b> <input id="tol" class="top" type="number" value="30" min="0" step="1"> sec <b>Closing tolerance:</b> <input id="closeTolFB" class="top" type="number" value="60" min="0" step="1"> sec
 <div class="small" style="margin-top:9px;background:#eff6ff;padding:10px;border-radius:8px"><b>How to enter:</b> Use D-M-S such as <code>45-20-30</code>, symbols such as <code>45°20′30″</code>, or decimal degrees such as <code>45.3417</code>. Minutes and seconds must each be below 60. CL and CR must refer to the same target.</div></div>
-<div class="card"><h3 style="margin-top:0">📷 Field Book Reading Guide</h3><p class="small">Learning diagrams for the two-face observation process. Follow your lecturer's field procedure and instrument manual.</p>
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
-<div style="border:1px solid #dbe3eb;border-radius:10px;padding:10px;text-align:center"><svg viewBox="0 0 240 130" role="img" aria-label="Circle Left observation" style="width:100%;max-height:130px"><circle cx="120" cy="60" r="43" fill="#eff6ff" stroke="#245477" stroke-width="3"/><path d="M120 60 L120 15 M120 60 L175 87" stroke="#0f766e" stroke-width="4" stroke-linecap="round"/><circle cx="120" cy="60" r="5" fill="#123752"/><text x="120" y="122" text-anchor="middle" font-size="13" fill="#123752" font-weight="bold">Circle Left (CL)</text></svg><b>1. Face Left</b><p class="small">Record the horizontal circle reading with the instrument in the face-left position.</p></div>
-<div style="border:1px solid #dbe3eb;border-radius:10px;padding:10px;text-align:center"><svg viewBox="0 0 240 130" role="img" aria-label="Circle Right reduction" style="width:100%;max-height:130px"><circle cx="120" cy="60" r="43" fill="#fff7ed" stroke="#b45309" stroke-width="3"/><path d="M120 60 L120 105 M120 60 L175 33" stroke="#b45309" stroke-width="4" stroke-linecap="round"/><circle cx="120" cy="60" r="5" fill="#123752"/><text x="120" y="122" text-anchor="middle" font-size="13" fill="#123752" font-weight="bold">Circle Right (CR)</text></svg><b>2. Reduce CR</b><p class="small">Convert CR to equivalent face-left direction: <b>(CR − 180°) mod 360°</b>.</p></div>
-<div style="border:1px solid #dbe3eb;border-radius:10px;padding:10px;text-align:center"><svg viewBox="0 0 240 130" role="img" aria-label="Mean direction" style="width:100%;max-height:130px"><circle cx="120" cy="60" r="43" fill="#f0fdf4" stroke="#15803d" stroke-width="3"/><path d="M120 60 L165 28 M120 60 L175 60 M120 60 L165 92" stroke="#15803d" stroke-width="3" stroke-linecap="round"/><path d="M120 60 L175 60" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/><circle cx="120" cy="60" r="5" fill="#123752"/><text x="120" y="122" text-anchor="middle" font-size="13" fill="#123752" font-weight="bold">Mean direction</text></svg><b>3. Find the mean</b><p class="small">Take the midpoint of the shortest angular arc between CL and reduced CR.</p></div>
-</div></div>
 <div class="card"><table><thead><tr><th>STATION</th><th>CL</th><th>CR</th><th>Mean</th><th>Cor</th><th>Adj Direction</th><th>Check</th><th>Del</th></tr></thead><tbody id="fbBody"></tbody></table>
 <button class="action" onclick="addFBRow()">+ Add Station</button><button class="sec" onclick="loadFBGood()">Load GOOD</button><button class="sec" onclick="loadFBBlunder()">Load BLUNDER</button></div>
 <div class="card"><button class="action" onclick="calcFB()">CALCULATE FIELD BOOK</button> <button class="sec" onclick="copyFBReport()">📋 Copy Complete Field Book Report</button> <button class="sec" onclick="saveQuickProject('Field Book')">💾 Save Project</button><div id="verdict"></div><div id="fbDetails" class="small"></div><div id="errorFB" class="errorBox"><h3>❌ WHERE IS THE ERROR? — Lecturer 5-Point Explanation</h3><ul id="errorFBList"></ul><div id="errorFBDetail" class="small"></div></div><div id="okFB" class="okBox"><b>✅ No error.</b></div></div>
@@ -599,17 +594,112 @@ function aiAnswer(raw){
     return "⚠️ AI hit an error, but I am still working. Error: "+e.message+"\nTry again with: What is a benchmark? Or paste: Starting RL 100.000, BS=1.250, FS=2.150";
   }
 }
-function addChat(u,a){ var chat=document.getElementById('chat'); var du=document.createElement('div'); du.className='msg user'; du.innerText='You: '+u; chat.appendChild(du); var da=document.createElement('div'); da.className='msg ai'; da.innerText='🤖 AI: '+a; chat.appendChild(da); chat.scrollTop=chat.scrollHeight; }
-function askAI(){ var inp=document.getElementById('aiInput'); var q=inp.value.trim(); if(!q){ addChat('(empty)', 'Please type a question or paste your book.'); return; } var ans=aiAnswer(q); addChat(q, ans); inp.value=''; }
-function quickAI(q){ show('AI'); document.getElementById('aiInput').value=q; setTimeout(function(){ var ans=aiAnswer(q); addChat(q, ans); document.getElementById('aiInput').value=''; }, 50); }
-function testAI(){ show('AI'); var ans=aiAnswer('Test AI'); addChat('Test AI Now', ans); }
+var aiConversation=[];
+function addChat(u,a){ var chat=document.getElementById('chat'); var du=document.createElement('div'); du.className='msg user'; du.innerText='You: '+u; chat.appendChild(du); var da=document.createElement('div'); da.className='msg ai'; da.innerText='🤖 AI: '+a; chat.appendChild(da); chat.scrollTop=chat.scrollHeight; if(u && u!=='(empty)' && a){ aiConversation.push({user:u,assistant:a}); if(aiConversation.length>12) aiConversation.shift(); } }
+function addUserChat(u){
+  var chat=document.getElementById('chat');
+  var du=document.createElement('div');
+  du.className='msg user';
+  du.innerText='You: '+u;
+  chat.appendChild(du);
+  chat.scrollTop=chat.scrollHeight;
+}
+function addAssistantOnly(a){
+  var chat=document.getElementById('chat');
+  var da=document.createElement('div');
+  da.className='msg ai';
+  da.innerText='🤖 AI: '+a;
+  chat.appendChild(da);
+  chat.scrollTop=chat.scrollHeight;
+}
+function makeConversationalQuery(raw){
+  var text=(raw||'').trim();
+  var recent=aiConversation.slice(-3).map(function(turn){ return turn.user+' '+turn.assistant.slice(0,350); }).join('\n');
+  if(!recent || text.length>90 || !/^(it|that|this|those|they|he|she|more|why|how|what|when|where|can|could|does|do|is)\b/i.test(text)) return text;
+  return 'Previous conversation:\n'+recent+'\n\nFollow-up question: '+text;
+}
+function shouldSearchOnline(raw){
+  var box=document.getElementById('onlineResearch');
+  var text=(raw||'').trim();
+  if(!navigator.onLine || (box && !box.checked) || text.length<12) return false;
+  if(/https?:\/\//i.test(text)) return true;
+  if(/starting\s*rl|bs\s*=|fs\s*=|bearing.*distance|coordinates.*\(/i.test(text)) return false;
+  return /^(what|who|which|when|where|why|how|explain|tell|define|search|current|latest|compare|find)\b/i.test(text) || aiConversation.length>0;
+}
+async function fetchOnlineInfo(query){
+  var direct=(query.match(/https?:\/\/[^\s]+/)||[null])[0];
+  var response;
+  try{
+    if(direct){
+      var cleanUrl=direct.replace(/[),.;]+$/,'');
+      response=await fetch('https://r.jina.ai/http://'+cleanUrl.replace(/^https?:\/\//i,''),{headers:{'Accept':'text/plain'}});
+    } else {
+      var searchText=query.replace(/Previous conversation:[\s\S]*?Follow-up question:\s*/i,'').replace(/\n/g,' ').trim();
+      response=await fetch('https://api.duckduckgo.com/?format=json&no_html=1&skip_disambig=1&q='+encodeURIComponent(searchText+' surveying'),{headers:{'Accept':'application/json'}});
+    }
+    if(!response.ok) throw new Error('Online search returned '+response.status);
+    var text='';
+    if(direct){
+      text=await response.text();
+      text=text.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
+    } else {
+      var data=await response.json();
+      var parts=[];
+      if(data.AbstractText) parts.push(data.Heading+': '+data.AbstractText);
+      if(data.AbstractURL) parts.push('Source: '+data.AbstractURL);
+      if(data.RelatedTopics){
+        data.RelatedTopics.forEach(function(topic){
+          if(topic.Text) parts.push(topic.Text);
+          if(parts.length>=6) return;
+        });
+      }
+      text=parts.join('\n');
+    }
+    if(text.length<80) throw new Error('No useful online text found');
+    return text.slice(0,5000);
+  }catch(e){
+    try{
+      var title=encodeURIComponent(query.replace(/Previous conversation:[\s\S]*?Follow-up question:\s*/i,'').replace(/[^\w\s-]/g,' ').trim());
+      var wiki=await fetch('https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch='+title+'&format=json&origin=*');
+      if(!wiki.ok) return '';
+      var data=await wiki.json();
+      var results=(data.query&&data.query.search)||[];
+      if(!results.length) return '';
+      return results.slice(0,3).map(function(r){ return r.title+': '+(r.snippet||'').replace(/<[^>]+>/g,' '); }).join('\n');
+    }catch(fallback){ return ''; }
+  }
+}
+async function runConversationalAI(raw){
+  var query=makeConversationalQuery(raw);
+  var local=aiAnswer(raw);
+  if(!shouldSearchOnline(query)){
+    addChat(raw,local);
+    return;
+  }
+  addUserChat(raw);
+  addAssistantOnly('🌐 Searching public online sources for current and supporting information...');
+  var online=await fetchOnlineInfo(query);
+  var answer=local;
+  if(online){
+    var relevant=online.slice(0,2200);
+    answer+=' \n\n🌐 ONLINE INFORMATION EXTRACT:\n'+relevant+'\n\nUse the local calculation or lecturer answer as the primary result. Online material may differ by country or current standard, so check the source and lecturer requirements.';
+  }else{
+    answer+=' \n\n🌐 I could not verify additional information online. The answer above is from the app knowledge and may not include the latest standards.';
+  }
+  addAssistantOnly(answer);
+  aiConversation.push({user:raw,assistant:answer});
+  if(aiConversation.length>12) aiConversation.shift();
+}
+function askAI(){ var inp=document.getElementById('aiInput'); var q=inp.value.trim(); if(!q){ addChat('(empty)', 'Please type a question or paste your book.'); return; } inp.value=''; runConversationalAI(q); }
+function quickAI(q){ show('AI'); document.getElementById('aiInput').value=q; setTimeout(function(){ document.getElementById('aiInput').value=''; runConversationalAI(q); }, 50); }
+function testAI(){ show('AI'); runConversationalAI('Test AI'); }
 function trySolve(){ quickAI('Starting RL 100.000\nBS = 1.250\nFS = 2.150\nBS = 1.100\nFS = 0.800'); }
 function tryCheck(){ quickAI('BM1 1.250\nTP1 2.150\nTP2 1.200\nTP3 2.450'); }
 function tryImpossible(){ quickAI('BS = 1.250\nFS = 5.800'); }
 function tryTraverse(){ quickAI('Traverse: A to B Bearing 45-20-30 Distance 120.5\nB to C Bearing 90-10-00 Distance 85.2\nC to A Bearing 200-00-00 Distance 150.0'); }
 function tryCoord(){ quickAI('Coordinates: A (100, 200) B (150, 260) - Find Distance and Bearing'); }
-function clearChat(){ document.getElementById('chat').innerHTML='<div class="msg ai"><b>🤖 AI:</b> Hi! I can help with surveying calculations and act as your tutor. Ask me anything.</div>'; }
-function askAIWithContext(page){ if(page==='FB') calcFB(); if(page==='HI') calcLev('HI'); if(page==='RF') calcLev('RF'); show('AI'); setTimeout(function(){ var ans=aiAnswer('Why did this error occur? Explain my error'); addChat('Explain my error in '+page+' page', ans); }, 100); }
+function clearChat(){ document.getElementById('chat').innerHTML='<div class="msg ai"><b>🤖 AI:</b> Hi! I can help with surveying calculations and act as your tutor. Ask me anything.</div>'; aiConversation=[]; }
+function askAIWithContext(page){ if(page==='FB') calcFB(); if(page==='HI') calcLev('HI'); if(page==='RF') calcLev('RF'); show('AI'); setTimeout(function(){ runConversationalAI('Why did this error occur? Explain my error'); }, 100); }
 
 // ---------- SCAN PHOTO / PDF ----------
 var scannedText="";
@@ -754,8 +844,7 @@ function useSampleScan(){
 function askAIFromScan(){
   var txt=(document.getElementById('scannedTextEdit')&&document.getElementById('scannedTextEdit').value.trim()) || scannedText || document.getElementById('aiInput').value;
   if(!txt){ alert('Scan a photo / PDF first.'); return; }
-  var ans=aiAnswer(txt);
-  addChat("Scanned text:\n"+txt.slice(0,500), ans);
+  runConversationalAI("Scanned text:\n"+txt.slice(0,1500));
   show('AI');
 }
 
@@ -1325,7 +1414,7 @@ renderFB(); calcFB(); renderLev('HI'); renderLev('RF'); renderPapers();
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function() {
-    var designVersion='smart-survey-design-v12';
+    var designVersion='smart-survey-design-v13';
     if(localStorage.getItem('smartSurveyDesignVersion')!==designVersion){
       localStorage.setItem('smartSurveyDesignVersion',designVersion);
       Promise.all([
@@ -1338,7 +1427,7 @@ if ('serviceWorker' in navigator) {
       ]).finally(function(){ location.reload(); });
       return;
     }
-    navigator.serviceWorker.register('sw.js?v=12').then(function(registration){
+    navigator.serviceWorker.register('sw.js?v=13').then(function(registration){
       if(registration.update) registration.update();
       console.log('SW ok');
     }).catch(function(){});
