@@ -1,4 +1,4 @@
-const CACHE_NAME = "smart-survey-assistant-v15";
+const CACHE_NAME = "smart-survey-assistant-v16";
 const CORE_ASSETS = [
   "./",
   "./index.html",

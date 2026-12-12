@@ -22,6 +22,7 @@
 <title>SMART SURVEY ASSISTANT - AI + Scan Photo / PDF</title>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
 <style>
 *{box-sizing:border-box} body{font-family:Inter,Arial,sans-serif;margin:0;background:#eef3f8;color:#172b3a}
 .layout{display:flex;min-height:100vh}
@@ -129,9 +130,7 @@ td:nth-child(6){background:#fffaf0}
 <button id="btnFB" onclick="show('FB')">📓 FIELD BOOK</button>
 <button id="btnHI" onclick="show('HI')">📏 HEIGHT OF COLLIMATION</button>
 <button id="btnRF" onclick="show('RF')">📐 RISE &amp; FALL</button>
-<button id="btnRESOURCES" onclick="show('RESOURCES')">📚 PAST PAPERS &amp; EXAMPLES</button>
-<button id="btnTOPICS" onclick="show('TOPICS')">📘 SURVEYING TOPICS</button>
-<button id="btnFORMULAS" onclick="show('FORMULAS')">🧾 SURVEY FORMULAS</button>
+<button id="btnLEARNING" onclick="show('LEARNING')">🎓 Surveying Learning Centre</button>
 <button id="btnCAL" onclick="show('CAL')">🧮 CALCULATOR</button>
 <button id="btnPROJ" onclick="show('PROJ')">📂 MY PROJECTS</button>
 <button id="btnFEEDBACK" onclick="show('FEEDBACK')">💬 FEEDBACK / V2 IDEAS</button>
@@ -148,12 +147,36 @@ td:nth-child(6){background:#fffaf0}
 <div class="menuCard" onclick="show('FB')"><h3>📓 FIELD BOOK</h3><p>STATION • CL • CR • Mean • Cor • Adj Direction</p><button class="action">Open →</button></div>
 <div class="menuCard" onclick="show('HI')"><h3>📏 HEIGHT OF COLLIMATION</h3><p>Levelling + Check + Misclosure BELOW</p><button class="action">Open →</button></div>
 <div class="menuCard" onclick="show('RF')"><h3>📐 RISE &amp; FALL</h3><p>Levelling Check BELOW</p><button class="action">Open →</button></div>
-<div class="menuCard" onclick="show('RESOURCES')"><h3>📚 PAST PAPERS &amp; EXAMPLES</h3><p>Open worked examples or manage past question papers.</p><button class="action">Open →</button></div>
-<div class="menuCard" onclick="show('TOPICS')"><h3>📘 SURVEYING TOPICS</h3><p>Short summaries of levelling, traverse, bearings, GNSS and field methods.</p><button class="action">Study →</button></div>
-<div class="menuCard" onclick="show('FORMULAS')"><h3>🧾 SURVEY FORMULAS</h3><p>Formula reference with the exact calculator or levelling problem where each formula applies.</p><button class="action">View Formulas →</button></div>
+<div class="menuCard" onclick="show('LEARNING')"><h3>🎓 Surveying Learning Centre</h3><p><b>Past Papers &amp; Examples:</b> Open worked examples or manage past question papers.<br><b>Surveying Topics:</b> Short summaries of levelling, traverse, bearings, GNSS and field methods.<br><b>Survey Formulas:</b> Formula reference with the exact calculator or levelling problem where each formula applies.</p><button class="action">Open Learning Centre →</button></div>
 <div class="menuCard" onclick="show('PROJ')" style="border-color:#7c3aed;background:#f5f3ff"><h3>📂 MY PROJECTS — NEW</h3><p>Save &amp; Continue all calculations</p><button class="action">Open →</button></div>
 <div class="menuCard" onclick="show('CAL')" style="border-color:#059669;background:#f0fdf4"><h3>🧮 CALCULATOR — NEW</h3><p>Traverse, Coordinates, Area, Volume, Tacheometry, Setting Out</p><button class="action">Open →</button></div>
 </div>
+</div>
+
+<!-- SURVEYING LEARNING CENTRE -->
+<div id="panelLEARNING" style="display:none">
+<div class="card"><h2 style="margin:0">🎓 Surveying Learning Centre <button class="sec" onclick="show('MENU')">← Main Menu</button></h2>
+<p class="small">All learning resources, study summaries, formula references and uploaded notes are available here.</p></div>
+<div class="menuGrid">
+<div class="menuCard" onclick="show('RESOURCES')"><h3>📚 PAST PAPERS &amp; EXAMPLES</h3><p>Open worked examples or manage past question papers.</p><button class="action">Open →</button></div>
+<div class="menuCard" onclick="show('TOPICS')"><h3>📘 SURVEYING TOPICS</h3><p>Short summaries of levelling, traverse, bearings, GNSS and field methods.</p><button class="action">Study →</button></div>
+<div class="menuCard" onclick="show('FORMULAS')"><h3>🧾 SURVEY FORMULAS</h3><p>Formula reference with the exact calculator or levelling problem where each formula applies.</p><button class="action">View Formulas →</button></div>
+<div class="menuCard" onclick="show('EX')"><h3>📘 Worked Examples</h3><p>HI, Rise &amp; Fall and CL/CR worked solutions.</p><button class="action">Open Examples →</button></div>
+<div class="menuCard" onclick="show('PAPER')"><h3>📄 Past Papers</h3><p>Add links, upload PDFs and save questions for later.</p><button class="action">Open Past Papers →</button></div>
+</div>
+<div class="card">
+<h3 style="margin-top:0">📎 Add Surveying Notes</h3>
+<p class="small">Save PDF, Word or web-link notes. Uploaded PDF and Word text can be opened with the AI.</p>
+<label><b>Note title:</b></label><br><input id="learningNoteTitle" class="top" style="width:100%;margin:6px 0" placeholder="e.g. Levelling study notes"><br>
+<label><b>Upload PDF or Word:</b></label><br>
+<input type="file" id="learningNoteFile" accept=".pdf,.doc,.docx,.txt,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" onchange="handleLearningNoteFile(this)"><br>
+<div id="learningNoteFileStatus" class="small"></div><br>
+<label><b>Or add a link:</b></label><br><input id="learningNoteLink" class="top" style="width:100%;margin:6px 0" placeholder="https://..."><br>
+<label><b>Short notes / description:</b></label><br><textarea id="learningNoteText" class="top" style="height:90px" placeholder="Paste a summary or key information"></textarea><br>
+<button class="action" onclick="saveLearningNote()">＋ SAVE NOTE</button>
+<span id="learningNoteStatus" class="small"></span>
+</div>
+<div class="card"><h3 style="margin-top:0">My Learning Notes</h3><div id="learningNoteList"></div></div>
 </div>
 
 <!-- RESOURCES -->
@@ -918,7 +941,7 @@ function askAIFromScan(){
 
 // ---------- APP LOGIC (FB / HI / RF / PAPERS) ----------
 let fbData=[{stn:'A', cl:'', cr:''},{stn:'B', cl:'', cr:''},{stn:'C', cl:'', cr:''},{stn:'D - Close', cl:'', cr:''}];
-function show(mode){ ['MENU','AI','FEEDBACK','FB','HI','RF','EX','PAPER','CAL','PROJ','RESOURCES','TOPICS','FORMULAS'].forEach(function(m){ var btn=document.getElementById('btn'+m); if(btn) btn.className = m===mode?'active':(m==='AI'?'aiBtn':''); var panel=document.getElementById('panel'+m); if(panel) panel.style.display = m===mode?'block':'none'; }); if(mode==='FB') renderFB(); if(mode==='HI') renderLev('HI'); if(mode==='RF') renderLev('RF'); if(mode==='PAPER') renderPapers(); if(mode==='CAL'){ renderTrav(); renderArea(); calcTrav(); } if(mode==='PROJ') renderProjects(); if(typeof gtag==='function'){ gtag('event','screen_view',{app_section:mode, page_title:'Smart Survey Assistant - '+mode}); } }
+function show(mode){ ['MENU','AI','FEEDBACK','FB','HI','RF','EX','PAPER','CAL','PROJ','LEARNING','RESOURCES','TOPICS','FORMULAS'].forEach(function(m){ var btn=document.getElementById('btn'+m); if(btn) btn.className = m===mode?'active':(m==='AI'?'aiBtn':''); var panel=document.getElementById('panel'+m); if(panel) panel.style.display = m===mode?'block':'none'; }); if(mode==='FB') renderFB(); if(mode==='HI') renderLev('HI'); if(mode==='RF') renderLev('RF'); if(mode==='PAPER') renderPapers(); if(mode==='LEARNING') renderLearningNotes(); if(mode==='CAL'){ renderTrav(); renderArea(); calcTrav(); } if(mode==='PROJ') renderProjects(); if(typeof gtag==='function'){ gtag('event','screen_view',{app_section:mode, page_title:'Smart Survey Assistant - '+mode}); } }
 
 // ---------- PAST PAPERS PDF UPLOAD ----------
 var paperPdfText="";
@@ -1424,6 +1447,122 @@ function copyLevReport(which){
 
 function getPapers(){ try{ var list=JSON.parse(localStorage.getItem('survey_papers')||'[]'); var filtered=list.filter(function(p){ var text=((p.title||'')+' '+(p.notes||'')+' '+(p.topic||'')).toLowerCase(); return !text.includes('dut'); }); if(filtered.length!==list.length) savePapers(filtered); return filtered; }catch(e){ return []; } }
 function savePapers(list){ localStorage.setItem('survey_papers', JSON.stringify(list)); }
+var pendingLearningNote=null;
+function getLearningNotes(){ try{return JSON.parse(localStorage.getItem('survey_learning_notes')||'[]');}catch(e){return [];} }
+function saveLearningNotes(list){ localStorage.setItem('survey_learning_notes',JSON.stringify(list)); }
+function handleLearningNoteFile(input){
+  var file=input.files[0];
+  if(!file) return;
+  var title=document.getElementById('learningNoteTitle');
+  if(!title.value.trim()) title.value=file.name.replace(/\.[^.]+$/,'');
+  var status=document.getElementById('learningNoteFileStatus');
+  pendingLearningNote={title:file.name,type:file.type||'',name:file.name,text:'',fileType:'Upload'};
+  var name=file.name.toLower();
+  status.innerText='Reading '+file.name+' ...';
+  if(name.endsWith('.pdf') || file.type==='application/pdf'){
+    var reader=new FileReader();
+    reader.onload=function(e){
+      try{
+        var typed=new Uint8Array(e.target.result);
+        if(typeof pdfjsLib==='undefined') throw new Error('PDF reader is not available.');
+        pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        pdfjsLib.getDocument({data:typed}).promise.then(function(pdf){
+          var pages=[];
+          for(var i=1;i<=pdf.numPages;i++){
+            pages.push(pdf.getPage(i).then(function(page){return page.getTextContent().then(function(tc){return tc.items.map(function(it){return it.str;}).join(' ');});}));
+          }
+          Promise.all(pages).then(function(results){
+            pendingLearningNote.text=results.join('\n').slice(0,50000);
+            pendingLearningNote.fileType='PDF';
+            status.innerText='✅ PDF text extracted: '+pdf.numPages+' page(s).';
+          }).catch(function(err){status.innerText='PDF text extraction failed: '+err.message;});
+        }).catch(function(err){status.innerText='PDF text extraction failed: '+err.message;});
+      }catch(err){status.innerText='PDF text extraction failed: '+err.message;}
+    };
+    reader.readAsArrayBuffer(file);
+  }else if(name.endsWith('.docx')){
+    var reader=new FileReader();
+    reader.onload=function(e){
+      if(typeof mammoth==='undefined'){status.innerText='Word reader is not available. Convert the file to DOCX and try again.';return;}
+      mammoth.extractRawText({arrayBuffer:e.target.result}).then(function(result){
+        pendingLearningNote.text=(result.value||'').slice(0,50000);
+        pendingLearningNote.fileType='Word (.docx)';
+        status.innerText='✅ Word text extracted.';
+      }).catch(function(err){status.innerText='Word text extraction failed: '+err.message;});
+    };
+    reader.readAsArrayBuffer(file);
+  }else if(name.endsWith('.txt') || file.type==='text/plain'){
+    var reader=new FileReader();
+    reader.onload=function(e){pendingLearningNote.text=(e.target.result||'').slice(0,50000);pendingLearningNote.fileType='Text';status.innerText='✅ Text file read.';};
+    reader.readAsText(file);
+  }else if(name.endsWith('.doc')){
+    pendingLearningNote.fileType='Word (.doc)';
+    status.innerText='Legacy .doc support is limited. Use .docx for text extraction, or add a link.';
+  }else{
+    status.innerText='This file format is saved as a note name, but text could not be extracted.';
+  }
+}
+function saveLearningNote(){
+  var title=document.getElementById('learningNoteTitle').value.trim();
+  var link=document.getElementById('learningNoteLink').value.trim();
+  var text=document.getElementById('learningNoteText').value.trim();
+  if(link&&!/^https?:\/\//i.test(link)){
+    document.getElementById('learningNoteStatus').innerText='Use a complete web link beginning with http:// or https://.';
+    return;
+  }
+  if(pendingLearningNote&&!title) title=pendingLearningNote.name;
+  if(!title&&!link&&!text){
+    document.getElementById('learningNoteStatus').innerText='Add a title, upload a file, or enter a link.';
+    return;
+  }
+  var note={
+    title:title||'Surveying note',
+    link:link,
+    text:text,
+    fileText:pendingLearningNote?pendingLearningNote.text:'',
+    fileName:pendingLearningNote?pendingLearningNote.name:'',
+    fileType:pendingLearningNote?pendingLearningNote.fileType:'Link / Text',
+    date:new Date().toLocaleDateString()
+  };
+  var list=getLearningNotes();
+  list.unshift(note);
+  saveLearningNotes(list);
+  document.getElementById('learningNoteTitle').value='';
+  document.getElementById('learningNoteLink').value='';
+  document.getElementById('learningNoteText').value='';
+  document.getElementById('learningNoteFile').value='';
+  document.getElementById('learningNoteFileStatus').innerText='';
+  document.getElementById('learningNoteStatus').innerText='✅ Note saved.';
+  pendingLearningNote=null;
+  renderLearningNotes();
+}
+function renderLearningNotes(){
+  var el=document.getElementById('learningNoteList');
+  if(!el) return;
+  var list=getLearningNotes();
+  if(!list.length){el.innerHTML='<p class="small">No learning notes saved yet.</p>';return;}
+  el.innerHTML='';
+  list.forEach(function(note,index){
+    var div=document.createElement('div');
+    div.className='paper';
+    var source=note.link?'<br><a href="'+escapeHTML(note.link)+'" target="_blank" rel="noopener">Open Link →</a>':'';
+    var fileName=note.fileName?'<br><span class="small">'+escapeHTML(note.fileType)+': '+escapeHTML(note.fileName)+'</span>':'';
+    var desc=note.text?'<br><span class="small">'+escapeHTML(note.text)+'</span>':'';
+    div.innerHTML='<b>'+escapeHTML(note.title)+'</b> <span class="small">('+escapeHTML(note.date)+')</span>'+source+fileName+desc+
+      '<br><button class="sec" onclick="deleteLearningNote('+index+')">Delete</button>'+
+      (note.fileText?' <button class="sec" onclick="useLearningNote('+index+')">Use Text With AI →</button>':'');
+    el.appendChild(div);
+  });
+}
+function deleteLearningNote(index){
+  var list=getLearningNotes(); list.splice(index,1); saveLearningNotes(list); renderLearningNotes();
+}
+function useLearningNote(index){
+  var note=getLearningNotes()[index];
+  if(!note||!note.fileText){alert('No extracted text is available for this note.');return;}
+  show('AI');
+  setTimeout(function(){runConversationalAI('Study this surveying note:\n'+note.title+'\n'+note.fileText.slice(0,8000));},100);
+}
 function addPaper(){ var title=document.getElementById('ppTitle').value.trim(); var year=document.getElementById('ppYear').value.trim(); var topic=document.getElementById('ppTopic').value; var link=document.getElementById('ppLink').value.trim(); var notes=document.getElementById('ppNotes').value.trim(); if(!title){ alert('Please type Paper Title'); return; } var list=getPapers(); list.unshift({title:title, year:year, topic:topic, link:link, notes:notes, pdfText: (typeof paperPdfText!=='undefined'?paperPdfText.slice(0,5000):''), date:new Date().toLocaleDateString()}); paperPdfText=''; document.getElementById('ppPdfPreview').style.display='none'; document.getElementById('ppPdfStatus').innerText=''; savePapers(list); document.getElementById('ppTitle').value=''; document.getElementById('ppLink').value=''; document.getElementById('ppNotes').value=''; renderPapers(); }
 function deletePaper(idx){ var list=getPapers(); list.splice(idx,1); savePapers(list); renderPapers(); }
 function loadSamplePapers(){ var samples=[{title:'Surveying 2024 Test 2 - Levelling', year:'2024', topic:'Levelling - HI', link:'', notes:'BM A RL 100.000, BS 1.542... Find HI, RLs, misclosure. K=0.8km.', date:'Sample'},{title:'Surveying 2023 Exam - Rise & Fall', year:'2023', topic:'Levelling - Rise & Fall', link:'', notes:'Same data but use Rise & Fall.', date:'Sample'},{title:'Surveying 2024 Exam - Field Book CL CR', year:'2024', topic:'Field Book - CL CR', link:'', notes:'Station A CL 10-20-30 CR 190-20-45. Find Mean.', date:'Sample'}]; var list=getPapers(); samples.forEach(function(s){list.unshift(s)}); savePapers(list); renderPapers(); }
@@ -1638,12 +1777,13 @@ function makeSurveyTablesScrollable(){
 
 makeSurveyTablesScrollable();
 renderFB(); calcFB(); renderLev('HI'); renderLev('RF'); renderPapers();
+renderLearningNotes();
 </script>
 
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function() {
-    var designVersion='smart-survey-design-v15';
+    var designVersion='smart-survey-design-v16';
     if(localStorage.getItem('smartSurveyDesignVersion')!==designVersion){
       localStorage.setItem('smartSurveyDesignVersion',designVersion);
       Promise.all([
@@ -1656,7 +1796,7 @@ if ('serviceWorker' in navigator) {
       ]).finally(function(){ location.reload(); });
       return;
     }
-    navigator.serviceWorker.register('sw.js?v=15').then(function(registration){
+    navigator.serviceWorker.register('sw.js?v=16').then(function(registration){
       if(registration.update) registration.update();
       console.log('SW ok');
     }).catch(function(){});
