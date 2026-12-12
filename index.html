@@ -129,8 +129,9 @@ td:nth-child(6){background:#fffaf0}
 <button id="btnFB" onclick="show('FB')">📓 FIELD BOOK</button>
 <button id="btnHI" onclick="show('HI')">📏 HEIGHT OF COLLIMATION</button>
 <button id="btnRF" onclick="show('RF')">📐 RISE &amp; FALL</button>
-<button id="btnEX" onclick="show('EX')">📚 EXAMPLES</button>
-<button id="btnPAPER" onclick="show('PAPER')">📄 PAST PAPERS</button>
+<button id="btnRESOURCES" onclick="show('RESOURCES')">📚 PAST PAPERS &amp; EXAMPLES</button>
+<button id="btnTOPICS" onclick="show('TOPICS')">📘 SURVEYING TOPICS</button>
+<button id="btnFORMULAS" onclick="show('FORMULAS')">🧾 SURVEY FORMULAS</button>
 <button id="btnCAL" onclick="show('CAL')">🧮 CALCULATOR</button>
 <button id="btnPROJ" onclick="show('PROJ')">📂 MY PROJECTS</button>
 <button id="btnFEEDBACK" onclick="show('FEEDBACK')">💬 FEEDBACK / V2 IDEAS</button>
@@ -140,19 +141,86 @@ td:nth-child(6){background:#fffaf0}
 </div>
 <div class="main">
 <div id="panelMENU">
-<div class="card"><h1 style="margin:0">🏠 SMART SURVEY ASSISTANT <span class="newDesignBadge">NEW DESIGN 2.0</span></h1><p class="small">AI + Scan Photo / PDF. Lecturer + Checker + Calculator.</p></div>
+<div class="card"><h1 style="margin:0">🏠 SMART SURVEY ASSISTANT</h1></div>
 <div class="menuGrid">
 <div class="menuCard" onclick="show('AI')" style="border-color:#7c3aed;background:#f5f3ff"><h3>🤖 AI SURVEY ASSISTANT</h3><p>Type, paste, or <b>scan with + / 📷</b> of your field book or past paper. AI reads it and explains error in 5 parts.</p><button class="action">Open AI + Scan →</button></div>
 <div class="menuCard" onclick="show('FEEDBACK')" style="border-color:#315a9a;background:#edf5ff"><h3>💬 FEEDBACK &amp; V2 IDEAS</h3><p>Tell us if the website works and what you want in the next version. Help improve the field-book scanner.</p><button class="action">Share Feedback →</button></div>
 <div class="menuCard" onclick="show('FB')"><h3>📓 FIELD BOOK</h3><p>STATION • CL • CR • Mean • Cor • Adj Direction</p><button class="action">Open →</button></div>
 <div class="menuCard" onclick="show('HI')"><h3>📏 HEIGHT OF COLLIMATION</h3><p>Levelling + Check + Misclosure BELOW</p><button class="action">Open →</button></div>
 <div class="menuCard" onclick="show('RF')"><h3>📐 RISE &amp; FALL</h3><p>Levelling Check BELOW</p><button class="action">Open →</button></div>
-<div class="menuCard" onclick="show('EX')"><h3>📚 EXAMPLES</h3><p>Worked examples</p><button class="action">Open →</button></div>
+<div class="menuCard" onclick="show('RESOURCES')"><h3>📚 PAST PAPERS &amp; EXAMPLES</h3><p>Open worked examples or manage past question papers.</p><button class="action">Open →</button></div>
+<div class="menuCard" onclick="show('TOPICS')"><h3>📘 SURVEYING TOPICS</h3><p>Short summaries of levelling, traverse, bearings, GNSS and field methods.</p><button class="action">Study →</button></div>
+<div class="menuCard" onclick="show('FORMULAS')"><h3>🧾 SURVEY FORMULAS</h3><p>Formula reference with the exact calculator or levelling problem where each formula applies.</p><button class="action">View Formulas →</button></div>
 <div class="menuCard" onclick="show('PROJ')" style="border-color:#7c3aed;background:#f5f3ff"><h3>📂 MY PROJECTS — NEW</h3><p>Save &amp; Continue all calculations</p><button class="action">Open →</button></div>
 <div class="menuCard" onclick="show('CAL')" style="border-color:#059669;background:#f0fdf4"><h3>🧮 CALCULATOR — NEW</h3><p>Traverse, Coordinates, Area, Volume, Tacheometry, Setting Out</p><button class="action">Open →</button></div>
-<div class="menuCard" onclick="show('PAPER')"><h3>📄 PAST PAPERS</h3><p>Add your past question papers</p><button class="action">Open →</button></div>
 </div>
-<div class="card"><b>Try AI:</b> Open AI → Type <i>What is a benchmark?</i> or paste your levelling book → AI explains it like a tutor. Or tap + / 📷 to scan your book.</div>
+</div>
+
+<!-- RESOURCES -->
+<div id="panelRESOURCES" style="display:none">
+<div class="card"><h2 style="margin:0">📚 Past Papers &amp; Examples <button class="sec" onclick="show('MENU')">← Main Menu</button></h2><p class="small">Choose worked examples or save and solve past question papers.</p></div>
+<div class="menuGrid">
+<div class="menuCard" onclick="show('EX')"><h3>📘 Worked Examples</h3><p>HI, Rise &amp; Fall and CL/CR worked solutions.</p><button class="action">Open Examples →</button></div>
+<div class="menuCard" onclick="show('PAPER')"><h3>📄 Past Papers</h3><p>Add links, upload PDFs and save questions for later.</p><button class="action">Open Past Papers →</button></div>
+</div>
+</div>
+
+<!-- SURVEYING TOPICS -->
+<div id="panelTOPICS" style="display:none">
+<div class="card"><h2 style="margin:0">📘 Summarized Surveying Topics <button class="sec" onclick="show('MENU')">← Main Menu</button></h2><p class="small">Short theory summaries for quick revision.</p></div>
+<div class="menuGrid">
+<div class="menuCard"><h3>Levelling</h3><p><b>Purpose:</b> Determine relative elevations and produce level differences. <b>Main methods:</b> Height of Collimation and Rise &amp; Fall. <b>Check:</b> ΣBS − ΣFS = Last RL − First RL.</p></div>
+<div class="menuCard"><h3>Benchmark</h3><p>A known elevation or level reference. <b>Temporary benchmarks (TBMs)</b> are established points used during a survey. Do not assume the benchmark is stable; confirm its value and position.</p></div>
+<div class="menuCard"><h3>BS, IS, FS &amp; Change Point</h3><p><b>BS:</b> backsight from the instrument to a known/previous level. <b>IS:</b> intermediate sight. <b>FS:</b> foresight. A <b>change point</b> is moved between setups and recorded as FS and the next BS.</p></div>
+<div class="menuCard"><h3>Rise &amp; Fall</h3><p>Compare consecutive staff readings. Rise = previous reading − current reading when positive; Fall = current reading − previous reading when positive. Update RL = previous RL + Rise − Fall.</p></div>
+<div class="menuCard"><h3>Traverse</h3><p>Establishes a network of connected survey lines. Calculate latitudes/departures, sum them, find linear misclosure, and apply Bowditch correction only after investigating a large error.</p></div>
+<div class="menuCard"><h3>Coordinates &amp; Bearings</h3><p>Y usually represents North and X East. ΔY and ΔX find distance and bearing. Bearings run clockwise from North; azimuth is 0°–360°, while a back bearing differs by 180°.</p></div>
+<div class="menuCard"><h3>CL / CR &amp; Two-Face Work</h3><p>Circle-left and circle-right observations detect instrument centring/circle errors. Reduce CR by 180° modulo 360°, compare with CL, find the mean, and check closing direction.</p></div>
+<div class="menuCard"><h3>GNSS / GPS</h3><p>Uses satellite ranges to determine position. Accuracy depends on satellite geometry, atmospheric errors, multipath, antenna height, datum and control. RTK needs a base/connection and datum checks.</p></div>
+<div class="menuCard"><h3>Tacheometry</h3><p>Uses stadia hair readings to determine horizontal distance and height difference. It is fast for detail work, but depends on instrument constants and clear staff readings.</p></div>
+<div class="menuCard"><h3>Setting Out</h3><p>Places a design position in the field. Establish a known control point, orient with a backsight/reference, turn the required angle clockwise or anticlockwise, and measure the required distance.</p></div>
+</div>
+</div>
+
+<!-- FORMULA REFERENCE -->
+<div id="panelFORMULAS" style="display:none">
+<div class="card"><h2 style="margin:0">🧾 Survey Formula Reference <button class="sec" onclick="show('MENU')">← Main Menu</button></h2><p class="small">Each formula is listed with where it applies and the calculator or field check that uses it.</p></div>
+<div class="card">
+<h3>Height of Collimation / Levelling</h3>
+<div class="calcBox"><b>HI = RL + BS</b><br><b>RL = HI − IS</b><br><b>RL = HI − FS</b><br><b>Arithmetic check: ΣBS − ΣFS = Last RL − First RL</b><br><b>Where used:</b> Height of Collimation page. Start from a known RL, find HI for each instrument setup, then reduce every IS/FS reading.</div>
+</div>
+<div class="card">
+<h3>Rise &amp; Fall / Levelling Check</h3>
+<div class="calcBox"><b>Rise = Previous RL − Current RL</b> when current is higher.<br><b>Fall = Current RL − Previous RL</b> when current is lower.<br><b>RL = Previous RL + Rise − Fall</b><br><b>Arithmetic check: ΣRise − ΣFall = Last RL − First RL</b><br><b>Where used:</b> Rise &amp; Fall page and levelling reduction. Apply between consecutive readings; do not calculate Rise/Fall across an FS/BS change point.</div>
+</div>
+<div class="card">
+<h3>Levelling Misclosure</h3>
+<div class="calcBox"><b>Misclosure = Calculated closing RL − Known closing RL</b><br><b>Allowable misclosure = 12 × √K</b> mm, where K is distance in kilometres (only if this standard is specified).<br><b>Where used:</b> HI and Rise &amp; Fall checks when a known closing RL and survey distance K are entered.</div>
+</div>
+<div class="card">
+<h3>Traverse / Bowditch Adjustment</h3>
+<div class="calcBox"><b>Latitude = Distance × cos(Bearing)</b><br><b>Departure = Distance × sin(Bearing)</b><br><b>Linear misclosure = √(ΣLat² + ΣDep²)</b><br><b>Precision = Total distance / Linear misclosure</b><br><b>Bowditch correction:</b> Cor Latitude = −ΣLat × (Leg distance / Total distance); Cor Departure = −ΣDep × (Leg distance / Total distance)<br><b>Where used:</b> Calculator → Traverse / Bowditch. Investigate large misclosure before applying corrections.</div>
+</div>
+<div class="card">
+<h3>Coordinates, Distance &amp; Bearing</h3>
+<div class="calcBox"><b>ΔY = YB − YA</b><br><b>ΔX = XB − XA</b><br><b>Distance = √(ΔY² + ΔX²)</b><br><b>Bearing = atan2(ΔX, ΔY)</b>, converted to 0°–360°<br><b>Back bearing = Bearing ± 180°</b> within 0°–360°<br><b>Where used:</b> Calculator → Coordinates, Setting Out and coordinate checks.</div>
+</div>
+<div class="card">
+<h3>Area — Shoelace Formula</h3>
+<div class="calcBox"><b>Area = ½ × |Σ(Xᵢ × Yᵢ₊₁ − Xᵢ₊₁ × Yᵢ)|</b><br><b>Where used:</b> Calculator → Area. Enter at least three points in boundary order; Y is North and X is East.</div>
+</div>
+<div class="card">
+<h3>Volume</h3>
+<div class="calcBox"><b>Volume = Area × Depth</b> for a uniform area.<br><b>End-area volume = (A1 + A2)/2 × Distance</b><br><b>Where used:</b> Calculator → Volume. Use Area × Depth for simple excavation/cover estimates and End Area for two cross-sections.</div>
+</div>
+<div class="card">
+<h3>Tacheometry</h3>
+<div class="calcBox"><b>S = Top staff reading − Bottom staff reading</b><br><b>Horizontal distance = K × S × cos²θ + C × cosθ</b><br><b>Vertical distance = (K × S/2) × sin(2θ) + C × sinθ</b><br><b>RL = HI RL + Vertical distance − Middle staff reading</b><br><b>Where used:</b> Calculator → Tacheometry. θ is the vertical angle and K/C are instrument constants.</div>
+</div>
+<div class="card">
+<h3>Field Book / Two-Face Directions</h3>
+<div class="calcBox"><b>Equivalent CR = (CR − 180°) mod 360°</b><br><b>Face check: |CL − Equivalent CR| ≤ tolerance</b><br><b>Mean = midpoint of the shortest arc between CL and Equivalent CR</b><br><b>Where used:</b> Field Book page for CL/CR observations and closing-direction checks.</div>
+</div>
 </div>
 
 <!-- FEEDBACK -->
@@ -180,7 +248,7 @@ td:nth-child(6){background:#fffaf0}
 
 <!-- AI -->
 <div id="panelAI" style="display:none">
-<div class="card aiHero"><h2 style="margin:0">🤖 AI SURVEY ASSISTANT <span style="font-size:11px;background:rgba(255,255,255,.16);border-radius:20px;padding:5px 9px;vertical-align:middle">DESIGN 2.0</span></h2><p class="small" style="margin:8px 0 12px">Your surveying tutor for calculations, field checks and step-by-step explanations.</p>
+<div class="card aiHero"><h2 style="margin:0">🤖 AI SURVEY ASSISTANT</h2><p class="small" style="margin:8px 0 12px">Your surveying tutor for calculations, field checks and step-by-step explanations.</p>
 <button class="sec" onclick="show('MENU')">← Main Menu</button> <button class="action" onclick="testAI()">Ask AI</button>
 </div>
 <div class="card aiScanCard"><h3 style="margin:0">📷 Scan a field book or document</h3><p class="small">Add a photo or PDF. The AI will read and check the surveying work.</p>
@@ -850,7 +918,7 @@ function askAIFromScan(){
 
 // ---------- APP LOGIC (FB / HI / RF / PAPERS) ----------
 let fbData=[{stn:'A', cl:'', cr:''},{stn:'B', cl:'', cr:''},{stn:'C', cl:'', cr:''},{stn:'D - Close', cl:'', cr:''}];
-function show(mode){ ['MENU','AI','FEEDBACK','FB','HI','RF','EX','PAPER','CAL','PROJ'].forEach(function(m){ var btn=document.getElementById('btn'+m); if(btn) btn.className = m===mode?'active':(m==='AI'?'aiBtn':''); var panel=document.getElementById('panel'+m); if(panel) panel.style.display = m===mode?'block':'none'; }); if(mode==='FB') renderFB(); if(mode==='HI') renderLev('HI'); if(mode==='RF') renderLev('RF'); if(mode==='PAPER') renderPapers(); if(mode==='CAL'){ renderTrav(); renderArea(); calcTrav(); } if(mode==='PROJ') renderProjects(); if(typeof gtag==='function'){ gtag('event','screen_view',{app_section:mode, page_title:'Smart Survey Assistant - '+mode}); } }
+function show(mode){ ['MENU','AI','FEEDBACK','FB','HI','RF','EX','PAPER','CAL','PROJ','RESOURCES','TOPICS','FORMULAS'].forEach(function(m){ var btn=document.getElementById('btn'+m); if(btn) btn.className = m===mode?'active':(m==='AI'?'aiBtn':''); var panel=document.getElementById('panel'+m); if(panel) panel.style.display = m===mode?'block':'none'; }); if(mode==='FB') renderFB(); if(mode==='HI') renderLev('HI'); if(mode==='RF') renderLev('RF'); if(mode==='PAPER') renderPapers(); if(mode==='CAL'){ renderTrav(); renderArea(); calcTrav(); } if(mode==='PROJ') renderProjects(); if(typeof gtag==='function'){ gtag('event','screen_view',{app_section:mode, page_title:'Smart Survey Assistant - '+mode}); } }
 
 // ---------- PAST PAPERS PDF UPLOAD ----------
 var paperPdfText="";
@@ -1575,7 +1643,7 @@ renderFB(); calcFB(); renderLev('HI'); renderLev('RF'); renderPapers();
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function() {
-    var designVersion='smart-survey-design-v14';
+    var designVersion='smart-survey-design-v15';
     if(localStorage.getItem('smartSurveyDesignVersion')!==designVersion){
       localStorage.setItem('smartSurveyDesignVersion',designVersion);
       Promise.all([
@@ -1588,7 +1656,7 @@ if ('serviceWorker' in navigator) {
       ]).finally(function(){ location.reload(); });
       return;
     }
-    navigator.serviceWorker.register('sw.js?v=14').then(function(registration){
+    navigator.serviceWorker.register('sw.js?v=15').then(function(registration){
       if(registration.update) registration.update();
       console.log('SW ok');
     }).catch(function(){});
