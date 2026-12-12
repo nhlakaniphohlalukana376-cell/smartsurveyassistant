@@ -131,7 +131,6 @@ td:nth-child(6){background:#fffaf0}
 <button id="btnHI" onclick="show('HI')">📏 HEIGHT OF COLLIMATION</button>
 <button id="btnRF" onclick="show('RF')">📐 RISE &amp; FALL</button>
 <button id="btnLEARNING" onclick="show('LEARNING')">🎓 Surveying Learning Centre</button>
-<button id="btnNOTES" onclick="show('NOTES')">🗒️ SURVEY NOTES</button>
 <button id="btnCAL" onclick="show('CAL')">🧮 CALCULATOR</button>
 <button id="btnPROJ" onclick="show('PROJ')">📂 MY PROJECTS</button>
 <button id="btnFEEDBACK" onclick="show('FEEDBACK')">💬 FEEDBACK / V2 IDEAS</button>
@@ -148,8 +147,7 @@ td:nth-child(6){background:#fffaf0}
 <div class="menuCard" onclick="show('FB')"><h3>📓 FIELD BOOK</h3><p>STATION • CL • CR • Mean • Cor • Adj Direction</p><button class="action">Open →</button></div>
 <div class="menuCard" onclick="show('HI')"><h3>📏 HEIGHT OF COLLIMATION</h3><p>Levelling + Check + Misclosure BELOW</p><button class="action">Open →</button></div>
 <div class="menuCard" onclick="show('RF')"><h3>📐 RISE &amp; FALL</h3><p>Levelling Check BELOW</p><button class="action">Open →</button></div>
-<div class="menuCard" onclick="show('LEARNING')"><h3>🎓 Surveying Learning Centre</h3><p><b>Past Papers &amp; Examples:</b> Open worked examples or manage past question papers.<br><b>Survey Formulas:</b> Formula reference with the exact calculator or levelling problem where each formula applies.</p><button class="action">Open Learning Centre →</button></div>
-<div class="menuCard" onclick="show('NOTES')" style="border-color:#059669;background:#f0fdf4"><h3>🗒️ SURVEY NOTES</h3><p>Add PDF, Word, text files or web links, then save and study your notes.</p><button class="action">Open Notes →</button></div>
+<div class="menuCard" onclick="show('LEARNING')"><h3>🎓 Surveying Learning Centre</h3><p><b>Worked Examples:</b> Open levelling and field-book worked solutions.<br><b>Survey Formulas:</b> Formula reference with the exact calculator or levelling problem where each formula applies.<br><b>Survey Notes:</b> Add PDF, Word, text files or web links.</p><button class="action">Open Learning Centre →</button></div>
 <div class="menuCard" onclick="show('PROJ')" style="border-color:#7c3aed;background:#f5f3ff"><h3>📂 MY PROJECTS — NEW</h3><p>Save &amp; Continue all calculations</p><button class="action">Open →</button></div>
 <div class="menuCard" onclick="show('CAL')" style="border-color:#059669;background:#f0fdf4"><h3>🧮 CALCULATOR — NEW</h3><p>Traverse, Coordinates, Area, Volume, Tacheometry, Setting Out</p><button class="action">Open →</button></div>
 </div>
@@ -160,10 +158,9 @@ td:nth-child(6){background:#fffaf0}
 <div class="card"><h2 style="margin:0">🎓 Surveying Learning Centre <button class="sec" onclick="show('MENU')">← Main Menu</button></h2>
 <p class="small">All learning resources, worked examples and formula references are available here.</p></div>
 <div class="menuGrid">
-<div class="menuCard" onclick="show('RESOURCES')"><h3>📚 PAST PAPERS &amp; EXAMPLES</h3><p>Open worked examples or manage past question papers.</p><button class="action">Open →</button></div>
 <div class="menuCard" onclick="show('FORMULAS')"><h3>🧾 SURVEY FORMULAS</h3><p>Formula reference with the exact calculator or levelling problem where each formula applies.</p><button class="action">View Formulas →</button></div>
 <div class="menuCard" onclick="show('EX')"><h3>📘 Worked Examples</h3><p>HI, Rise &amp; Fall and CL/CR worked solutions.</p><button class="action">Open Examples →</button></div>
-<div class="menuCard" onclick="show('PAPER')"><h3>📄 Past Papers</h3><p>Add links, upload PDFs and save questions for later.</p><button class="action">Open Past Papers →</button></div>
+<div class="menuCard" onclick="show('NOTES')" style="border-color:#059669;background:#f0fdf4"><h3>🗒️ SURVEY NOTES</h3><p>Add PDF, Word, text files or web links, then save and study your notes.</p><button class="action">Open Notes →</button></div>
 </div>
 </div>
 
@@ -183,15 +180,6 @@ td:nth-child(6){background:#fffaf0}
 <span id="learningNoteStatus" class="small"></span>
 </div>
 <div class="card"><h3 style="margin-top:0">My Survey Notes</h3><div id="learningNoteList"></div></div>
-</div>
-
-<!-- RESOURCES -->
-<div id="panelRESOURCES" style="display:none">
-<div class="card"><h2 style="margin:0">📚 Past Papers &amp; Examples <button class="sec" onclick="show('MENU')">← Main Menu</button></h2><p class="small">Choose worked examples or save and solve past question papers.</p></div>
-<div class="menuGrid">
-<div class="menuCard" onclick="show('EX')"><h3>📘 Worked Examples</h3><p>HI, Rise &amp; Fall and CL/CR worked solutions.</p><button class="action">Open Examples →</button></div>
-<div class="menuCard" onclick="show('PAPER')"><h3>📄 Past Papers</h3><p>Add links, upload PDFs and save questions for later.</p><button class="action">Open Past Papers →</button></div>
-</div>
 </div>
 
 <!-- FORMULA REFERENCE -->
@@ -342,19 +330,6 @@ Or tap + to add a document / photo, or 📷 to take a photo of your book.</div><
 <div class="example"><h3>Example 1 — HI</h3><button class="sec" onclick="toggleSol('sol1')">SHOW SOLUTION</button><button class="sec" onclick="loadExample1()">LOAD INTO HI →</button><div id="sol1" class="solution">HI = RL + BS. BM A: 100.000+1.542=101.542. CP1: 101.542-1.452=100.090. New HI=100.090+1.823=101.913.</div></div>
 <div class="example"><h3>Example 2 — Rise &amp; Fall</h3><button class="sec" onclick="toggleSol('sol2')">SHOW SOLUTION</button><button class="sec" onclick="loadExample2()">LOAD INTO RF →</button><div id="sol2" class="solution">Rise = Prev-Curr if +. Fall = Curr-Prev if +. RL = Prev RL + Rise - Fall.</div></div>
 <div class="example"><h3>Example 3 — CL CR</h3><button class="sec" onclick="toggleSol('sol3')">SHOW SOLUTION</button><button class="sec" onclick="loadExample3()">LOAD INTO FIELD BOOK →</button><div id="sol3" class="solution">CR corr = CR-180°. Mean = (CL + CR corr)/2. Check CR-CL = 180° ±30".</div></div>
-</div>
-
-<!-- PAST PAPERS -->
-<div id="panelPAPER" style="display:none">
-<div class="card"><h2 style="margin:0">📄 PAST PAPERS <button class="sec" onclick="show('MENU')">← Main Menu</button></h2>
-<b>Title:</b> <input id="ppTitle" class="top" placeholder="e.g. 2024 Test 2"> <b>Year:</b> <input id="ppYear" class="top" placeholder="2024"> <b>Topic:</b> <select id="ppTopic" class="top"><option>Levelling - HI</option><option>Levelling - Rise & Fall</option><option>Field Book - CL CR</option><option>Traverse</option><option>Other</option></select><br>
-<b>Link:</b> <input id="ppLink" class="top" style="width:70%" placeholder="Paste Drive / PDF link"><br>
-<b>Upload PDF:</b> <input type="file" id="ppPdfFile" accept=".pdf,application/pdf" onchange="handlePaperPdf(this)" style="display:none">
-<button class="action" onclick="document.getElementById('ppPdfFile').click()" style="font-size:20px;padding:8px 14px">📄 + Upload PDF</button> <span id="ppPdfStatus" class="small"></span><br>
-<div id="ppPdfPreview" class="calcBox" style="display:none"><b>PDF text read:</b><br><span id="ppPdfText"></span><br><button class="sec" onclick="usePaperPdfText()">Use This Text as Question →</button> <button class="sec" onclick="solvePaperPdfWithAI()">🤖 Solve This PDF With AI →</button></div><b>Question:</b><br><textarea id="ppNotes" class="top" placeholder="Paste question..."></textarea><br>
-<button class="action" onclick="addPaper()">+ ADD PAST PAPER</button> <button class="sec" onclick="loadSamplePapers()">Load 3 Samples</button> <button class="sec" onclick="clearPapers()">Clear All</button></div>
-<div class="card"><b>Filter:</b> <select id="ppFilter" class="top" onchange="renderPapers()"><option>All Topics</option><option>Levelling - HI</option><option>Levelling - Rise & Fall</option><option>Field Book - CL CR</option><option>Traverse</option><option>Other</option></select> <span id="ppCount" class="small"></span><div id="ppList"></div></div>
-<div class="card scanBox"><b>📄 Scan a Past Paper PDF:</b> Go to AI page → Scan Photo / PDF → Choose PDF → AI reads it and solves it. Then click Add Paper to save it here.</div>
 </div>
 
 <!-- CALCULATOR -->
@@ -930,7 +905,7 @@ function askAIFromScan(){
 
 // ---------- APP LOGIC (FB / HI / RF / PAPERS) ----------
 let fbData=[{stn:'A', cl:'', cr:''},{stn:'B', cl:'', cr:''},{stn:'C', cl:'', cr:''},{stn:'D - Close', cl:'', cr:''}];
-function show(mode){ ['MENU','AI','FEEDBACK','FB','HI','RF','EX','PAPER','CAL','PROJ','LEARNING','NOTES','RESOURCES','TOPICS','FORMULAS'].forEach(function(m){ var btn=document.getElementById('btn'+m); if(btn) btn.className = m===mode?'active':(m==='AI'?'aiBtn':''); var panel=document.getElementById('panel'+m); if(panel) panel.style.display = m===mode?'block':'none'; }); if(mode==='FB') renderFB(); if(mode==='HI') renderLev('HI'); if(mode==='RF') renderLev('RF'); if(mode==='PAPER') renderPapers(); if(mode==='NOTES') renderLearningNotes(); if(mode==='CAL'){ renderTrav(); renderArea(); calcTrav(); } if(mode==='PROJ') renderProjects(); if(typeof gtag==='function'){ gtag('event','screen_view',{app_section:mode, page_title:'Smart Survey Assistant - '+mode}); } }
+function show(mode){ ['MENU','AI','FEEDBACK','FB','HI','RF','EX','CAL','PROJ','LEARNING','NOTES','FORMULAS'].forEach(function(m){ var btn=document.getElementById('btn'+m); if(btn) btn.className = m===mode?'active':(m==='AI'?'aiBtn':''); var panel=document.getElementById('panel'+m); if(panel) panel.style.display = m===mode?'block':'none'; }); if(mode==='FB') renderFB(); if(mode==='HI') renderLev('HI'); if(mode==='RF') renderLev('RF'); if(mode==='NOTES') renderLearningNotes(); if(mode==='CAL'){ renderTrav(); renderArea(); calcTrav(); } if(mode==='PROJ') renderProjects(); if(typeof gtag==='function'){ gtag('event','screen_view',{app_section:mode, page_title:'Smart Survey Assistant - '+mode}); } }
 
 // ---------- PAST PAPERS PDF UPLOAD ----------
 var paperPdfText="";
@@ -1038,7 +1013,7 @@ function loadProject(idx){
     if(d.tach){ document.getElementById('tachK').value=d.tach.k; document.getElementById('tachC').value=d.tach.c; document.getElementById('tachTop').value=d.tach.top; document.getElementById('tachMid').value=d.tach.mid; document.getElementById('tachBot').value=d.tach.bot; document.getElementById('tachAng').value=d.tach.ang; document.getElementById('tachHI').value=d.tach.hi; }
     if(d.setout){ document.getElementById('setY1').value=d.setout.y1; document.getElementById('setX1').value=d.setout.x1; document.getElementById('setY2').value=d.setout.y2; document.getElementById('setX2').value=d.setout.x2; document.getElementById('setY0').value=d.setout.y0; document.getElementById('setX0').value=d.setout.x0; }
     if(d.papers && typeof savePapers==='function') savePapers(d.papers);
-    renderFB(); calcFB(); renderLev('HI'); calcLev('HI'); renderLev('RF'); calcLev('RF'); renderTrav(); calcTrav(); renderArea(); calcArea(); calcCoord(); calcVol(); calcTach(); calcSetOut(); if(typeof renderPapers==='function') renderPapers();
+    renderFB(); calcFB(); renderLev('HI'); calcLev('HI'); renderLev('RF'); calcLev('RF'); renderTrav(); calcTrav(); renderArea(); calcArea(); calcCoord(); calcVol(); calcTach(); calcSetOut();
     if(d.chat && document.getElementById('chat')) document.getElementById('chat').innerHTML=d.chat;
   }catch(e){ alert('Could not load project fully: '+e.message); }
   // Go to the page with the work so user SEES it - not stay on Projects
@@ -1765,14 +1740,14 @@ function makeSurveyTablesScrollable(){
 }
 
 makeSurveyTablesScrollable();
-renderFB(); calcFB(); renderLev('HI'); renderLev('RF'); renderPapers();
+renderFB(); calcFB(); renderLev('HI'); renderLev('RF');
 renderLearningNotes();
 </script>
 
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function() {
-    var designVersion='smart-survey-design-v17';
+    var designVersion='smart-survey-design-v18';
     if(localStorage.getItem('smartSurveyDesignVersion')!==designVersion){
       localStorage.setItem('smartSurveyDesignVersion',designVersion);
       Promise.all([
@@ -1785,7 +1760,7 @@ if ('serviceWorker' in navigator) {
       ]).finally(function(){ location.reload(); });
       return;
     }
-    navigator.serviceWorker.register('sw.js?v=17').then(function(registration){
+    navigator.serviceWorker.register('sw.js?v=18').then(function(registration){
       if(registration.update) registration.update();
       console.log('SW ok');
     }).catch(function(){});
