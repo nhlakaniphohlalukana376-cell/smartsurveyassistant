@@ -131,6 +131,7 @@ td:nth-child(6){background:#fffaf0}
 <button id="btnHI" onclick="show('HI')">📏 HEIGHT OF COLLIMATION</button>
 <button id="btnRF" onclick="show('RF')">📐 RISE &amp; FALL</button>
 <button id="btnLEARNING" onclick="show('LEARNING')">🎓 Surveying Learning Centre</button>
+<button id="btnNOTES" onclick="show('NOTES')">🗒️ SURVEY NOTES</button>
 <button id="btnCAL" onclick="show('CAL')">🧮 CALCULATOR</button>
 <button id="btnPROJ" onclick="show('PROJ')">📂 MY PROJECTS</button>
 <button id="btnFEEDBACK" onclick="show('FEEDBACK')">💬 FEEDBACK / V2 IDEAS</button>
@@ -147,7 +148,8 @@ td:nth-child(6){background:#fffaf0}
 <div class="menuCard" onclick="show('FB')"><h3>📓 FIELD BOOK</h3><p>STATION • CL • CR • Mean • Cor • Adj Direction</p><button class="action">Open →</button></div>
 <div class="menuCard" onclick="show('HI')"><h3>📏 HEIGHT OF COLLIMATION</h3><p>Levelling + Check + Misclosure BELOW</p><button class="action">Open →</button></div>
 <div class="menuCard" onclick="show('RF')"><h3>📐 RISE &amp; FALL</h3><p>Levelling Check BELOW</p><button class="action">Open →</button></div>
-<div class="menuCard" onclick="show('LEARNING')"><h3>🎓 Surveying Learning Centre</h3><p><b>Past Papers &amp; Examples:</b> Open worked examples or manage past question papers.<br><b>Surveying Topics:</b> Short summaries of levelling, traverse, bearings, GNSS and field methods.<br><b>Survey Formulas:</b> Formula reference with the exact calculator or levelling problem where each formula applies.</p><button class="action">Open Learning Centre →</button></div>
+<div class="menuCard" onclick="show('LEARNING')"><h3>🎓 Surveying Learning Centre</h3><p><b>Past Papers &amp; Examples:</b> Open worked examples or manage past question papers.<br><b>Survey Formulas:</b> Formula reference with the exact calculator or levelling problem where each formula applies.</p><button class="action">Open Learning Centre →</button></div>
+<div class="menuCard" onclick="show('NOTES')" style="border-color:#059669;background:#f0fdf4"><h3>🗒️ SURVEY NOTES</h3><p>Add PDF, Word, text files or web links, then save and study your notes.</p><button class="action">Open Notes →</button></div>
 <div class="menuCard" onclick="show('PROJ')" style="border-color:#7c3aed;background:#f5f3ff"><h3>📂 MY PROJECTS — NEW</h3><p>Save &amp; Continue all calculations</p><button class="action">Open →</button></div>
 <div class="menuCard" onclick="show('CAL')" style="border-color:#059669;background:#f0fdf4"><h3>🧮 CALCULATOR — NEW</h3><p>Traverse, Coordinates, Area, Volume, Tacheometry, Setting Out</p><button class="action">Open →</button></div>
 </div>
@@ -156,17 +158,21 @@ td:nth-child(6){background:#fffaf0}
 <!-- SURVEYING LEARNING CENTRE -->
 <div id="panelLEARNING" style="display:none">
 <div class="card"><h2 style="margin:0">🎓 Surveying Learning Centre <button class="sec" onclick="show('MENU')">← Main Menu</button></h2>
-<p class="small">All learning resources, study summaries, formula references and uploaded notes are available here.</p></div>
+<p class="small">All learning resources, worked examples and formula references are available here.</p></div>
 <div class="menuGrid">
 <div class="menuCard" onclick="show('RESOURCES')"><h3>📚 PAST PAPERS &amp; EXAMPLES</h3><p>Open worked examples or manage past question papers.</p><button class="action">Open →</button></div>
-<div class="menuCard" onclick="show('TOPICS')"><h3>📘 SURVEYING TOPICS</h3><p>Short summaries of levelling, traverse, bearings, GNSS and field methods.</p><button class="action">Study →</button></div>
 <div class="menuCard" onclick="show('FORMULAS')"><h3>🧾 SURVEY FORMULAS</h3><p>Formula reference with the exact calculator or levelling problem where each formula applies.</p><button class="action">View Formulas →</button></div>
 <div class="menuCard" onclick="show('EX')"><h3>📘 Worked Examples</h3><p>HI, Rise &amp; Fall and CL/CR worked solutions.</p><button class="action">Open Examples →</button></div>
 <div class="menuCard" onclick="show('PAPER')"><h3>📄 Past Papers</h3><p>Add links, upload PDFs and save questions for later.</p><button class="action">Open Past Papers →</button></div>
 </div>
+</div>
+
+<!-- SURVEY NOTES -->
+<div id="panelNOTES" style="display:none">
+<div class="card"><h2 style="margin:0">🗒️ Survey Notes <button class="sec" onclick="show('MENU')">← Main Menu</button></h2>
+<p class="small">Add PDF, Word, text files or web links, then save and study your notes.</p></div>
 <div class="card">
 <h3 style="margin-top:0">📎 Add Surveying Notes</h3>
-<p class="small">Save PDF, Word or web-link notes. Uploaded PDF and Word text can be opened with the AI.</p>
 <label><b>Note title:</b></label><br><input id="learningNoteTitle" class="top" style="width:100%;margin:6px 0" placeholder="e.g. Levelling study notes"><br>
 <label><b>Upload PDF or Word:</b></label><br>
 <input type="file" id="learningNoteFile" accept=".pdf,.doc,.docx,.txt,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" onchange="handleLearningNoteFile(this)"><br>
@@ -176,7 +182,7 @@ td:nth-child(6){background:#fffaf0}
 <button class="action" onclick="saveLearningNote()">＋ SAVE NOTE</button>
 <span id="learningNoteStatus" class="small"></span>
 </div>
-<div class="card"><h3 style="margin-top:0">My Learning Notes</h3><div id="learningNoteList"></div></div>
+<div class="card"><h3 style="margin-top:0">My Survey Notes</h3><div id="learningNoteList"></div></div>
 </div>
 
 <!-- RESOURCES -->
@@ -185,23 +191,6 @@ td:nth-child(6){background:#fffaf0}
 <div class="menuGrid">
 <div class="menuCard" onclick="show('EX')"><h3>📘 Worked Examples</h3><p>HI, Rise &amp; Fall and CL/CR worked solutions.</p><button class="action">Open Examples →</button></div>
 <div class="menuCard" onclick="show('PAPER')"><h3>📄 Past Papers</h3><p>Add links, upload PDFs and save questions for later.</p><button class="action">Open Past Papers →</button></div>
-</div>
-</div>
-
-<!-- SURVEYING TOPICS -->
-<div id="panelTOPICS" style="display:none">
-<div class="card"><h2 style="margin:0">📘 Summarized Surveying Topics <button class="sec" onclick="show('MENU')">← Main Menu</button></h2><p class="small">Short theory summaries for quick revision.</p></div>
-<div class="menuGrid">
-<div class="menuCard"><h3>Levelling</h3><p><b>Purpose:</b> Determine relative elevations and produce level differences. <b>Main methods:</b> Height of Collimation and Rise &amp; Fall. <b>Check:</b> ΣBS − ΣFS = Last RL − First RL.</p></div>
-<div class="menuCard"><h3>Benchmark</h3><p>A known elevation or level reference. <b>Temporary benchmarks (TBMs)</b> are established points used during a survey. Do not assume the benchmark is stable; confirm its value and position.</p></div>
-<div class="menuCard"><h3>BS, IS, FS &amp; Change Point</h3><p><b>BS:</b> backsight from the instrument to a known/previous level. <b>IS:</b> intermediate sight. <b>FS:</b> foresight. A <b>change point</b> is moved between setups and recorded as FS and the next BS.</p></div>
-<div class="menuCard"><h3>Rise &amp; Fall</h3><p>Compare consecutive staff readings. Rise = previous reading − current reading when positive; Fall = current reading − previous reading when positive. Update RL = previous RL + Rise − Fall.</p></div>
-<div class="menuCard"><h3>Traverse</h3><p>Establishes a network of connected survey lines. Calculate latitudes/departures, sum them, find linear misclosure, and apply Bowditch correction only after investigating a large error.</p></div>
-<div class="menuCard"><h3>Coordinates &amp; Bearings</h3><p>Y usually represents North and X East. ΔY and ΔX find distance and bearing. Bearings run clockwise from North; azimuth is 0°–360°, while a back bearing differs by 180°.</p></div>
-<div class="menuCard"><h3>CL / CR &amp; Two-Face Work</h3><p>Circle-left and circle-right observations detect instrument centring/circle errors. Reduce CR by 180° modulo 360°, compare with CL, find the mean, and check closing direction.</p></div>
-<div class="menuCard"><h3>GNSS / GPS</h3><p>Uses satellite ranges to determine position. Accuracy depends on satellite geometry, atmospheric errors, multipath, antenna height, datum and control. RTK needs a base/connection and datum checks.</p></div>
-<div class="menuCard"><h3>Tacheometry</h3><p>Uses stadia hair readings to determine horizontal distance and height difference. It is fast for detail work, but depends on instrument constants and clear staff readings.</p></div>
-<div class="menuCard"><h3>Setting Out</h3><p>Places a design position in the field. Establish a known control point, orient with a backsight/reference, turn the required angle clockwise or anticlockwise, and measure the required distance.</p></div>
 </div>
 </div>
 
@@ -941,7 +930,7 @@ function askAIFromScan(){
 
 // ---------- APP LOGIC (FB / HI / RF / PAPERS) ----------
 let fbData=[{stn:'A', cl:'', cr:''},{stn:'B', cl:'', cr:''},{stn:'C', cl:'', cr:''},{stn:'D - Close', cl:'', cr:''}];
-function show(mode){ ['MENU','AI','FEEDBACK','FB','HI','RF','EX','PAPER','CAL','PROJ','LEARNING','RESOURCES','TOPICS','FORMULAS'].forEach(function(m){ var btn=document.getElementById('btn'+m); if(btn) btn.className = m===mode?'active':(m==='AI'?'aiBtn':''); var panel=document.getElementById('panel'+m); if(panel) panel.style.display = m===mode?'block':'none'; }); if(mode==='FB') renderFB(); if(mode==='HI') renderLev('HI'); if(mode==='RF') renderLev('RF'); if(mode==='PAPER') renderPapers(); if(mode==='LEARNING') renderLearningNotes(); if(mode==='CAL'){ renderTrav(); renderArea(); calcTrav(); } if(mode==='PROJ') renderProjects(); if(typeof gtag==='function'){ gtag('event','screen_view',{app_section:mode, page_title:'Smart Survey Assistant - '+mode}); } }
+function show(mode){ ['MENU','AI','FEEDBACK','FB','HI','RF','EX','PAPER','CAL','PROJ','LEARNING','NOTES','RESOURCES','TOPICS','FORMULAS'].forEach(function(m){ var btn=document.getElementById('btn'+m); if(btn) btn.className = m===mode?'active':(m==='AI'?'aiBtn':''); var panel=document.getElementById('panel'+m); if(panel) panel.style.display = m===mode?'block':'none'; }); if(mode==='FB') renderFB(); if(mode==='HI') renderLev('HI'); if(mode==='RF') renderLev('RF'); if(mode==='PAPER') renderPapers(); if(mode==='NOTES') renderLearningNotes(); if(mode==='CAL'){ renderTrav(); renderArea(); calcTrav(); } if(mode==='PROJ') renderProjects(); if(typeof gtag==='function'){ gtag('event','screen_view',{app_section:mode, page_title:'Smart Survey Assistant - '+mode}); } }
 
 // ---------- PAST PAPERS PDF UPLOAD ----------
 var paperPdfText="";
@@ -1783,7 +1772,7 @@ renderLearningNotes();
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function() {
-    var designVersion='smart-survey-design-v16';
+    var designVersion='smart-survey-design-v17';
     if(localStorage.getItem('smartSurveyDesignVersion')!==designVersion){
       localStorage.setItem('smartSurveyDesignVersion',designVersion);
       Promise.all([
@@ -1796,7 +1785,7 @@ if ('serviceWorker' in navigator) {
       ]).finally(function(){ location.reload(); });
       return;
     }
-    navigator.serviceWorker.register('sw.js?v=16').then(function(registration){
+    navigator.serviceWorker.register('sw.js?v=17').then(function(registration){
       if(registration.update) registration.update();
       console.log('SW ok');
     }).catch(function(){});
