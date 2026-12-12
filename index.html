@@ -342,7 +342,7 @@ Or tap + to add a document / photo, or 📷 to take a photo of your book.</div><
 <h3 style="margin:0">Setting Out — From Control to Peg</h3><p class="small">You stand at Control Station. You want to set out a Peg. Calculator gives Bearing + Distance to set out.</p>
 <b>Control Station:</b> Y <input id="setY1" class="top" type="number" placeholder="Y Control"> X <input id="setX1" class="top" type="number" placeholder="X Control">
 <br><b>Peg to Set Out:</b> Y <input id="setY2" class="top" type="number" placeholder="Y Peg"> X <input id="setX2" class="top" type="number" placeholder="X Peg">
-<br><b>Backsight / Reference (optional, for angle from reference):</b> Y <input id="setY0" class="top" type="number" placeholder="Y Ref"> X <input id="setX0" class="top" type="number" placeholder="X Ref">
+<br><b>Backsight / Reference (required for turn angle):</b> Y <input id="setY0" class="top" type="number" placeholder="Y Ref"> X <input id="setX0" class="top" type="number" placeholder="X Ref">
 <br><button class="action" onclick="calcSetOut()">CALCULATE SETTING OUT</button>
 <div id="setResult" class="calcBox">Click CALCULATE.</div>
 <div class="small"><b>What to do on site:</b> Set instrument at Control, backsight to Reference, turn the angle shown, measure the distance shown, put peg.</div>
@@ -1367,6 +1367,16 @@ function tryPaper(idx){ var p=getPapers()[idx]; if(!p) return; if(p.topic.indexO
 // ---------- CALCULATOR ----------
 let travData=[{label:'A-B', bearing:'', dist:''},{label:'B-C', bearing:'', dist:''},{label:'C-A', bearing:'', dist:''}];
 let areaData=[{name:'A', y:'', x:''},{name:'B', y:'', x:''},{name:'C', y:'', x:''},{name:'D', y:'', x:''}];
+function calculatorNumber(value){
+  var n=parseFloat(value);
+  return Number.isFinite(n)?n:null;
+}
+function calculatorError(title,issues,solution){
+  return '<div class="errorBox" style="display:block"><b>❌ '+title+'</b><ul>'+issues.map(function(issue){return '<li>'+issue+'</li>';}).join('')+'</ul><b>Possible cause:</b> '+solution.possible+'<br><b>Solution:</b> '+solution.solution+'</div>';
+}
+function calculatorPass(text){
+  return '<div class="okBox" style="display:block"><b>✅ '+text+'</b></div>';
+}
 function calTab(tab){ ['TRA','COORD','AREA','VOL','TACH','SETOUT'].forEach(function(t){ document.getElementById('cal'+t).style.display = t===tab?'block':'none'; }); }
 function renderTrav(){ var tb=document.getElementById('travBody'); if(!tb) return; tb.innerHTML=''; travData.forEach(function(r,i){ var tr=document.createElement('tr'); tr.innerHTML='<td><input value="'+r.label+'" onchange="travData['+i+'].label=this.value"></td><td><input value="'+r.bearing+'" onchange="travData['+i+'].bearing=this.value"></td><td><input type="number" step="0.001" value="'+r.dist+'" onchange="travData['+i+'].dist=this.value"></td><td><span class="travLat"></span></td><td><span class="travDep"></span></td><td><span class="travY"></span></td><td><span class="travX"></span></td><td><button onclick="travData.splice('+i+',1);renderTrav();calcTrav()">✕</button></td>'; tb.appendChild(tr); }); }
 function addTravRow(){ travData.push({label:'New', bearing:'', dist:''}); renderTrav(); }
@@ -1375,28 +1385,179 @@ function loadTravClose(){ travData=[{label:'A-B', bearing:'0-00-00', dist:'100'}
 function calcTrav(){
   var sy=parseFloat(document.getElementById('travStartY').value)||0; var sx=parseFloat(document.getElementById('travStartX').value)||0;
   var sumLat=0, sumDep=0, tot=0, legs=[];
-  travData.forEach(function(r){ var brg=parseAngle(r.bearing); var d=parseFloat(r.dist); if(brg===null||isNaN(d)) return; var rad=degToRad(brg); var lat=d*Math.cos(rad); var dep=d*Math.sin(rad); sumLat+=lat; sumDep+=dep; tot+=d; legs.push({label:r.label, bearing:brg, dist:d, lat:lat, dep:dep}); });
+  var inputIssues=[];
+  travData.forEach(function(r,i){
+    var brg=parseAngle(r.bearing), d=calculatorNumber(r.dist);
+    if(brg===null) inputIssues.push('Leg '+(i+1)+' ('+(r.label||'unnamed')+') has a missing or invalid bearing.');
+    if(d===null) inputIssues.push('Leg '+(i+1)+' ('+(r.label||'unnamed')+') has a missing distance.');
+    else if(d<=0) inputIssues.push('Leg '+(i+1)+' ('+(r.label||'unnamed')+') distance must be greater than zero.');
+    if(brg===null||d===null||d<=0) return;
+    var rad=degToRad(brg); var lat=d*Math.cos(rad); var dep=d*Math.sin(rad);
+    sumLat+=lat; sumDep+=dep; tot+=d;
+    legs.push({label:r.label||('Leg '+(i+1)), bearing:brg, dist:d, lat:lat, dep:dep});
+  });
+  if(travData.length<2){ inputIssues.push('Enter at least two traverse legs.'); }
+  if(inputIssues.length){
+    document.getElementById('travResult').innerHTML=calculatorError('TRAVERSE INPUT NOT COMPLETE',inputIssues,{
+      possible:'A bearing or distance was typed incorrectly, left blank, or contains a negative distance.',
+      solution:'Enter a valid bearing such as 45-20-30 and a positive distance for every leg, then calculate again.'
+    });
+    return;
+  }
   var linMis=Math.sqrt(sumLat*sumLat+sumDep*sumDep); var prec= linMis>0.0001 ? (tot/linMis).toFixed(0) : 'Perfect';
   var cy=sy, cx=sx; var rows=document.querySelectorAll('#travBody tr');
   legs.forEach(function(l,i){ var cLat= tot>0 ? -sumLat*(l.dist/tot) : 0; var cDep= tot>0 ? -sumDep*(l.dist/tot) : 0; var aLat=l.lat+cLat; var aDep=l.dep+cDep; cy+=aLat; cx+=aDep; if(rows[i]){ rows[i].querySelector('.travLat').innerText=l.lat.toFixed(3); rows[i].querySelector('.travDep').innerText=l.dep.toFixed(3); rows[i].querySelector('.travY').innerText=cy.toFixed(3); rows[i].querySelector('.travX').innerText=cx.toFixed(3); } l.cLat=cLat; l.cDep=cDep; l.aLat=aLat; l.aDep=aDep; l.y=cy; l.x=cx; });
   var html='<b>STEP-BY-STEP:</b><br>';
   legs.forEach(function(l,i){ html+='Leg '+(i+1)+' '+l.label+': Bearing '+fmtAngle(l.bearing)+', Dist '+l.dist.toFixed(3)+'m<br>Lat = '+l.dist.toFixed(3)+' × cos('+fmtAngle(l.bearing)+') = '+l.lat.toFixed(3)+'m &nbsp; Dep = '+l.dist.toFixed(3)+' × sin('+fmtAngle(l.bearing)+') = '+l.dep.toFixed(3)+'m<br>Corr Lat '+(l.cLat).toFixed(4)+' → Adj Lat '+l.aLat.toFixed(3)+' &nbsp; Corr Dep '+l.cDep.toFixed(4)+' → Adj Dep '+l.aDep.toFixed(3)+' &nbsp; Adj Y '+l.y.toFixed(3)+', X '+l.x.toFixed(3)+'<br><br>'; });
   html+='<b>TOTALS:</b><br>ΣLat = '+sumLat.toFixed(3)+'m &nbsp; ΣDep = '+sumDep.toFixed(3)+'m &nbsp; Total Dist = '+tot.toFixed(3)+'m<br><b>Linear Misclosure = √(ΣLat² + ΣDep²) = '+linMis.toFixed(3)+'m</b><br><b>Precision = Total / Misclosure = 1 : '+prec+'</b><br>';
-  html+= linMis<0.05 ? '<b style="color:green">✅ PASS — Misclosure acceptable, Bowditch adjusted coords close.</b>' : '<b style="color:red">❌ FAIL / Check — Misclosure large. Check bearings / distances for blunder before adjusting.</b>';
-  html+='<br><b>LECTURER TIP:</b> If misclosure is big, do NOT Bowditch yet. Check first/last leg for transposition. Bowditch only spreads small errors.';
+  if(linMis<0.05){
+    html+=calculatorPass('PASS — Misclosure is within the calculator working check of 0.050 m.');
+  }else{
+    html+=calculatorError('TRAVERSE MISCLOSURE EXCEEDS 0.050 m',[
+      'Linear misclosure is '+linMis.toFixed(3)+' m.',
+      'This error is larger than the working limit used by the calculator.'
+    ],{
+      possible:'A bearing was entered in the wrong convention, a distance was transposed or omitted, the leg order is wrong, or one observation contains a blunder.',
+      solution:'Do not accept Bowditch coordinates yet. Compare every bearing and distance with the field sheet; re-measure doubtful legs; confirm Y/X/N/E signs and leg sequence; recalculate after correction.'
+    });
+  }
+  html+='<br><b>Bowditch explanation:</b> The correction is distributed in proportion to each leg distance. It is suitable only after the misclosure has been checked and is not a substitute for finding a field blunder.';
   document.getElementById('travResult').innerHTML=html;
 }
-function calcCoord(){ var ay=parseFloat(document.getElementById('coordAy').value); var ax=parseFloat(document.getElementById('coordAx').value); var by=parseFloat(document.getElementById('coordBy').value); var bx=parseFloat(document.getElementById('coordBx').value); var dY=by-ay, dX=bx-ax; var dist=Math.sqrt(dY*dY+dX*dX); var brg=radToDeg(Math.atan2(dX,dY)); if(brg<0) brg+=360; var back=(brg+180)%360; document.getElementById('coordResult').innerHTML='<b>STEP:</b><br>ΔY = '+by+' − '+ay+' = '+dY.toFixed(3)+'<br>ΔX = '+bx+' − '+ax+' = '+dX.toFixed(3)+'<br>Distance = √('+dY.toFixed(3)+'² + '+dX.toFixed(3)+'²) = <b>'+dist.toFixed(3)+'m</b><br>Bearing = atan2(ΔX, ΔY) = <b>'+brg.toFixed(3)+'° = '+fmtAngle(brg)+'</b><br>Back Bearing = <b>'+fmtAngle(back)+'</b><br>Azimuth = '+fmtAngle(brg); }
+function calcCoord(){
+  var ay=calculatorNumber(document.getElementById('coordAy').value), ax=calculatorNumber(document.getElementById('coordAx').value);
+  var by=calculatorNumber(document.getElementById('coordBy').value), bx=calculatorNumber(document.getElementById('coordBx').value);
+  if(ay===null||ax===null||by===null||bx===null){
+    document.getElementById('coordResult').innerHTML=calculatorError('COORDINATES INCOMPLETE',['Y and X are required for both points.'],{possible:'One coordinate was left blank or entered as text.',solution:'Enter both Y and X coordinates for Point A and Point B, then calculate again.'}); return;
+  }
+  var dY=by-ay,dX=bx-ax,dist=Math.sqrt(dY*dY+dX*dX);
+  var brg=radToDeg(Math.atan2(dX,dY)); if(brg<0) brg+=360;
+  var back=(brg+180)%360;
+  var html='<b>STEP-BY-STEP:</b><br>ΔY = YB − YA = '+by+' − '+ay+' = '+dY.toFixed(3)+' m<br>ΔX = XB − XA = '+bx+' − '+ax+' = '+dX.toFixed(3)+' m<br>';
+  html+='Distance = √(ΔY² + ΔX²) = √('+dY.toFixed(3)+'² + '+dX.toFixed(3)+'²) = <b>'+dist.toFixed(3)+' m</b><br>';
+  html+='Bearing = atan2(ΔX, ΔY) = <b>'+brg.toFixed(3)+'° = '+fmtAngle(brg)+'</b><br>Back Bearing = <b>'+fmtAngle(back)+'</b><br>';
+  if(dist<0.001){
+    html+=calculatorError('POINTS HAVE THE SAME COORDINATES',['The calculated distance is zero.'],{possible:'The same point was entered twice, or Y and X columns were swapped.',solution:'Enter Point A and Point B with the correct Y (North) and X (East) values. Verify that Y and X are not reversed.'});
+  }else{
+    html+=calculatorPass('Coordinate distance and bearing calculated successfully.');
+  }
+  document.getElementById('coordResult').innerHTML=html;
+}
 function loadCoordEx(){ document.getElementById('coordAy').value=100; document.getElementById('coordAx').value=200; document.getElementById('coordBy').value=150; document.getElementById('coordBx').value=260; calcCoord(); }
 function renderArea(){ var tb=document.getElementById('areaBody'); if(!tb) return; tb.innerHTML=''; areaData.forEach(function(r,i){ var tr=document.createElement('tr'); tr.innerHTML='<td><input value="'+r.name+'" onchange="areaData['+i+'].name=this.value"></td><td><input type="number" step="0.001" value="'+r.y+'" onchange="areaData['+i+'].y=this.value"></td><td><input type="number" step="0.001" value="'+r.x+'" onchange="areaData['+i+'].x=this.value"></td><td><button onclick="areaData.splice('+i+',1);renderArea();calcArea()">✕</button></td>'; tb.appendChild(tr); }); }
 function addAreaRow(){ areaData.push({name:'New', y:'', x:''}); renderArea(); }
 function loadAreaEx(){ areaData=[{name:'A', y:'0', x:'0'},{name:'B', y:'10', x:'0'},{name:'C', y:'10', x:'10'},{name:'D', y:'0', x:'10'}]; renderArea(); calcArea(); }
-function calcArea(){ var pts=areaData.map(function(p){return {y:parseFloat(p.y), x:parseFloat(p.x)};}).filter(function(p){return !isNaN(p.y)&&!isNaN(p.x)}); if(pts.length<3){ document.getElementById('areaResult').innerHTML='Need 3+ points.'; return; } var sum=0; var steps=[]; for(var i=0;i<pts.length;i++){ var p1=pts[i], p2=pts[(i+1)%pts.length]; var term=p1.x*p2.y - p2.x*p1.y; sum+=term; steps.push('('+p1.x+' × '+p2.y+' − '+p2.x+' × '+p1.y+') = '+term.toFixed(3)); } var area=Math.abs(sum)/2; document.getElementById('areaResult').innerHTML='<b>SHOELACE:</b><br>'+steps.join('<br>')+'<br>Σ = '+sum.toFixed(3)+'<br><b>Area = ½ × |Σ| = '+area.toFixed(3)+' m²</b><br>= '+(area/10000).toFixed(4)+' ha'; }
+function calcArea(){
+  var pts=[], issues=[];
+  areaData.forEach(function(p,i){
+    var y=calculatorNumber(p.y),x=calculatorNumber(p.x);
+    if(y===null||x===null) issues.push('Point '+(i+1)+' ('+(p.name||'unnamed')+') needs both Y and X coordinates.');
+    else pts.push({name:p.name||('Point '+(i+1)),y:y,x:x});
+  });
+  if(issues.length||pts.length<3){
+    if(pts.length<3) issues.push('Enter at least three complete coordinate points.');
+    document.getElementById('areaResult').innerHTML=calculatorError('AREA CANNOT BE CALCULATED',issues,{possible:'A coordinate is missing, the point is out of sequence, or Y and X values were entered in the wrong columns.',solution:'Complete at least three points and enter them in clockwise or anticlockwise boundary order. Check Y (North) and X (East) columns.'}); return;
+  }
+  var sum=0,steps=[];
+  for(var i=0;i<pts.length;i++){
+    var p1=pts[i],p2=pts[(i+1)%pts.length],term=p1.x*p2.y-p2.x*p1.y;
+    sum+=term; steps.push(p1.name+'→'+p2.name+': ('+p1.x+' × '+p2.y+' − '+p2.x+' × '+p1.y+') = '+term.toFixed(3));
+  }
+  var area=Math.abs(sum)/2;
+  var html='<b>SHOELACE STEP-BY-STEP:</b><br>'+steps.join('<br>')+'<br>Σ = '+sum.toFixed(3)+'<br><b>Area = ½ × |Σ| = '+area.toFixed(3)+' m²</b><br>= '+(area/10000).toFixed(4)+' ha';
+  if(area<0.001){
+    html+=calculatorError('AREA IS ZERO',['All usable points are the same or lie on one straight line.'],{possible:'Points were copied incorrectly, duplicate coordinates were used, or points are not entered around a closed boundary.',solution:'Check all Y/X pairs, remove duplicate points, and enter the boundary points in order.'});
+  }else{
+    html+=calculatorPass('Area calculation completed. Absolute value prevents a negative area.');
+  }
+  document.getElementById('areaResult').innerHTML=html;
+}
 function toggleVol(){ var m=document.getElementById('volMethod').value; document.getElementById('volSimple').style.display = m==='simple'?'block':'none'; document.getElementById('volEnd').style.display = m==='endarea'?'block':'none'; }
-function calcVol(){ var m=document.getElementById('volMethod').value; if(m==='simple'){ var a=parseFloat(document.getElementById('volArea').value); var d=parseFloat(document.getElementById('volDepth').value); document.getElementById('volResult').innerHTML='Volume = Area × Depth = '+a+' × '+d+' = <b>'+(a*d).toFixed(3)+' m³</b>'; } else { var a1=parseFloat(document.getElementById('volA1').value); var a2=parseFloat(document.getElementById('volA2').value); var dist=parseFloat(document.getElementById('volDist').value); var vol=(a1+a2)/2*dist; document.getElementById('volResult').innerHTML='Volume = (A1 + A2)/2 × Distance = ('+a1+' + '+a2+')/2 × '+dist+' = <b>'+vol.toFixed(3)+' m³</b><br><i>End Area method — for earthworks between 2 cross-sections.</i>'; } }
-function calcTach(){ var K=parseFloat(document.getElementById('tachK').value)||100; var C=parseFloat(document.getElementById('tachC').value)||0; var top=parseFloat(document.getElementById('tachTop').value); var mid=parseFloat(document.getElementById('tachMid').value); var bot=parseFloat(document.getElementById('tachBot').value); var ang=parseAngle(document.getElementById('tachAng').value)||0; var hir=parseFloat(document.getElementById('tachHI').value)||0; var S=top-bot; var rad=degToRad(ang); var hor=K*S*Math.cos(rad)*Math.cos(rad)+C*Math.cos(rad); var vert=(K*S/2)*Math.sin(2*rad)+C*Math.sin(rad); var rl=hir+vert-mid; document.getElementById('tachResult').innerHTML='<b>STEP:</b><br>S = Top − Bottom = '+top+' − '+bot+' = <b>'+S.toFixed(3)+'m</b><br>Check Middle: (Top+Bottom)/2 = '+((top+bot)/2).toFixed(3)+' (should = '+mid+') '+(Math.abs((top+bot)/2-mid)<0.005?'✅':'⚠️ Check staff reading')+'<br>Hor Dist = K × S × cos²(θ) + C × cos(θ) = '+K+' × '+S.toFixed(3)+' × cos²('+fmtAngle(ang)+') = <b>'+hor.toFixed(3)+'m</b><br>Vert Dist = (K × S / 2) × sin(2θ) + C × sin(θ) = <b>'+vert.toFixed(3)+'m</b><br>RL of point = HI RL + Vert − Middle = '+hir+' + '+vert.toFixed(3)+' − '+mid+' = <b>'+rl.toFixed(3)+'</b>'; }
+function calcVol(){
+  var m=document.getElementById('volMethod').value;
+  if(m==='simple'){
+    var a=calculatorNumber(document.getElementById('volArea').value),d=calculatorNumber(document.getElementById('volDepth').value);
+    var issues=[]; if(a===null) issues.push('Area is missing or invalid.'); if(d===null) issues.push('Depth or height is missing or invalid.');
+    if(issues.length||a<0||d<0){
+      if(a!==null&&a<0) issues.push('Area cannot be negative.'); if(d!==null&&d<0) issues.push('Depth cannot be negative.');
+      document.getElementById('volResult').innerHTML=calculatorError('VOLUME INPUT ERROR',issues,{possible:'An area or depth was omitted, entered as text, or recorded with a negative sign.',solution:'Enter positive area and depth values in the correct units, then calculate again.'}); return;
+    }
+    var vol=a*d;
+    document.getElementById('volResult').innerHTML='<b>STEP-BY-STEP:</b><br>Volume = Area × Depth<br>= '+a+' m² × '+d+' m<br>= <b>'+vol.toFixed(3)+' m³</b>'+calculatorPass('Units are consistent: m² × m = m³.');
+  }else{
+    var a1=calculatorNumber(document.getElementById('volA1').value),a2=calculatorNumber(document.getElementById('volA2').value),dist=calculatorNumber(document.getElementById('volDist').value);
+    var issues=[]; if(a1===null) issues.push('Area 1 is missing or invalid.'); if(a2===null) issues.push('Area 2 is missing or invalid.'); if(dist===null) issues.push('Distance is missing or invalid.');
+    if(issues.length||a1<0||a2<0||dist<=0){
+      if(a1!==null&&a1<0) issues.push('Area 1 cannot be negative.'); if(a2!==null&&a2<0) issues.push('Area 2 cannot be negative.'); if(dist!==null&&dist<=0) issues.push('Distance must be greater than zero.');
+      document.getElementById('volResult').innerHTML=calculatorError('END-AREA VOLUME INPUT ERROR',issues,{possible:'A cross-sectional area or distance was omitted, reversed, or entered with invalid units.',solution:'Enter both positive end areas and a positive distance between sections. Keep all areas in m² and distance in m.'}); return;
+    }
+    var vol=(a1+a2)/2*dist;
+    document.getElementById('volResult').innerHTML='<b>END-AREA STEP-BY-STEP:</b><br>Mean Area = (A1 + A2)/2 = ('+a1+' + '+a2+')/2 = '+((a1+a2)/2).toFixed(3)+' m²<br>Volume = Mean Area × Distance = '+((a1+a2)/2).toFixed(3)+' × '+dist+' = <b>'+vol.toFixed(3)+' m³</b>'+calculatorPass('End-area volume calculated.');
+  }
+}
+function calcTach(){
+  var kInput=document.getElementById('tachK').value.trim(),cInput=document.getElementById('tachC').value.trim();
+  var K=kInput===''?100:calculatorNumber(kInput),C=cInput===''?0:calculatorNumber(cInput);
+  var top=calculatorNumber(document.getElementById('tachTop').value),mid=calculatorNumber(document.getElementById('tachMid').value),bot=calculatorNumber(document.getElementById('tachBot').value);
+  var ang=parseAngle(document.getElementById('tachAng').value),hir=calculatorNumber(document.getElementById('tachHI').value);
+  var issues=[];
+  if(top===null) issues.push('Top hair reading is missing.');
+  if(mid===null) issues.push('Middle hair reading is missing.');
+  if(bot===null) issues.push('Bottom hair reading is missing.');
+  if(ang===null) issues.push('Vertical angle is missing or invalid. Use a degree, D-M-S, or decimal-degree value.');
+  if(hir===null) issues.push('Instrument height / HI RL is missing.');
+  if(K===null) issues.push('Stadia constant K is missing.'); if(C===null) issues.push('Stadia constant C is missing.');
+  if(top!==null&&bot!==null&&top<=bot) issues.push('Top reading must be greater than the bottom reading.');
+  if(K!==null&&K<=0) issues.push('K must be greater than zero.');
+  if(C!==null&&C<0) issues.push('C cannot be negative.');
+  if(issues.length){ document.getElementById('tachResult').innerHTML=calculatorError('TACHEOMETRY INPUT ERROR',issues,{possible:'Staff hair readings were reversed or omitted, the instrument constants were incorrect, or the vertical angle format was not recognised.',solution:'Enter Top, Middle and Bottom readings in metres; top must exceed bottom. Enter a valid vertical angle and the instrument K, C and HI RL.'}); return; }
+  var S=top-bot,rad=degToRad(ang);
+  var hor=K*S*Math.cos(rad)*Math.cos(rad)+C*Math.cos(rad);
+  var vert=(K*S/2)*Math.sin(2*rad)+C*Math.sin(rad);
+  var rl=hir+vert-mid;
+  var midCheck=(top+bot)/2,midError=Math.abs(midCheck-mid);
+  var html='<b>STEP-BY-STEP:</b><br>S = Top − Bottom = '+top.toFixed(3)+' − '+bot.toFixed(3)+' = <b>'+S.toFixed(3)+' m</b><br>';
+  html+='Middle-reading check = (Top + Bottom)/2 = '+midCheck.toFixed(3)+' m';
+  if(midError<=0.005){ html+=' — <b>PASS</b> (differs from entered middle by '+midError.toFixed(3)+' m).<br>'; }
+  else{ html+=' — <b>CHECK REQUIRED</b><br>'+calculatorError('STAFF MIDDLE READING DOES NOT MATCH',[
+    'The midpoint is '+midCheck.toFixed(3)+' m, but entered Middle is '+mid.toFixed(3)+' m.',
+    'Difference = '+midError.toFixed(3)+' m.'
+  ],{possible:'A transcription error, a wrong hair reading, or staff readings entered in the wrong order.',solution:'Check the original stadia staff: Middle should equal the mean of Top and Bottom within the instrument/reading tolerance. Re-enter the three readings.'})+'<br>'; }
+  html+='Horizontal distance = K × S × cos²(θ) + C × cos(θ)<br>= '+K+' × '+S.toFixed(3)+' × cos²('+fmtAngle(ang)+') + '+C+' × cos('+fmtAngle(ang)+') = <b>'+hor.toFixed(3)+' m</b><br>';
+  html+='Vertical component = (K × S / 2) × sin(2θ) + C × sin(θ) = <b>'+vert.toFixed(3)+' m</b><br>';
+  html+='RL of point = HI RL + Vertical component − Middle reading<br>= '+hir.toFixed(3)+' + '+vert.toFixed(3)+' − '+mid.toFixed(3)+' = <b>'+rl.toFixed(3)+' m</b>';
+  document.getElementById('tachResult').innerHTML=html;
+}
 function loadTachEx(){ document.getElementById('tachTop').value=2.450; document.getElementById('tachMid').value=1.850; document.getElementById('tachBot').value=1.250; document.getElementById('tachAng').value='5-10-00'; document.getElementById('tachHI').value=100.000; calcTach(); }
-function calcSetOut(){ var y1=parseFloat(document.getElementById('setY1').value); var x1=parseFloat(document.getElementById('setX1').value); var y2=parseFloat(document.getElementById('setY2').value); var x2=parseFloat(document.getElementById('setX2').value); var y0=parseFloat(document.getElementById('setY0').value); var x0=parseFloat(document.getElementById('setX0').value); var dY=y2-y1, dX=x2-x1; var dist=Math.sqrt(dY*dY+dX*dX); var brg=radToDeg(Math.atan2(dX,dY)); if(brg<0) brg+=360; var brgRef=radToDeg(Math.atan2(x0-x1,y0-y1)); if(brgRef<0) brgRef+=360; var angle=brg-brgRef; if(angle<0) angle+=360; document.getElementById('setResult').innerHTML='<b>SETTING OUT:</b><br>Stand at Control ('+y1+', '+x1+')<br>Backsight to Reference ('+y0+', '+x0+') — Bearing to Reference = '+fmtAngle(brgRef)+'<br>Bearing to Peg = <b>'+fmtAngle(brg)+'</b><br><b>Turn angle from Reference = '+fmtAngle(angle)+'</b> (clockwise from backsight)<br><b>Measure distance = '+dist.toFixed(3)+'m</b> from Control to Peg<br>Put peg at ('+y2+', '+x2+')<br><i>Check: Distance should match tape / EDM.</i>'; }
+function calcSetOut(){
+  var y1=calculatorNumber(document.getElementById('setY1').value),x1=calculatorNumber(document.getElementById('setX1').value);
+  var y2=calculatorNumber(document.getElementById('setY2').value),x2=calculatorNumber(document.getElementById('setX2').value);
+  var y0=calculatorNumber(document.getElementById('setY0').value),x0=calculatorNumber(document.getElementById('setX0').value);
+  var issues=[];
+  if(y1===null||x1===null) issues.push('Control Y and X coordinates are incomplete.');
+  if(y2===null||x2===null) issues.push('Peg Y and X coordinates are incomplete.');
+  if(y0===null||x0===null) issues.push('Backsight/reference Y and X coordinates are incomplete.');
+  if(issues.length){ document.getElementById('setResult').innerHTML=calculatorError('SETTING-OUT INPUTS INCOMPLETE',issues,{possible:'Required coordinate fields were left blank or entered incorrectly.',solution:'Enter Y and X for Control, Peg and Reference. Confirm Y is North and X is East, then calculate again.'}); return; }
+  var dY=y2-y1,dX=x2-x1,dist=Math.sqrt(dY*dY+dX*dX);
+  var brg=radToDeg(Math.atan2(dX,dY)); if(brg<0) brg+=360;
+  var brgRef=radToDeg(Math.atan2(x0-x1,y0-y1)); if(brgRef<0) brgRef+=360;
+  var clockwise=(brg-brgRef+360)%360,anticlockwise=(brgRef-brg+360)%360;
+  var html='<b>SETTING-OUT STEP-BY-STEP:</b><br>';
+  html+='Control → Peg: ΔY = '+y2+' − '+y1+' = '+dY.toFixed(3)+'; ΔX = '+x2+' − '+x1+' = '+dX.toFixed(3)+'<br>';
+  html+='Bearing to Peg = atan2(ΔX,ΔY) = <b>'+fmtAngle(brg)+'</b><br>';
+  html+='Backsight/reference bearing = <b>'+fmtAngle(brgRef)+'</b><br>';
+  html+='Clockwise angle to turn = <b>'+fmtAngle(clockwise)+'</b><br>';
+  html+='Anticlockwise angle = <b>'+fmtAngle(anticlockwise)+'</b><br>';
+  html+='Field distance = √(ΔY²+ΔX²) = <b>'+dist.toFixed(3)+' m</b><br>';
+  if(dist<0.001){
+    html+=calculatorError('CONTROL AND PEG COORDINATES ARE THE SAME',['Distance is zero, so no peg position can be marked.'],{possible:'Control and peg coordinates were duplicated, or Y and X columns were reversed consistently.',solution:'Check the survey coordinates and enter a distinct peg coordinate. Recheck Y (North) and X (East) before setting out.'});
+  }else if(Math.sqrt((y0-y1)*(y0-y1)+(x0-x1)*(x0-x1))<0.001){
+    html+=calculatorError('CONTROL AND REFERENCE COORDINATES ARE THE SAME',['Bearing to the reference point cannot be defined.'],{possible:'The backsight point was entered as the control station, or the coordinate values were duplicated.',solution:'Use a distinct reference point visible from the control station and enter its correct Y/X coordinates.'});
+  }else{
+    html+=calculatorPass('Calculated peg bearing and distance are ready for field use.');
+  }
+  document.getElementById('setResult').innerHTML=html;
+}
 
 
 function makeSurveyTablesScrollable(){
@@ -1414,7 +1575,7 @@ renderFB(); calcFB(); renderLev('HI'); renderLev('RF'); renderPapers();
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function() {
-    var designVersion='smart-survey-design-v13';
+    var designVersion='smart-survey-design-v14';
     if(localStorage.getItem('smartSurveyDesignVersion')!==designVersion){
       localStorage.setItem('smartSurveyDesignVersion',designVersion);
       Promise.all([
@@ -1427,7 +1588,7 @@ if ('serviceWorker' in navigator) {
       ]).finally(function(){ location.reload(); });
       return;
     }
-    navigator.serviceWorker.register('sw.js?v=13').then(function(registration){
+    navigator.serviceWorker.register('sw.js?v=14').then(function(registration){
       if(registration.update) registration.update();
       console.log('SW ok');
     }).catch(function(){});
