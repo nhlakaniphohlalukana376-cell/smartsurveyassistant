@@ -160,8 +160,33 @@ td:nth-child(6){background:#fffaf0}
 <div class="menuGrid">
 <div class="menuCard" onclick="show('FORMULAS')"><h3>🧾 SURVEY FORMULAS</h3><p>Formula reference with the exact calculator or levelling problem where each formula applies.</p><button class="action">View Formulas →</button></div>
 <div class="menuCard" onclick="show('EX')"><h3>📘 Worked Examples</h3><p>HI, Rise &amp; Fall and CL/CR worked solutions.</p><button class="action">Open Examples →</button></div>
+<div class="menuCard" onclick="show('PAPER')" style="border-color:#315a9a;background:#edf5ff"><h3>📄 Past Papers</h3><p>Add links, upload PDFs and save past question papers.</p><button class="action">Open Past Papers →</button></div>
 <div class="menuCard" onclick="show('NOTES')" style="border-color:#059669;background:#f0fdf4"><h3>🗒️ SURVEY NOTES</h3><p>Add PDF, Word, text files or web links, then save and study your notes.</p><button class="action">Open Notes →</button></div>
 </div>
+</div>
+
+<!-- PAST PAPERS -->
+<div id="panelPAPER" style="display:none">
+<div class="card"><h2 style="margin:0">📄 PAST PAPERS <button class="sec" onclick="show('LEARNING')">← Learning Centre</button></h2></div>
+<div class="card">
+<b>Title:</b> <input id="ppTitle" class="top" placeholder="e.g. 2024 Test 2">
+<b>Year:</b> <input id="ppYear" class="top" placeholder="2024">
+<b>Topic:</b> <select id="ppTopic" class="top"><option>Levelling - HI</option><option>Levelling - Rise &amp; Fall</option><option>Field Book - CL CR</option><option>Traverse</option><option>Other</option></select><br>
+<b>Link:</b> <input id="ppLink" class="top" style="width:70%" placeholder="Paste Drive / PDF link"><br>
+<b>Upload PDF:</b> <input type="file" id="ppPdfFile" accept=".pdf,application/pdf" onchange="handlePaperPdf(this)" style="display:none">
+<button class="action" onclick="document.getElementById('ppPdfFile').click()" style="font-size:20px;padding:8px 14px">📄 + Upload PDF</button>
+<span id="ppPdfStatus" class="small"></span><br>
+<div id="ppPdfPreview" class="calcBox" style="display:none"><b>PDF text read:</b><br><span id="ppPdfText"></span><br><button class="sec" onclick="usePaperPdfText()">Use This Text as Question →</button> <button class="sec" onclick="solvePaperPdfWithAI()">🤖 Solve This PDF With AI →</button></div>
+<b>Question:</b><br><textarea id="ppNotes" class="top" placeholder="Paste question..."></textarea><br>
+<button class="action" onclick="addPaper()">+ ADD PAST PAPER</button>
+<button class="sec" onclick="loadSamplePapers()">Load 3 Samples</button>
+<button class="sec" onclick="clearPapers()">Clear All</button>
+</div>
+<div class="card">
+<b>Filter:</b> <select id="ppFilter" class="top" onchange="renderPapers()"><option>All Topics</option><option>Levelling - HI</option><option>Levelling - Rise &amp; Fall</option><option>Field Book - CL CR</option><option>Traverse</option><option>Other</option></select>
+<span id="ppCount" class="small"></span><div id="ppList"></div>
+</div>
+<div class="card scanBox"><b>📄 Scan a Past Paper PDF:</b> Go to AI page → Scan Photo / PDF → Choose PDF → AI reads it and solves it. Then click Add Paper to save it here.</div>
 </div>
 
 <!-- SURVEY NOTES -->
@@ -905,7 +930,7 @@ function askAIFromScan(){
 
 // ---------- APP LOGIC (FB / HI / RF / PAPERS) ----------
 let fbData=[{stn:'A', cl:'', cr:''},{stn:'B', cl:'', cr:''},{stn:'C', cl:'', cr:''},{stn:'D - Close', cl:'', cr:''}];
-function show(mode){ ['MENU','AI','FEEDBACK','FB','HI','RF','EX','CAL','PROJ','LEARNING','NOTES','FORMULAS'].forEach(function(m){ var btn=document.getElementById('btn'+m); if(btn) btn.className = m===mode?'active':(m==='AI'?'aiBtn':''); var panel=document.getElementById('panel'+m); if(panel) panel.style.display = m===mode?'block':'none'; }); if(mode==='FB') renderFB(); if(mode==='HI') renderLev('HI'); if(mode==='RF') renderLev('RF'); if(mode==='NOTES') renderLearningNotes(); if(mode==='CAL'){ renderTrav(); renderArea(); calcTrav(); } if(mode==='PROJ') renderProjects(); if(typeof gtag==='function'){ gtag('event','screen_view',{app_section:mode, page_title:'Smart Survey Assistant - '+mode}); } }
+function show(mode){ ['MENU','AI','FEEDBACK','FB','HI','RF','EX','PAPER','CAL','PROJ','LEARNING','NOTES','FORMULAS'].forEach(function(m){ var btn=document.getElementById('btn'+m); if(btn) btn.className = m===mode?'active':(m==='AI'?'aiBtn':''); var panel=document.getElementById('panel'+m); if(panel) panel.style.display = m===mode?'block':'none'; }); if(mode==='FB') renderFB(); if(mode==='HI') renderLev('HI'); if(mode==='RF') renderLev('RF'); if(mode==='PAPER') renderPapers(); if(mode==='NOTES') renderLearningNotes(); if(mode==='CAL'){ renderTrav(); renderArea(); calcTrav(); } if(mode==='PROJ') renderProjects(); if(typeof gtag==='function'){ gtag('event','screen_view',{app_section:mode, page_title:'Smart Survey Assistant - '+mode}); } }
 
 // ---------- PAST PAPERS PDF UPLOAD ----------
 var paperPdfText="";
@@ -1013,7 +1038,7 @@ function loadProject(idx){
     if(d.tach){ document.getElementById('tachK').value=d.tach.k; document.getElementById('tachC').value=d.tach.c; document.getElementById('tachTop').value=d.tach.top; document.getElementById('tachMid').value=d.tach.mid; document.getElementById('tachBot').value=d.tach.bot; document.getElementById('tachAng').value=d.tach.ang; document.getElementById('tachHI').value=d.tach.hi; }
     if(d.setout){ document.getElementById('setY1').value=d.setout.y1; document.getElementById('setX1').value=d.setout.x1; document.getElementById('setY2').value=d.setout.y2; document.getElementById('setX2').value=d.setout.x2; document.getElementById('setY0').value=d.setout.y0; document.getElementById('setX0').value=d.setout.x0; }
     if(d.papers && typeof savePapers==='function') savePapers(d.papers);
-    renderFB(); calcFB(); renderLev('HI'); calcLev('HI'); renderLev('RF'); calcLev('RF'); renderTrav(); calcTrav(); renderArea(); calcArea(); calcCoord(); calcVol(); calcTach(); calcSetOut();
+    renderFB(); calcFB(); renderLev('HI'); calcLev('HI'); renderLev('RF'); calcLev('RF'); renderTrav(); calcTrav(); renderArea(); calcArea(); calcCoord(); calcVol(); calcTach(); calcSetOut(); if(typeof renderPapers==='function') renderPapers();
     if(d.chat && document.getElementById('chat')) document.getElementById('chat').innerHTML=d.chat;
   }catch(e){ alert('Could not load project fully: '+e.message); }
   // Go to the page with the work so user SEES it - not stay on Projects
@@ -1740,14 +1765,14 @@ function makeSurveyTablesScrollable(){
 }
 
 makeSurveyTablesScrollable();
-renderFB(); calcFB(); renderLev('HI'); renderLev('RF');
+renderFB(); calcFB(); renderLev('HI'); renderLev('RF'); renderPapers();
 renderLearningNotes();
 </script>
 
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function() {
-    var designVersion='smart-survey-design-v18';
+    var designVersion='smart-survey-design-v19';
     if(localStorage.getItem('smartSurveyDesignVersion')!==designVersion){
       localStorage.setItem('smartSurveyDesignVersion',designVersion);
       Promise.all([
@@ -1760,7 +1785,7 @@ if ('serviceWorker' in navigator) {
       ]).finally(function(){ location.reload(); });
       return;
     }
-    navigator.serviceWorker.register('sw.js?v=18').then(function(registration){
+    navigator.serviceWorker.register('sw.js?v=19').then(function(registration){
       if(registration.update) registration.update();
       console.log('SW ok');
     }).catch(function(){});
