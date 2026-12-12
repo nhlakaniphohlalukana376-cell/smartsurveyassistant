@@ -67,6 +67,9 @@ button.sec{background:#e2e8f0;padding:10px 12px;border:none;border-radius:8px;cu
 .aiScanCard{background:linear-gradient(145deg,#f8f7ff,#eef4ff)!important;border:1px dashed #7c70c9!important}.aiScanActions{display:flex;align-items:center;gap:10px}.aiScanActions .action{width:52px;height:52px;padding:0!important;border-radius:50%!important;font-size:24px!important}
 .aiQuickGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:10px}.aiQuickGrid button{text-align:left;border-radius:9px!important;margin:0!important;line-height:1.25}
 .aiChatCard{background:#fbfdff!important}.chatBox{border:0!important;background:transparent!important;min-height:300px!important;max-height:520px;padding:4px!important}.msg{border-radius:14px!important;padding:13px 15px!important}.msg.ai{border:1px solid #dde7f1!important;box-shadow:0 4px 14px rgba(25,58,91,.05)}.msg.user{background:linear-gradient(135deg,#315a9a,#263f76)!important}
+.chatComposer{margin-top:12px;border:1px solid #ccd8e5;border-radius:16px;background:#fff;padding:8px!important;box-shadow:0 8px 22px rgba(24,58,88,.07)}
+.chatInputRow{display:flex;align-items:flex-end;gap:7px}.chatInput{flex:1;min-height:44px!important;max-height:150px!important;height:auto!important;resize:none!important;border:0!important;background:#f8fafc!important;border-radius:12px!important;padding:12px!important;font-size:15px!important;line-height:20px!important}.chatInput:focus{outline:none!important}
+.chatToolButton,.chatSendButton{border:0;border-radius:50%;width:40px;height:40px;flex:0 0 40px;cursor:pointer;font-size:20px}.chatToolButton{background:#edf3f8;color:#173a5b}.chatSendButton{background:#315a9a;color:#fff;font-weight:bold}.chatComposerOptions{display:flex;justify-content:space-between;align-items:center;margin-top:7px}.chatComposerOptions .sec{margin:0!important;padding:7px 10px!important}.chatComposer #scanPreview{max-height:180px}
 .scanBox{background:#f5f3ff;border:2px dashed #7c3aed;border-radius:12px;padding:12px;margin-top:10px}
 #scanPreview{max-width:100%;max-height:220px;display:none;border-radius:8px;margin-top:8px}
 .feedbackGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0}
@@ -276,47 +279,28 @@ td:nth-child(6){background:#fffaf0}
 <div class="card aiHero"><h2 style="margin:0">🤖 AI SURVEY ASSISTANT</h2><p class="small" style="margin:8px 0 12px">Your surveying tutor for calculations, field checks and step-by-step explanations.</p>
 <button class="sec" onclick="show('MENU')">← Main Menu</button> <button class="action" onclick="testAI()">Ask AI</button>
 </div>
-<div class="card aiScanCard"><h3 style="margin:0">📷 Scan a field book or document</h3><p class="small">Add a photo or PDF. The AI will read and check the surveying work.</p>
+<div class="aiWorkspace">
+<div class="card aiChatCard">
+<h3 style="margin:0 0 8px">Conversation</h3>
+<div id="chat" class="chatBox"><div class="msg ai">Hi! I can help with surveying calculations and act as your tutor. Ask me a question, paste field-book data, add a document, or take a photo of your work.</div></div>
+<div class="aiComposer chatComposer">
 <input type="file" id="scanFile" accept="image/*,.pdf,.png,.jpg,.jpeg" onchange="handleScanFile(this)" style="display:none">
 <input type="file" id="cameraFile" accept="image/*" capture="environment" onchange="handleScanFile(this)" style="display:none">
-<div class="aiScanActions">
-<button class="action" onclick="document.getElementById('scanFile').click()" title="Add document or photo" style="font-size:28px;line-height:1;padding:10px 18px;border-radius:50%;width:56px;height:56px">+</button>
-<button class="action" onclick="document.getElementById('cameraFile').click()" title="Take photo" style="font-size:26px;line-height:1;padding:10px 14px;border-radius:50%;width:56px;height:56px">📷</button>
-<span class="small"><b>Choose a file or take a clear photo</b></span>
+<div class="chatInputRow">
+<button class="chatToolButton" type="button" onclick="document.getElementById('scanFile').click()" title="Add document or photo">+</button>
+<button class="chatToolButton" type="button" onclick="document.getElementById('cameraFile').click()" title="Take photo">📷</button>
+<textarea id="aiInput" class="chatInput" rows="1" placeholder="Message the surveying assistant..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();askAI();}"></textarea>
+<button class="chatSendButton" type="button" onclick="askAI()" title="Send message">↑</button>
+</div>
+<div class="chatComposerOptions">
+<label class="small"><input type="checkbox" id="onlineResearch"> Allow live web search</label>
+<button class="sec" type="button" onclick="clearChat()">Clear chat</button>
 </div>
 <div id="scanStatus" class="small"></div>
 <img id="scanPreview">
-<div id="scanTextBox" class="calcBox" style="display:none"><b>Text AI read from your photo / PDF:</b><p class="small">Review and correct any OCR mistakes before asking AI.</p><textarea id="scannedTextEdit"></textarea><br><button class="action" onclick="askAIFromScan()">🤖 Ask AI About This Scanned Text →</button></div>
-<p class="small"><b>Tips for good scan:</b> Photo straight, bright light, no shadow, numbers clear. If OCR misreads 1.542 as 1.542 or 1.452, fix the number in the box below before asking AI. For PDF, AI reads the real text — very accurate.</p>
+<div id="scanTextBox" class="calcBox" style="display:none"><b>Text read from the file:</b><p class="small">Review and correct OCR mistakes before sending.</p><textarea id="scannedTextEdit"></textarea><br><button class="action" onclick="askAIFromScan()">Ask AI about this text</button></div>
 </div>
-
-<div class="aiWorkspace">
-<div class="card aiComposer"><h3 style="margin:0 0 10px">💬 Ask or paste your work</h3>
-<textarea id="aiInput" class="big" placeholder="Ask a surveying question, or paste a field book and its values..."></textarea><br>
-<label class="small" style="display:inline-block;margin:8px 8px 8px 0"><input type="checkbox" id="onlineResearch" checked> 🌐 Search/extract information online</label>
-<button class="action" onclick="askAI()">🤖 Ask AI / Check / Solve →</button>
-<button class="sec" onclick="clearChat()">Clear Chat</button>
-<div style="margin-top:12px"><b>Popular surveying topics</b><br><div class="aiQuickGrid">
-<button class="sec" onclick="quickAI('How does levelling help in civil engineering?')">Uses of levelling</button>
-<button class="sec" onclick="quickAI('How do I set up an automatic level step by step?')">Set up auto level</button>
-<button class="sec" onclick="quickAI('How do I set up and use a total station step by step?')">Set up total station</button>
-<button class="sec" onclick="quickAI('Explain BS, IS, FS and change points.')">BS / IS / FS / CP</button>
-<button class="sec" onclick="quickAI('What are the common errors in levelling and how can I prevent them?')">Levelling errors</button>
-<button class="sec" onclick="quickAI('Explain contour lines and how surveyors use them.')">Contours</button>
-<button class="sec" onclick="quickAI('How do I set up and use a theodolite?')">Theodolite</button>
-<button class="sec" onclick="quickAI('Teach me differential and profile levelling, including field procedure.')">Differential / profile levelling</button>
-<button class="sec" onclick="quickAI('How do I set out a building using surveying methods?')">Building set-out</button>
-<button class="sec" onclick="quickAI('Explain traverse surveying, closed traverses and checks.')">Traverse surveying</button>
-<button class="sec" onclick="quickAI('Explain GNSS and how surveyors use GPS equipment.')">GNSS / GPS</button>
-<button class="sec" onclick="quickAI('Explain bearings, azimuths and how to read quadrantal bearings.')">Bearings and azimuths</button>
-<button class="sec" onclick="quickAI('Explain chain and tape surveying and its corrections.')">Chain / tape surveying</button>
-<button class="sec" onclick="quickAI('Explain survey control points, datums, benchmarks and coordinate reference systems in simple English and field practice.')">Control, datums & benchmarks</button>
-</div></div></div>
-<div class="card aiChatCard"><h3 style="margin:0 0 8px">Conversation</h3><div id="chat" class="chatBox"><div class="msg ai"><b>🤖 AI:</b> Hi! I can help with surveying calculations and act as your tutor.
-
-Ask me anything — levelling, Rise & Fall, Height of Collimation, Field Book, Traverse, Coordinates, or paste your assignment.
-
-Or tap + to add a document / photo, or 📷 to take a photo of your book.</div></div></div>
+</div>
 </div>
 </div>
 
@@ -675,12 +659,12 @@ function aiAnswer(raw){
   }
 }
 var aiConversation=[];
-function addChat(u,a){ var chat=document.getElementById('chat'); var du=document.createElement('div'); du.className='msg user'; du.innerText='You: '+u; chat.appendChild(du); var da=document.createElement('div'); da.className='msg ai'; da.innerText='🤖 AI: '+a; chat.appendChild(da); chat.scrollTop=chat.scrollHeight; if(u && u!=='(empty)' && a){ aiConversation.push({user:u,assistant:a}); if(aiConversation.length>12) aiConversation.shift(); } }
+function addChat(u,a){ var chat=document.getElementById('chat'); var cleanUser=String(u||'').replace(/^You:\s*/i,''); var du=document.createElement('div'); du.className='msg user'; du.innerText=cleanUser; chat.appendChild(du); var da=document.createElement('div'); da.className='msg ai'; da.innerText=a; chat.appendChild(da); chat.scrollTop=chat.scrollHeight; if(cleanUser && cleanUser!=='(empty)' && a){ aiConversation.push({user:cleanUser,assistant:a}); if(aiConversation.length>12) aiConversation.shift(); } }
 function addUserChat(u){
   var chat=document.getElementById('chat');
   var du=document.createElement('div');
   du.className='msg user';
-  du.innerText='You: '+u;
+  du.innerText=String(u||'').replace(/^You:\s*/i,'');
   chat.appendChild(du);
   chat.scrollTop=chat.scrollHeight;
 }
@@ -688,7 +672,7 @@ function addAssistantOnly(a){
   var chat=document.getElementById('chat');
   var da=document.createElement('div');
   da.className='msg ai';
-  da.innerText='🤖 AI: '+a;
+  da.innerText=a;
   chat.appendChild(da);
   chat.scrollTop=chat.scrollHeight;
 }
@@ -702,13 +686,25 @@ function shouldSearchOnline(raw){
   var box=document.getElementById('onlineResearch');
   var text=(raw||'').trim();
   if(!navigator.onLine || (box && !box.checked) || text.length<12) return false;
-  if(/https?:\/\//i.test(text)) return true;
+  if(/(?:what|which|how)\s+(?:can|could|do|does)\s+(?:you|it|the assistant)\b|what are you (?:able to )?help|what do you (?:help|do)|(?:features|capabilities|services|ability)\b/i.test(text)) return false;
+  if(/^(?:hi|hello|hey|thanks|thank you)\b/i.test(text)) return false;
+  if(/https?:\/\//i.test(text)) return /\b(?:survey|levell|benchmark|traverse|tacheometry|theodolite|datum|coordinate|cadastral|geodetic|field book)\b/i.test(text);
   if(/starting\s*rl|bs\s*=|fs\s*=|bearing.*distance|coordinates.*\(/i.test(text)) return false;
-  return /^(what|who|which|when|where|why|how|explain|tell|define|search|current|latest|compare|find)\b/i.test(text) || aiConversation.length>0;
+  var surveyContext=/\b(?:levell(?:ing|ed)|benchmark|traverse|traversing|tacheometry|stadia|theodolite|total station|survey(?:ing|or|ors)?|datum|coordinates?|field book|rise and fall|collimation|setting out|geodetic|cadastral|topographic)\b/i.test(text);
+  var wantsLive=/^(?:search|find|look up|check online|online|current|latest)\b/i.test(text) ||
+    /\b(?:2025|2026|this year|today|latest|current|recent|official standard|south african standard|country specific|regulation|code of practice)\b/i.test(text);
+  if(wantsLive) return surveyContext;
+  if(/^(?:what is|what are|define|explain|how does|how do|how is|how to|tell me about)\b/i.test(text)) return false;
+  return surveyContext && /\b(?:latest|current|recent|official|online|search|find)\b/i.test(text);
 }
 async function fetchOnlineInfo(query){
   var direct=(query.match(/https?:\/\/[^\s]+/)||[null])[0];
   var response;
+  function isRelevantSurveyText(text){
+    if(!text) return false;
+    var lower=text.toLowerCase();
+    return /\b(?:levell(?:ing|ed)|benchmark|bench mark|rise and fall|height of collimation|field book|traverse|traversing|tacheometry|stadia|theodolite|total station|coordinate reference|cadastral|geodetic|topographic|contour|chainage|backsight|foresight|intermediate sight|change point|civil engineering|survey control|surveying|surveyors?|datum|misclosure|setting out|earthwork|differential levelling|profile levelling|cross-section levelling)\b/i.test(lower);
+  }
   try{
     if(direct){
       var cleanUrl=direct.replace(/[),.;]+$/,'');
@@ -725,11 +721,16 @@ async function fetchOnlineInfo(query){
     } else {
       var data=await response.json();
       var parts=[];
-      if(data.AbstractText) parts.push(data.Heading+': '+data.AbstractText);
-      if(data.AbstractURL) parts.push('Source: '+data.AbstractURL);
+      if(data.AbstractText && isRelevantSurveyText(data.AbstractText)){
+        parts.push(data.Heading+': '+data.AbstractText);
+        if(data.AbstractURL) parts.push('Source: '+data.AbstractURL);
+      }
       if(data.RelatedTopics){
         data.RelatedTopics.forEach(function(topic){
-          if(topic.Text) parts.push(topic.Text);
+          var topicItems=topic.Topics?topic.Topics:[topic];
+          topicItems.forEach(function(item){
+            if(item.Text && isRelevantSurveyText(item.Text)) parts.push(item.Text);
+          });
           if(parts.length>=6) return;
         });
       }
@@ -745,7 +746,10 @@ async function fetchOnlineInfo(query){
       var data=await wiki.json();
       var results=(data.query&&data.query.search)||[];
       if(!results.length) return '';
-      return results.slice(0,3).map(function(r){ return r.title+': '+(r.snippet||'').replace(/<[^>]+>/g,' '); }).join('\n');
+      return results.slice(0,5).map(function(r){
+        var extract=r.title+': '+(r.snippet||'').replace(/<[^>]+>/g,' ');
+        return isRelevantSurveyText(extract)?extract:'';
+      }).filter(Boolean).slice(0,3).join('\n');
     }catch(fallback){ return ''; }
   }
 }
@@ -778,7 +782,7 @@ function tryCheck(){ quickAI('BM1 1.250\nTP1 2.150\nTP2 1.200\nTP3 2.450'); }
 function tryImpossible(){ quickAI('BS = 1.250\nFS = 5.800'); }
 function tryTraverse(){ quickAI('Traverse: A to B Bearing 45-20-30 Distance 120.5\nB to C Bearing 90-10-00 Distance 85.2\nC to A Bearing 200-00-00 Distance 150.0'); }
 function tryCoord(){ quickAI('Coordinates: A (100, 200) B (150, 260) - Find Distance and Bearing'); }
-function clearChat(){ document.getElementById('chat').innerHTML='<div class="msg ai"><b>🤖 AI:</b> Hi! I can help with surveying calculations and act as your tutor. Ask me anything.</div>'; aiConversation=[]; }
+function clearChat(){ document.getElementById('chat').innerHTML='<div class="msg ai">Hi! I can help with surveying calculations and act as your tutor. Ask me a question, paste field-book data, add a document, or take a photo.</div>'; aiConversation=[]; }
 function askAIWithContext(page){ if(page==='FB') calcFB(); if(page==='HI') calcLev('HI'); if(page==='RF') calcLev('RF'); show('AI'); setTimeout(function(){ runConversationalAI('Why did this error occur? Explain my error'); }, 100); }
 
 // ---------- SCAN PHOTO / PDF ----------
@@ -1772,7 +1776,7 @@ renderLearningNotes();
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function() {
-    var designVersion='smart-survey-design-v19';
+    var designVersion='smart-survey-design-v20';
     if(localStorage.getItem('smartSurveyDesignVersion')!==designVersion){
       localStorage.setItem('smartSurveyDesignVersion',designVersion);
       Promise.all([
@@ -1785,7 +1789,7 @@ if ('serviceWorker' in navigator) {
       ]).finally(function(){ location.reload(); });
       return;
     }
-    navigator.serviceWorker.register('sw.js?v=19').then(function(registration){
+    navigator.serviceWorker.register('sw.js?v=20').then(function(registration){
       if(registration.update) registration.update();
       console.log('SW ok');
     }).catch(function(){});
