@@ -1381,7 +1381,7 @@ renderFB(); calcFB(); renderLev('HI'); renderLev('RF'); renderPapers();
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function() {
-    var designVersion='smart-survey-design-v11';
+    var designVersion='smart-survey-design-v12';
     if(localStorage.getItem('smartSurveyDesignVersion')!==designVersion){
       localStorage.setItem('smartSurveyDesignVersion',designVersion);
       Promise.all([
@@ -1394,7 +1394,7 @@ if ('serviceWorker' in navigator) {
       ]).finally(function(){ location.reload(); });
       return;
     }
-    navigator.serviceWorker.register('sw.js?v=11').then(function(registration){
+    navigator.serviceWorker.register('sw.js?v=12').then(function(registration){
       if(registration.update) registration.update();
       console.log('SW ok');
     }).catch(function(){});

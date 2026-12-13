@@ -109,8 +109,15 @@ th{background:linear-gradient(135deg,#173d5f,#245678);height:44px}
 td{background:#fff}
 td:nth-child(5){background:#eff7ff;font-weight:bold;color:#173a5b}
 td:nth-child(6){background:#fffaf0}
+.learningHero{border-left:5px solid #315a9a;background:linear-gradient(135deg,#fff,#f4f8fc)!important}
+.learningGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.learningCard{position:relative;min-height:150px;border:1px solid #dce6ef;border-radius:16px;background:linear-gradient(145deg,#fff,#f7fafc);padding:18px;box-shadow:0 8px 22px rgba(24,58,88,.06)}
+.learningCard h3{margin:0 0 8px;color:#173a5b}.learningCard p{color:#4e6273;line-height:1.55;min-height:48px}.learningCard button{position:absolute;left:18px;bottom:16px}
+.formulaTable{width:100%;border-collapse:collapse}.formulaTable th,.formulaTable td{text-align:left}.formulaTable td{padding:10px;vertical-align:top}.formulaTable td:nth-child(2){font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:#f7fafc}
+.noteGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.noteItem{border:1px solid #dce6ef;border-radius:10px;padding:12px;background:#f8fafc}
 @media(max-width:1050px){.menuGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.aiWorkspace{grid-template-columns:1fr!important}}
-@media(max-width:750px){.main{padding:12px}.menuGrid{grid-template-columns:1fr}.menuCard{min-height:158px}.main>.card:first-child h1{font-size:22px}.aiHero h2{font-size:22px!important}.aiHero{min-height:136px;padding:18px!important}}
+@media(max-width:750px){.main{padding:12px}.menuGrid{grid-template-columns:1fr}.menuCard{min-height:158px}.learningGrid{grid-template-columns:1fr}.learningCard{min-height:158px}.main>.card:first-child h1{font-size:22px}.aiHero h2{font-size:22px!important}.aiHero{min-height:136px;padding:18px!important}}
 </style>
 </head>
 <body>
@@ -122,6 +129,7 @@ td:nth-child(6){background:#fffaf0}
 <button id="btnFB" onclick="show('FB')">📓 FIELD BOOK</button>
 <button id="btnHI" onclick="show('HI')">📏 HEIGHT OF COLLIMATION</button>
 <button id="btnRF" onclick="show('RF')">📐 RISE &amp; FALL</button>
+<button id="btnLEARN" onclick="show('LEARN')">🎓 SURVEYING LEARNING CENTRE</button>
 <button id="btnEX" onclick="show('EX')">📚 EXAMPLES</button>
 <button id="btnPAPER" onclick="show('PAPER')">📄 PAST PAPERS</button>
 <button id="btnCAL" onclick="show('CAL')">🧮 CALCULATOR</button>
@@ -138,6 +146,7 @@ td:nth-child(6){background:#fffaf0}
 <div class="menuCard" onclick="show('FB')"><h3>📓 FIELD BOOK</h3><p>STATION • CL • CR • Mean • Cor • Adj Direction</p><button class="action">Open →</button></div>
 <div class="menuCard" onclick="show('HI')"><h3>📏 HEIGHT OF COLLIMATION</h3><p>Levelling + Check + Misclosure BELOW</p><button class="action">Open →</button></div>
 <div class="menuCard" onclick="show('RF')"><h3>📐 RISE &amp; FALL</h3><p>Levelling Check BELOW</p><button class="action">Open →</button></div>
+<div class="menuCard" onclick="show('LEARN')" style="border-color:#315a9a;background:#f4f8fc"><h3>🎓 SURVEYING LEARNING CENTRE</h3><p>Formulas, worked examples, past papers and survey notes.</p><button class="action">Open Learning Centre →</button></div>
 <div class="menuCard" onclick="show('EX')"><h3>📚 EXAMPLES</h3><p>Worked examples</p><button class="action">Open →</button></div>
 <div class="menuCard" onclick="show('PROJ')" style="border-color:#7c3aed;background:#f5f3ff"><h3>📂 MY PROJECTS — NEW</h3><p>Save &amp; Continue all calculations</p><button class="action">Open →</button></div>
 <div class="menuCard" onclick="show('CAL')" style="border-color:#059669;background:#f0fdf4"><h3>🧮 CALCULATOR — NEW</h3><p>Traverse, Coordinates, Area, Volume, Tacheometry, Setting Out</p><button class="action">Open →</button></div>
@@ -227,6 +236,52 @@ Or tap + to add a document / photo, or 📷 to take a photo of your book.</div><
 <div class="card"><table><thead><tr><th>Stn</th><th>BS</th><th>IS</th><th>FS</th><th>Rise</th><th>Fall</th><th>RL</th><th>Chainage (m)</th><th>Corr (m)</th><th>Final Level (m)</th></tr></thead><tbody id="rfBody"></tbody></table><button class="action" onclick="addLevRow('RF')">+ Add Station</button><button class="sec" onclick="loadLevGood('RF')">Load GOOD</button><button class="sec" onclick="loadLevBlunder('RF')">Load BLUNDER</button></div>
 <div class="card"><button class="action" onclick="calcLev('RF')">CALCULATE RISE &amp; FALL</button> <button class="sec" onclick="copyLevReport('RF')">📋 Copy Complete Rise &amp; Fall Report</button> <button class="sec" onclick="saveQuickProject('Rise & Fall')">💾 Save Project</button><div id="verdictRF"></div><div id="detailsRF" class="small"></div><div id="errorRF" class="errorBox"><h3>❌ WHERE IS THE ERROR? — Lecturer 5-Point</h3><ul id="errorRFList"></ul><div id="errorRFDetail" class="small"></div></div><div id="okRF" class="okBox"><b>✅ No error.</b></div></div>
 <div class="card"><h3 style="margin:0">✅ CHECK — BELOW Rise &amp; Fall</h3><div id="checkRF" class="calcBox">Click CALCULATE.</div></div>
+</div>
+
+<!-- SURVEYING LEARNING CENTRE -->
+<div id="panelLEARN" style="display:none">
+<div class="card learningHero"><h2 style="margin:0">🎓 Surveying Learning Centre</h2><button class="sec" onclick="show('MENU')">← Main Menu</button><p class="small" style="margin-bottom:0">All learning resources, worked examples and formula references are available here.</p></div>
+<div class="learningGrid">
+<div class="learningCard"><h3>🧾 SURVEY FORMULAS</h3><p>Formula reference with the exact calculator or levelling problem where each formula applies.</p><button class="action" onclick="show('FORM')">View Formulas →</button></div>
+<div class="learningCard"><h3>📘 Worked Examples</h3><p>HI, Rise &amp; Fall and CL/CR worked solutions.</p><button class="action" onclick="show('EX')">Open Examples →</button></div>
+<div class="learningCard"><h3>📄 Past Papers</h3><p>Add links, upload PDFs and save past question papers.</p><button class="action" onclick="show('PAPER')">Open Past Papers →</button></div>
+<div class="learningCard"><h3>🗒️ SURVEY NOTES</h3><p>Add PDF, Word, text files or web links, then save and study your notes.</p><button class="action" onclick="show('NOTES')">Open Survey Notes →</button></div>
+</div>
+</div>
+
+<!-- SURVEY FORMULAS -->
+<div id="panelFORM" style="display:none">
+<div class="card"><h2 style="margin:0">🧾 SURVEY FORMULAS <button class="sec" onclick="show('LEARN')">← Learning Centre</button></h2><p class="small">Quick formula reference for the calculators and levelling methods in this app.</p></div>
+<div class="card tableScroll">
+<table class="formulaTable"><thead><tr><th>Topic / use</th><th>Formula</th><th>When to use it</th></tr></thead><tbody>
+<tr><td>Height of Collimation</td><td>HI = RL + BS<br>RL = HI − IS / FS</td><td>Height of Collimation levelling, change points and closing checks.</td></tr>
+<tr><td>Rise and Fall</td><td>Rise = previous reading − current reading<br>Fall = current reading − previous reading<br>RL = previous RL + rise − fall</td><td>Rise and Fall levelling between consecutive readings.</td></tr>
+<tr><td>Levelling arithmetic check</td><td>ΣBS − ΣFS = last RL − first RL</td><td>Final levelling check for both HI and Rise &amp; Fall methods.</td></tr>
+<tr><td>Levelling misclosure</td><td>Observed close − known close</td><td>Check the calculated closing level against the known closing level.</td></tr>
+<tr><td>Levelling tolerance</td><td>K km × 5 mm √K</td><td>Misclosure comparison where a K-value is supplied.</td></tr>
+<tr><td>Face-left / face-right mean</td><td>CR corrected = (CR − 180°) mod 360°<br>Mean = midpoint of shortest angular difference</td><td>Field Book CL/CR reduction and mean direction calculation.</td></tr>
+<tr><td>Latitude and departure</td><td>Latitude = distance × cos(bearing)<br>Departure = distance × sin(bearing)</td><td>Traverse coordinate calculations.</td></tr>
+<tr><td>Bowditch correction</td><td>Corrected Lat = −ΣLat × (leg distance / total distance)<br>Corrected Dep = −ΣDep × (leg distance / total distance)</td><td>Distribution of traverse linear misclosure.</td></tr>
+<tr><td>Traverse misclosure</td><td>Misclosure = √(ΣLat² + ΣDep²)<br>Precision = total distance / misclosure</td><td>Closed traverse accuracy checks.</td></tr>
+<tr><td>Coordinates</td><td>E = previous E + distance × sin(bearing)<br>N = previous N + distance × cos(bearing)</td><td>Calculating successive coordinates from a known station.</td></tr>
+<tr><td>Area</td><td>Area = ½ |Σ(EᵢNᵢ₊₁ − Eᵢ₊₁Nᵢ)|</td><td>Coordinate (shoelace) area calculation.</td></tr>
+<tr><td>Volume</td><td>Volume = area × depth / 27</td><td>Excavation or embankment volume calculations.</td></tr>
+<tr><td>Tacheometry</td><td>D = K(top − bottom) + C</td><td>Horizontal stadia distance where K and C are instrument constants.</td></tr>
+<tr><td>Setting out</td><td>ΔE = Eᵢ₊₁ − Eᵢ &nbsp; ΔN = Nᵢ₊₁ − Nᵢ<br>b = atan2(ΔE, ΔN)</td><td>Setting out bearings and distances from coordinates.</td></tr>
+</tbody></table>
+</div>
+</div>
+
+<!-- SURVEY NOTES -->
+<div id="panelNOTES" style="display:none">
+<div class="card"><h2 style="margin:0">🗒️ SURVEY NOTES <button class="sec" onclick="show('LEARN')">← Learning Centre</button></h2>
+<b>Title:</b> <input id="noteTitle" class="top" placeholder="e.g. Levelling revision"><br>
+<b>Web link:</b> <input id="noteLink" class="top" style="width:70%" placeholder="Paste PDF, article or lesson link"><br>
+<b>Upload PDF / Word / Text:</b> <input type="file" id="noteFile" accept=".pdf,.doc,.docx,.txt,text/plain,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" onchange="handleNoteFile(this)" style="display:none">
+<button class="action" onclick="document.getElementById('noteFile').click()">📎 + Add File</button> <span id="noteStatus" class="small"></span><br>
+<b>Notes:</b><br><textarea id="noteText" class="top" placeholder="Paste or type survey notes here..."></textarea><br>
+<button class="action" onclick="addSurveyNote()">💾 Save Survey Note</button> <button class="sec" onclick="clearSurveyNotes()">Clear All</button></div>
+<div class="card"><b>Saved notes:</b> <span id="noteCount" class="small"></span><div id="noteList" class="noteGrid"></div></div>
 </div>
 
 <!-- EXAMPLES -->
@@ -644,7 +699,75 @@ function askAIFromScan(){
 
 // ---------- APP LOGIC (FB / HI / RF / PAPERS) ----------
 let fbData=[{stn:'A', cl:'', cr:''},{stn:'B', cl:'', cr:''},{stn:'C', cl:'', cr:''},{stn:'D - Close', cl:'', cr:''}];
-function show(mode){ ['MENU','AI','FB','HI','RF','EX','PAPER','CAL','PROJ'].forEach(function(m){ var btn=document.getElementById('btn'+m); if(btn) btn.className = m===mode?'active':(m==='AI'?'aiBtn':''); var panel=document.getElementById('panel'+m); if(panel) panel.style.display = m===mode?'block':'none'; }); if(mode==='FB') renderFB(); if(mode==='HI') renderLev('HI'); if(mode==='RF') renderLev('RF'); if(mode==='PAPER') renderPapers(); if(mode==='CAL'){ renderTrav(); renderArea(); calcTrav(); } if(mode==='PROJ') renderProjects(); if(typeof gtag==='function'){ gtag('event','screen_view',{app_section:mode, page_title:'Smart Survey Assistant - '+mode}); } }
+function show(mode){ ['MENU','AI','FB','HI','RF','LEARN','FORM','NOTES','EX','PAPER','CAL','PROJ'].forEach(function(m){ var btn=document.getElementById('btn'+m); if(btn) btn.className = m===mode?'active':(m==='AI'?'aiBtn':''); var panel=document.getElementById('panel'+m); if(panel) panel.style.display = m===mode?'block':'none'; }); if(mode==='FB') renderFB(); if(mode==='HI') renderLev('HI'); if(mode==='RF') renderLev('RF'); if(mode==='NOTES') renderSurveyNotes(); if(mode==='PAPER') renderPapers(); if(mode==='CAL'){ renderTrav(); renderArea(); calcTrav(); } if(mode==='PROJ') renderProjects(); if(typeof gtag==='function'){ gtag('event','screen_view',{app_section:mode, page_title:'Smart Survey Assistant - '+mode}); } }
+
+// ---------- SURVEY NOTES ----------
+var surveyNoteFileText="";
+function getSurveyNotes(){ try{ return JSON.parse(localStorage.getItem('survey_notes')||'[]'); }catch(e){ return []; } }
+function saveSurveyNotes(list){ localStorage.setItem('survey_notes', JSON.stringify(list)); }
+function handleNoteFile(input){
+  var file=input.files[0]; if(!file) return;
+  var status=document.getElementById('noteStatus');
+  status.innerText="Reading "+file.name+" ...";
+  var name=file.name.toLowerCase();
+  var reader=new FileReader();
+  if(name.endsWith('.pdf') || file.type.indexOf('pdf')>=0){
+    reader.onload=function(e){
+      try{
+        var typed=new Uint8Array(e.target.result);
+        if(typeof pdfjsLib==='undefined'){ status.innerText="PDF library not loaded."; return; }
+        pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        pdfjsLib.getDocument({data:typed}).promise.then(function(pdf){
+          var promises=[];
+          for(var i=1;i<=pdf.numPages;i++){ promises.push(pdf.getPage(i).then(function(page){ return page.getTextContent().then(function(tc){ return tc.items.map(function(it){return it.str}).join(' '); }); })); }
+          Promise.all(promises).then(function(pages){ surveyNoteFileText=pages.join("\n"); document.getElementById('noteText').value=surveyNoteFileText.slice(0,10000); status.innerText="✅ PDF read: "+pdf.numPages+" page(s)."; });
+        }).catch(function(err){ status.innerText="PDF read failed: "+err.message; });
+      }catch(err){ status.innerText="PDF error: "+err.message; }
+    };
+    reader.readAsArrayBuffer(file);
+  }else if(name.endsWith('.doc') || name.endsWith('.docx') || file.type.indexOf('word')>=0){
+    reader.onload=function(e){
+      if(typeof mammoth==='undefined'){ status.innerText="Word reader not loaded."; return; }
+      mammoth.extractRawText({arrayBuffer:e.target.result}).then(function(result){ surveyNoteFileText=result.value||""; document.getElementById('noteText').value=surveyNoteFileText.slice(0,10000); status.innerText="✅ Word document read."; }).catch(function(err){ status.innerText="Word read failed: "+err.message; });
+    };
+    reader.readAsArrayBuffer(file);
+  }else{
+    reader.onload=function(e){ surveyNoteFileText=e.target.result||""; document.getElementById('noteText').value=surveyNoteFileText.slice(0,10000); status.innerText="✅ Text file read."; };
+    reader.readAsText(file);
+  }
+}
+function addSurveyNote(){
+  var title=document.getElementById('noteTitle').value.trim();
+  var link=document.getElementById('noteLink').value.trim();
+  var text=document.getElementById('noteText').value.trim();
+  if(!title && !link && !text){ alert('Please add a title, link or note text.'); return; }
+  var list=getSurveyNotes();
+  list.unshift({title:title||'Untitled Survey Note',link:link,text:text,fileText:surveyNoteFileText.slice(0,10000),date:new Date().toLocaleDateString()});
+  saveSurveyNotes(list);
+  surveyNoteFileText="";
+  document.getElementById('noteTitle').value='';
+  document.getElementById('noteLink').value='';
+  document.getElementById('noteText').value='';
+  document.getElementById('noteStatus').innerText='';
+  renderSurveyNotes();
+}
+function deleteSurveyNote(idx){ var list=getSurveyNotes(); list.splice(idx,1); saveSurveyNotes(list); renderSurveyNotes(); }
+function clearSurveyNotes(){ if(confirm('Clear all survey notes?')){ saveSurveyNotes([]); renderSurveyNotes(); } }
+function renderSurveyNotes(){
+  var list=getSurveyNotes();
+  document.getElementById('noteCount').innerText=list.length+' note(s)';
+  var el=document.getElementById('noteList');
+  el.innerHTML='';
+  if(!list.length){ el.innerHTML='<p class="small">No survey notes saved yet.</p>'; return; }
+  list.forEach(function(note,idx){
+    var div=document.createElement('div');
+    div.className='noteItem';
+    var preview=(note.text||'').replace(/</g,'&lt;').replace(/>/g,'&gt;').slice(0,220).replace(/\n/g,'<br>');
+    div.innerHTML='<b>'+note.title.replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</b><br><span class="small">'+note.date+'</span><br>'+(preview?'<p class="small">'+preview+(note.text&&note.text.length>220?'...':'')+'</p>':'')+(note.link?' <a href="'+note.link+'" target="_blank" rel="noopener">Open Link →</a><br>':'')+'<button class="sec" onclick="askAIWithNote('+idx+')">🤖 Study With AI</button> <button class="sec" onclick="deleteSurveyNote('+idx+')">Delete</button>';
+    el.appendChild(div);
+  });
+}
+function askAIWithNote(idx){ var note=getSurveyNotes()[idx]; if(!note)return; show('AI'); setTimeout(function(){ document.getElementById('aiInput').value=(note.title+'\n'+(note.text||note.fileText||note.link||'')); },100); }
 
 // ---------- PAST PAPERS PDF UPLOAD ----------
 var paperPdfText="";
@@ -1258,7 +1381,7 @@ renderFB(); calcFB(); renderLev('HI'); renderLev('RF'); renderPapers();
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function() {
-    var designVersion='smart-survey-design-v11';
+    var designVersion='smart-survey-design-v12';
     if(localStorage.getItem('smartSurveyDesignVersion')!==designVersion){
       localStorage.setItem('smartSurveyDesignVersion',designVersion);
       Promise.all([
@@ -1271,7 +1394,7 @@ if ('serviceWorker' in navigator) {
       ]).finally(function(){ location.reload(); });
       return;
     }
-    navigator.serviceWorker.register('sw.js?v=11').then(function(registration){
+    navigator.serviceWorker.register('sw.js?v=12').then(function(registration){
       if(registration.update) registration.update();
       console.log('SW ok');
     }).catch(function(){});
