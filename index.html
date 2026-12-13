@@ -1847,7 +1847,7 @@ if ('serviceWorker' in navigator) {
       ]).finally(function(){ location.reload(); });
       return;
     }
-    navigator.serviceWorker.register('sw.js?v=21').then(function(registration){
+    navigator.serviceWorker.register('sw.js?v=22').then(function(registration){
       if(registration.update) registration.update();
       console.log('SW ok');
     }).catch(function(){});
