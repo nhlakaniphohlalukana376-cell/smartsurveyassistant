@@ -215,7 +215,7 @@ Or tap + to add a document / photo, or 📷 to take a photo of your book.</div><
 <div id="panelHI" style="display:none">
 <div class="card"><h2 style="margin:0">HEIGHT OF COLLIMATION <button class="sec" onclick="show('MENU')">← Main Menu</button> <button class="action" onclick="askAIWithContext('HI')">🤖 Ask AI</button></h2>
 <b>Start RL:</b> <input id="startRL_HI" class="top" type="number" step="0.001" placeholder="e.g. 100.000"> <span class="small">Tables start blank — type your own readings. Or tap Load Example.</span><br><div class="small" style="background:#eff6ff;padding:9px;border-radius:7px;margin:8px 0"><b>Change Point (CP) entry:</b> You can enter FS and BS on the same CP row, or use two consecutive rows with the same CP name: first FS, then BS. Example: CP 1 / FS 1.452, followed by CP 1 / BS 1.823. Keep the CP name exactly the same in both rows. Do not enter an IS on a CP row.</div><b>Known Closing:</b> <input id="closeRL_HI" class="top" type="number" step="0.001" placeholder="Known closing"> <b>K km:</b> <input id="kHI" class="top" type="number" step="0.1" placeholder="K km"></div>
-<div class="card"><table><thead><tr><th>Stn</th><th>BS</th><th>IS</th><th>FS</th><th>HI</th><th>RL</th><th>Remarks</th></tr></thead><tbody id="hiBody"></tbody></table><button class="action" onclick="addLevRow('HI')">+ Add Station</button><button class="sec" onclick="loadLevGood('HI')">Load GOOD</button><button class="sec" onclick="loadLevBlunder('HI')">Load BLUNDER</button></div>
+<div class="card"><table><thead><tr><th>Stn</th><th>BS</th><th>IS</th><th>FS</th><th>HI</th><th>RL</th><th>Chainage (m)</th><th>Corr (m)</th><th>Final Level (m)</th><th>Remarks</th></tr></thead><tbody id="hiBody"></tbody></table><button class="action" onclick="addLevRow('HI')">+ Add Station</button><button class="sec" onclick="loadLevGood('HI')">Load GOOD</button><button class="sec" onclick="loadLevBlunder('HI')">Load BLUNDER</button></div>
 <div class="card"><button class="action" onclick="calcLev('HI')">CALCULATE HI</button> <button class="sec" onclick="copyLevReport('HI')">📋 Copy Complete HI Report</button> <button class="sec" onclick="saveQuickProject('HI Levelling')">💾 Save Project</button><div id="verdictHI"></div><div id="detailsHI" class="small"></div><div id="errorHI" class="errorBox"><h3>🔎 LECTURER'S ERROR INVESTIGATION</h3><ul id="errorHIList"></ul></div><div id="okHI" class="okBox"><b>✅ No error.</b></div></div>
 <div class="card"><h3 style="margin:0">✅ CHECK — BELOW HI</h3><div id="checkHI" class="calcBox">Click CALCULATE.</div></div>
 </div>
@@ -224,7 +224,7 @@ Or tap + to add a document / photo, or 📷 to take a photo of your book.</div><
 <div id="panelRF" style="display:none">
 <div class="card"><h2 style="margin:0">RISE &amp; FALL <button class="sec" onclick="show('MENU')">← Main Menu</button> <button class="action" onclick="askAIWithContext('RF')">🤖 Ask AI</button></h2>
 <b>Start RL:</b> <input id="startRL_RF" class="top" type="number" step="0.001" placeholder="e.g. 100.000"> <span class="small">Tables start blank — type your own readings. Or tap Load Example.</span><br><b>Known Closing:</b> <input id="closeRL_RF" class="top" type="number" step="0.001" placeholder="Known closing"> <b>K km:</b> <input id="kRF" class="top" type="number" step="0.1" placeholder="K km"><br><span class="small">At a change point, FS and the following BS refer to the same point: carry the RL forward and start the next setup; do not calculate a Rise or Fall between those two readings.</span></div>
-<div class="card"><table><thead><tr><th>Stn</th><th>BS</th><th>IS</th><th>FS</th><th>Rise</th><th>Fall</th><th>RL</th></tr></thead><tbody id="rfBody"></tbody></table><button class="action" onclick="addLevRow('RF')">+ Add Station</button><button class="sec" onclick="loadLevGood('RF')">Load GOOD</button><button class="sec" onclick="loadLevBlunder('RF')">Load BLUNDER</button></div>
+<div class="card"><table><thead><tr><th>Stn</th><th>BS</th><th>IS</th><th>FS</th><th>Rise</th><th>Fall</th><th>RL</th><th>Chainage (m)</th><th>Corr (m)</th><th>Final Level (m)</th></tr></thead><tbody id="rfBody"></tbody></table><button class="action" onclick="addLevRow('RF')">+ Add Station</button><button class="sec" onclick="loadLevGood('RF')">Load GOOD</button><button class="sec" onclick="loadLevBlunder('RF')">Load BLUNDER</button></div>
 <div class="card"><button class="action" onclick="calcLev('RF')">CALCULATE RISE &amp; FALL</button> <button class="sec" onclick="copyLevReport('RF')">📋 Copy Complete Rise &amp; Fall Report</button> <button class="sec" onclick="saveQuickProject('Rise & Fall')">💾 Save Project</button><div id="verdictRF"></div><div id="detailsRF" class="small"></div><div id="errorRF" class="errorBox"><h3>❌ WHERE IS THE ERROR? — Lecturer 5-Point</h3><ul id="errorRFList"></ul><div id="errorRFDetail" class="small"></div></div><div id="okRF" class="okBox"><b>✅ No error.</b></div></div>
 <div class="card"><h3 style="margin:0">✅ CHECK — BELOW Rise &amp; Fall</h3><div id="checkRF" class="calcBox">Click CALCULATE.</div></div>
 </div>
@@ -918,7 +918,7 @@ function copyFBReport(){
 function escapeHTML(v){ return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
 let levDataHI=[{stn:'BM A', bs:'', is:'', fs:''},{stn:'CP 1', bs:'', is:'', fs:''},{stn:'CP 2', bs:'', is:'', fs:''},{stn:'BM B', bs:'', is:'', fs:''}];
 let levDataRF=JSON.parse(JSON.stringify(levDataHI));
-function renderLev(which){ var data=which==='HI'?levDataHI:levDataRF; var tb=document.getElementById(which==='HI'?'hiBody':'rfBody'); tb.innerHTML=''; data.forEach(function(r,i){ var tr=document.createElement('tr'); var extra=which==='HI'?'<td><span class="hiCell"></span></td><td><span class="rlCell"></span></td><td><input value="'+(r.remarks||'')+'" placeholder="Remarks" onchange="setLev(\''+which+'\','+i+',\'remarks\',this.value)"></td>':'<td><span class="riseCell"></span></td><td><span class="fallCell"></span></td><td><span class="rlCell"></span></td>'; tr.innerHTML='<td><input value="'+r.stn+'" onchange="setLev(\''+which+'\','+i+',\'stn\',this.value)"></td><td><input type="number" step="0.001" value="'+r.bs+'" onchange="setLev(\''+which+'\','+i+',\'bs\',this.value)"></td><td><input type="number" step="0.001" value="'+r.is+'" onchange="setLev(\''+which+'\','+i+',\'is\',this.value)"></td><td><input type="number" step="0.001" value="'+r.fs+'" onchange="setLev(\''+which+'\','+i+',\'fs\',this.value)"></td>'+extra; tb.appendChild(tr); }); }
+function renderLev(which){ var data=which==='HI'?levDataHI:levDataRF; var tb=document.getElementById(which==='HI'?'hiBody':'rfBody'); tb.innerHTML=''; data.forEach(function(r,i){ var tr=document.createElement('tr'); var extra=which==='HI'?'<td><span class="hiCell"></span></td><td><span class="rlCell"></span></td><td><input type="number" step="1" value="'+(r.chainage||'')+'" placeholder="m" onchange="setLev(\''+which+'\','+i+',\'chainage\',this.value)"></td><td><span class="corrCell"></span></td><td><span class="finalCell"></span></td><td><input value="'+(r.remarks||'')+'" placeholder="Remarks" onchange="setLev(\''+which+'\','+i+',\'remarks\',this.value)"></td>':'<td><span class="riseCell"></span></td><td><span class="fallCell"></span></td><td><span class="rlCell"></span></td><td><input type="number" step="1" value="'+(r.chainage||'')+'" placeholder="m" onchange="setLev(\''+which+'\','+i+',\'chainage\',this.value)"></td><td><span class="corrCell"></span></td><td><span class="finalCell"></span></td>'; tr.innerHTML='<td><input value="'+r.stn+'" onchange="setLev(\''+which+'\','+i+',\'stn\',this.value)"></td><td><input type="number" step="0.001" value="'+r.bs+'" onchange="setLev(\''+which+'\','+i+',\'bs\',this.value)"></td><td><input type="number" step="0.001" value="'+r.is+'" onchange="setLev(\''+which+'\','+i+',\'is\',this.value)"></td><td><input type="number" step="0.001" value="'+r.fs+'" onchange="setLev(\''+which+'\','+i+',\'fs\',this.value)"></td>'+extra; tb.appendChild(tr); }); }
 function setLev(which,i,key,val){ var d=which==='HI'?levDataHI:levDataRF; d[i][key]=val; calcLev(which); }
 // Always pull the current visible form values into the data model before calculating or exporting.
 // This prevents the table display and the copied report from using different versions of the readings.
@@ -934,7 +934,9 @@ function syncLevInputs(which){
     if(inputs[1]) data[i].bs=inputs[1].value;
     if(inputs[2]) data[i].is=inputs[2].value;
     if(inputs[3]) data[i].fs=inputs[3].value;
-    if(which==='HI' && inputs[4]) data[i].remarks=inputs[4].value;
+    if(which==='HI' && inputs[4]) data[i].chainage=inputs[4].value;
+    if(which==='HI' && inputs[5]) data[i].remarks=inputs[5].value;
+    if(which==='RF' && inputs[4]) data[i].chainage=inputs[4].value;
   });
   data.length=rows.length;
   return data;
@@ -1013,7 +1015,7 @@ function buildHIInvestigation(data,mis,allow,arithPass,known,start,K){
 }
 function clearLevOutputs(which,msg){
   var isHI=which==='HI', body=document.querySelectorAll(isHI?'#hiBody tr':'#rfBody tr');
-  body.forEach(function(tr){['.hiCell','.rlCell','.riseCell','.fallCell'].forEach(function(sel){var e=tr.querySelector(sel);if(e)e.innerText='';});});
+  body.forEach(function(tr){['.hiCell','.rlCell','.riseCell','.fallCell','.corrCell','.finalCell'].forEach(function(sel){var e=tr.querySelector(sel);if(e)e.innerText='';});});
   var suffix=isHI?'HI':'RF';
   document.getElementById('verdict'+suffix).innerText=msg||'Enter readings and required values, then calculate.';
   document.getElementById('verdict'+suffix).style.color='#b45309';
@@ -1030,7 +1032,7 @@ function calcLev(which){
   var kText=document.getElementById(isHI?'kHI':'kRF').value;
   var start=toNum(startText), known=toNum(closeText), K=toNum(kText);
   var rows=document.querySelectorAll(isHI?'#hiBody tr':'#rfBody tr');
-  rows.forEach(function(tr){['.hiCell','.rlCell','.riseCell','.fallCell'].forEach(function(sel){var e=tr.querySelector(sel);if(e)e.innerText='';});});
+  rows.forEach(function(tr){['.hiCell','.rlCell','.riseCell','.fallCell','.corrCell','.finalCell'].forEach(function(sel){var e=tr.querySelector(sel);if(e)e.innerText='';});});
   var entries=[], hasAny=false, invalid=[];
   data.forEach(function(r,i){var bs=toNum(r.bs), iv=toNum(r.is), fs=toNum(r.fs); if(bs!==null||iv!==null||fs!==null) hasAny=true; if((String(r.bs||'').trim()!==''&&bs===null)||(String(r.is||'').trim()!==''&&iv===null)||(String(r.fs||'').trim()!==''&&fs===null)) invalid.push('Row '+(i+1)+' contains a non-numeric reading.'); if([bs,iv,fs].some(function(x){return x!==null&&x<0;})) invalid.push('Row '+(i+1)+' has a negative staff reading.'); if(bs!==null||iv!==null||fs!==null) entries.push({sourceIndex:i,stn:r.stn||('Row '+(i+1)),bs:bs,is:iv,fs:fs}); });
   if(!hasAny){clearLevOutputs(which,'Tables are blank. Enter readings or load an example.');return;}
@@ -1088,13 +1090,61 @@ function calcLev(which){
     arithDiff=(sumRise-sumFall)-(last-start); arithPass=Math.abs(arithDiff)<0.001;
     checkHtml='<b>RISE &amp; FALL METHOD</b><br>Compare consecutive staff readings: previous reading − current reading. Positive = Rise; negative = Fall. At a CP, do not calculate a rise/fall between FS and BS because both refer to the same ground point.<br><b>ΣRise:</b> '+sumRise.toFixed(3)+' &nbsp; <b>ΣFall:</b> '+sumFall.toFixed(3)+' &nbsp; <b>ΣRise−ΣFall:</b> '+(sumRise-sumFall).toFixed(3)+'<br><b>Last RL − First RL:</b> '+(last-start).toFixed(3)+' — '+(arithPass?'ARITHMETIC PASS':'ARITHMETIC FAIL')+'<br><b>Independent check ΣBS−ΣFS:</b> '+(sumBS-sumFS).toFixed(3)+' m.<br>';
   }
+
+  if(closureReady){
+    mis=(last-known)*1000;
+    allow=12*Math.sqrt(K);
+    closurePass=Math.abs(mis)<=allow;
+  }
   var bsfsPass=Math.abs((sumBS-sumFS)-(last-start))<0.001;
+  var canAdjust=arithPass && bsfsPass && closureReady && closurePass;
+  var usedChainage=false;
+  var firstChainage=null, lastChainage=null, chainageSpan=0;
+  var chainages=[];
+  entries.forEach(function(e){var c=toNum(data[e.sourceIndex].chainage); chainages.push(c); if(c!==null && (firstChainage===null || c<firstChainage)) firstChainage=c; if(c!==null && (lastChainage===null || c>lastChainage)) lastChainage=c;});
+  var monotonic=true;
+  for(var ci=1;ci<chainages.length;ci++){
+    if(chainages[ci]===null || chainages[ci-1]===null || chainages[ci]<chainages[ci-1]) monotonic=false;
+  }
+  var chainageComplete=chainages.length>1 && chainages.every(function(c){return c!==null;}) && monotonic;
+  if(chainageComplete && firstChainage!==null && lastChainage!==null && lastChainage>firstChainage){
+    usedChainage=true; chainageSpan=lastChainage-firstChainage;
+  }
+  resultRows.forEach(function(x,i){
+    if(!x||!rows[i])return;
+    var corr=null, finalRL=null;
+    if(canAdjust){
+      var pos=-1;
+      var entryPos=entries.findIndex(function(e){return e.sourceIndex===i;});
+      pos=entryPos;
+      var ratio=0;
+      if(pos>=0){
+        if(usedChainage){
+          var c=toNum(data[i].chainage);
+          ratio=c!==null?Math.max(0,Math.min(1,(c-firstChainage)/chainageSpan)):((pos)/(entries.length-1));
+        }else{
+          ratio=entries.length>1?(pos/(entries.length-1)):0;
+        }
+      }
+      corr=-(mis/1000)*ratio;
+      finalRL=x.rl+corr;
+    }
+    x.corr=corr; x.final=finalRL;
+    var cEl=rows[i].querySelector('.corrCell'), fEl=rows[i].querySelector('.finalCell');
+    if(cEl)cEl.innerText=corr===null?'':((corr>=0?'+':'')+corr.toFixed(3));
+    if(fEl)fEl.innerText=finalRL===null?'':finalRL.toFixed(3);
+  });
   if(!isHI) arithPass=arithPass && bsfsPass;
   checkHtml+='<b>Rise/Fall arithmetic:</b> '+(isHI?'N/A (HI method)':'ΣRise−ΣFall = Last RL−First RL: '+(Math.abs((sumRise-sumFall)-(last-start))<0.001?'PASS':'FAIL'))+'<br><b>BS/FS independent check:</b> ΣBS−ΣFS = '+(sumBS-sumFS).toFixed(3)+' m; Last RL−First RL = '+(last-start).toFixed(3)+' m — '+(bsfsPass?'PASS':'FAIL')+'.<br><b>Overall arithmetic check:</b> '+(arithPass?'PASS':'FAIL')+'.';
   if(closureReady){checkHtml+='<br><b>Misclosure:</b> '+mis.toFixed(1)+' mm (calculated closing RL − known closing RL).<br><b>Allowable:</b> 12 × √'+K+' = '+allow.toFixed(1)+' mm (app tolerance model; confirm this formula matches your course specification).<br><b>Closure:</b> '+(closurePass?'PASS':'FAIL')+'.';}
   else checkHtml+='<br><b>Closure:</b> PENDING — enter known closing RL and K in km.';
-  checkHtml+='<br><b>Adjustment:</b> '+(closureReady&&closurePass?'Not distributed: segment distances are not entered, so a defensible distance-proportional correction cannot be calculated.':'Not applied. First obtain a valid closure within tolerance; then use segment distances and the prescribed adjustment method.');
+  checkHtml+='<br><b>Adjustment:</b> '+(canAdjust?('Applied cumulatively as Corr = −Misclosure × (distance from start / total distance). '+(usedChainage?'Chainage values were used.':'Chainage values were incomplete, so corrections were spread evenly by occupied row.')):'Not applied. Corrections require a valid arithmetic check and closure within tolerance; they must not be used to force a blunder or failed closure.')+'<br><b>Correction sign:</b> Corr is opposite the observed minus known misclosure. Final Level = calculated RL + Corr.';
   document.getElementById('check'+suffix).innerHTML=checkHtml;
+  if(closureReady){
+    document.getElementById('verdict'+suffix).innerText=closurePass?'CLOSURE PASS':'CLOSURE FAIL — See investigation';
+    document.getElementById('verdict'+suffix).style.color=closurePass?'green':'red';
+    document.getElementById('details'+suffix).innerText='Calculated closing RL '+last.toFixed(3)+' | Arithmetic '+(arithPass?'PASS':'FAIL')+' | Misclosure '+mis.toFixed(1)+' mm | Allowable '+allow.toFixed(1)+' mm';
+  }
   if(closureReady&&!closurePass){
     document.getElementById('error'+suffix).style.display='block';document.getElementById('ok'+suffix).style.display='none';
     if(isHI){document.getElementById('errorHIList').innerHTML=buildHIInvestigation(data,mis,allow,arithPass,known,start,K);}
@@ -1117,11 +1167,11 @@ function copyLevReport(which){
   lines.push('Known Closing RL: '+(document.getElementById(isHI?'closeRL_HI':'closeRL_RF').value||'Not entered'));
   lines.push('K (km): '+(document.getElementById(isHI?'kHI':'kRF').value||'Not entered'));
   lines.push('');
-  lines.push(isHI?'Station\tBS\tIS\tFS\tHI\tRL\tRemarks':'Station\tBS\tIS\tFS\tRise\tFall\tRL');
+  lines.push(isHI?'Station\tBS\tIS\tFS\tHI\tRL\tChainage (m)\tCorr (m)\tFinal Level (m)\tRemarks':'Station\tBS\tIS\tFS\tRise\tFall\tRL\tChainage (m)\tCorr (m)\tFinal Level (m)');
   rows.forEach(function(tr,i){
     var base=[getInput(tr,0),getInput(tr,1),getInput(tr,2),getInput(tr,3)];
-    if(isHI) base.push(getCell(tr,'.hiCell'),getCell(tr,'.rlCell'),getInput(tr,4));
-    else base.push(getCell(tr,'.riseCell'),getCell(tr,'.fallCell'),getCell(tr,'.rlCell'));
+    if(isHI) base.push(getCell(tr,'.hiCell'),getCell(tr,'.rlCell'),getInput(tr,4),getCell(tr,'.corrCell'),getCell(tr,'.finalCell'),getInput(tr,5));
+    else base.push(getCell(tr,'.riseCell'),getCell(tr,'.fallCell'),getCell(tr,'.rlCell'),getInput(tr,4),getCell(tr,'.corrCell'),getCell(tr,'.finalCell'));
     lines.push(base.join('\t'));
   });
   lines.push('');
